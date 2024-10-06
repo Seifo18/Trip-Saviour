@@ -1,0 +1,59 @@
+const mongoose = require('mongoose');
+
+
+// Helper function to calculate age based on date of birth
+const calculateAge = (dob) => {
+    const diff = Date.now() - dob.getTime();
+    const ageDate = new Date(diff);
+    return Math.abs(ageDate.getUTCFullYear() - 1970);
+};
+
+const TouristSchema = new mongoose.Schema({
+      email: {
+        type: String,
+        required: true,
+        unique: true
+      },
+      username:{
+        type: String, 
+        required: true,
+        unique: true
+      },
+      password:{
+        type: String,
+        required: true
+      },
+      mobileNumber:{
+        type: String,
+        required: true
+      },
+      nationality:{
+        type: String , 
+        required : true
+      },
+      date_of_birth:{
+        type : Date,
+        required: true
+      },
+      work_status:{
+        type: String,
+        required: true
+      },
+      
+      wallet: {  
+        type: Number,  
+        default: 0
+       } 
+      
+}, {collection:'Tourists'});
+
+
+// Method to check if the tourist is eligible to book (age 18 or older)
+TouristSchema.methods.canBook = function() {
+    const age = calculateAge(this.date_of_birth);
+    return age >= 18;
+};
+
+
+const TouristModel = mongoose.model("Tourists",TouristSchema);
+module.exports = TouristModel;
