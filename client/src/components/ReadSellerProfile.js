@@ -14,7 +14,7 @@ const ReadSellerProfile = () => {
                 const { username, email } = user;
                 try {
                     // Use a query string to pass parameters
-                    const response = await fetch(`http://localhost:3001/sellers/login?username=${username}&email=${email}`, {
+                    const response = await fetch(`http://localhost:3002/sellers/login?username=${username}&email=${email}`, {
                         method: "GET",
                         headers: {
                             "Content-Type": "application/json",

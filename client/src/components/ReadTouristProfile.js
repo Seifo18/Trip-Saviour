@@ -15,7 +15,7 @@ const ReadTouristProfile = () => {
                 const { username } = user; // Get username from local storage
                 try {
                     // Use a query string to pass parameters (like in your friend's code)
-                    const response = await fetch(`http://localhost:3001/tourist/profile/${username}`, {
+                    const response = await fetch(`http://localhost:3002/tourist/profile/${username}`, {
                         method: "GET",
                         headers: {
                             "Content-Type": "application/json",

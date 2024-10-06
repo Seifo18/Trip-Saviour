@@ -9,7 +9,7 @@ const ViewProducts = () => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const response = await axios.get("http://localhost:3001/products");
+        const response = await axios.get("http://localhost:3002/products");
         // Check if response data exists and filter products where Quantity > 0
         if (response.data) {
           const filteredProducts = response.data.filter((product) => product.Quantity > 0);

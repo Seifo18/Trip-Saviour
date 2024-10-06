@@ -16,7 +16,7 @@ const TouristLogin = () => {
     e.preventDefault();
     try {
         // Sending a POST request with username, email, and password
-        const response = await axios.post("http://localhost:3001/tourist/login", {
+        const response = await axios.post("http://localhost:3002/tourist/login", {
             username,
             email, // Include email in the request
             password,

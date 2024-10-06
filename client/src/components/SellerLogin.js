@@ -15,7 +15,7 @@ const SellerLogin = () => {
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
-      const response = await axios.get("http://localhost:3001/sellers/login", {
+      const response = await axios.get("http://localhost:3002/sellers/login", {
         params: { username, email, password },
       });
 

@@ -16,7 +16,7 @@ const UpdateTouristProfile = () => {
             if (user) {
                 const { username } = user;
                 try {
-                    const response = await fetch(`http://localhost:3001/tourist/profile/${username}`);
+                    const response = await fetch(`http://localhost:3002/tourist/profile/${username}`);
                     if (!response.ok) {
                         throw new Error('Failed to fetch profile data');
                     }
@@ -48,7 +48,7 @@ const UpdateTouristProfile = () => {
         const { username } = user;
 
         try {
-            const response = await fetch(`http://localhost:3001/tourist/profile/${username}`, {
+            const response = await fetch(`http://localhost:3002/tourists/${username}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',

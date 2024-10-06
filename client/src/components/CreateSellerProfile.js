@@ -28,7 +28,7 @@ const CreateSellerProfile = () => {
 
     try {
       // Send the request to the backend to create/update the seller profile
-      const response = await axios.post("http://localhost:3001/sellers", formData);
+      const response = await axios.post("http://localhost:3002/sellers", formData);
       console.log("Profile created:", response.data);
       navigate("/create-seller-success"); // Navigate to the success page on successful creation/update
     } catch (error) {

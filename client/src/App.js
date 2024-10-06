@@ -28,6 +28,7 @@ import UpdateTouristProfile from "./components/UpdateTouristProfile";
 import Search from "./components/search";
 import CreatePreference from "./components/CreatePreference";
 import ManagePreferences from "./components/ManagePreferences";
+import EditProductss from "./components/EditProductss";
 const App = () => {
   return (
     <Router>
@@ -58,6 +59,8 @@ const App = () => {
         <Route path="/search" element={<Search />} />
         <Route path="/create-preference" element={<CreatePreference />} />
         <Route path="/manage-preference" element={<ManagePreferences />} />
+        <Route path="/edit-products" element={<EditProductss />} />
+        
         
         
       </Routes>

@@ -18,7 +18,7 @@ const Search = () => {
         setResults(null);
 
         try {
-            const response = await fetch(`http://localhost:3001/search?name=${encodeURIComponent(name)}&category=${encodeURIComponent(category)}&tag=${encodeURIComponent(tag)}`);
+            const response = await fetch(`http://localhost:3002/search?name=${encodeURIComponent(name)}&category=${encodeURIComponent(category)}&tag=${encodeURIComponent(tag)}`);
             if (!response.ok) {
                 throw new Error('Failed to fetch search results');
             }

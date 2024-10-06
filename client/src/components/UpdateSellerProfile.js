@@ -21,7 +21,7 @@ const UpdateSellerProfile = () => {
             if (user) {
                 const { username, email } = user;
                 try {
-                    const response = await fetch(`http://localhost:3001/sellers/login?username=${username}&email=${email}`);
+                    const response = await fetch(`http://localhost:3002/sellers/login?username=${username}&email=${email}`);
                     if (!response.ok) {
                         throw new Error('Failed to fetch profile data');
                     }
@@ -50,7 +50,7 @@ const UpdateSellerProfile = () => {
     const handleUpdate = async (e) => {
         e.preventDefault();
         try {
-            const response = await fetch(`http://localhost:3001/sellers`, {
+            const response = await fetch(`http://localhost:3002/sellers`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',

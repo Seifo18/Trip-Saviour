@@ -24,7 +24,7 @@ const SellerProfile = () => {
   };
 
   const handleViewProducts = () => {
-    navigate("/view-products", { state: { username } }); // You can pass the username or any state
+    navigate("/edit-products", { state: { username } }); // You can pass the username or any state
   };
 
   return (
