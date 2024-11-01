@@ -1762,36 +1762,24 @@ const deleteCategory = async (req, res) => {
 };
 
 app.post("/adminlogin", async (req, res) => {
+  const { Username, Password } = req.body;
+
   try {
-    const { Username, Password } = req.body;
+    const admin = await adminModel.findOne({ Username });
 
-    // Check if both username and password are provided
-    if (!Username || !Password) {
-      return res.status(400).json({ message: "Username and password are required." });
-    }
-
-    // Find admin by username
-    const admin = await adminModel.findOne({ Username: Username });
-
-    // If admin is not found
     if (!admin) {
-      return res.status(404).json({ message: "No admin found." });
-    }
-
-    // Check if the provided password matches the stored password
-    const isMatch = await bcrypt.compare(Password, admin.Password); // Assuming passwords are hashed
-    if (!isMatch) {
       return res.status(401).json({ message: "Invalid credentials." });
     }
 
-    // If everything matches, send the admin data (without the password)
-    res.json({
-      Username: admin.Username,
-   // You can include other admin details if needed
-    });
+    // Validate the password directly (no hashing)
+    if (admin.Password !== Password) {
+      return res.status(401).json({ message: "Invalid credentials." });
+    }
+
+    // Login success
+    res.status(200).json({ message: "Login successful", admin });
   } catch (err) {
-    console.error("Error occurred:", err);
-    res.status(500).json({ message: "Server is not working" });
+    res.status(500).json({ message: "Server error", error: err.message });
   }
 });
 

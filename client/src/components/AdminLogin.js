@@ -25,7 +25,7 @@ const AdminLogin = () => {
                 localStorage.setItem("adminName", admin.Username); // Store username for later comparison
 
                 // Redirect to Admin Profile page with admin's data
-                navigate("/admin", { state: admin });
+                navigate("/admin-nav", { state: admin });
             }
         } catch (err) {
             setError("Error logging in. Please try again.");
