@@ -9,6 +9,11 @@ const TourGuideSchema = new mongoose.Schema(
     years_of_experience: { type: Number, default: 1 },
     previous_work: { type: String, default: "placeholder" },
     work_status: { type: String, default: "Rejected" },
+    documents: {
+      idProof: { type: String, required: true }, // Path or URL to ID proof
+      certificates: { type: String, required: true }, // Path or URL to certificates
+    },
+  
   },
   { collection: "tour_guide" }
 );

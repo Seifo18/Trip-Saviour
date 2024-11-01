@@ -28,7 +28,11 @@ const AdvertiserSchema = new mongoose.Schema({
         },
         companyProfile:{
             type:String,default:"placeholder"
-        }
+        },
+        documents: {
+            idAdvertiserProof: { type: String, required: true }, // Path or URL to ID proof
+            taxationRegisteryCardAdvertiser: { type: String, required: true }, // Path or URL to certificates
+          },
     }
 , { collection: 'advertisers' });
 

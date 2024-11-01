@@ -14,7 +14,12 @@ const SelectRole = () => {
         navigate('/seller-login'); // Redirect to the Seller Login page
       } else if (role === 'tourist') {
         navigate('/tourist-login'); // Redirect to the Tourist Login page
-      } else {
+      } else if (role === 'advertiser') {
+        navigate('/advertiser-login'); // Redirect to the Advertiser Login page
+      } else if (role === 'admin') {
+        navigate('/admin-nav'); // Redirect to the Advertiser Login page
+      }
+      else {
         alert(`Selected role: ${role}`); // Placeholder for handling other roles
       }
     } else {
@@ -35,6 +40,7 @@ const SelectRole = () => {
         <option value="tourGuide">Tour Guide</option>
         <option value="seller">Seller</option>
         <option value="advertiser">Advertiser</option>
+        <option value="admin">Admin</option>
       </select>
       <button onClick={handleRoleSelection} style={styles.button}>Go</button>
     </div>

@@ -2,14 +2,17 @@ const mongoose = require("mongoose");
 
 const HistoricalPlaceSchema = new mongoose.Schema(
   {
+    governorUsername: {
+      type: String,
+    },
     governorId: {
       //lsa mhtag governor schema
       type: mongoose.Schema.Types.ObjectId,
       ref: "Governor",
     },
-    name: { type: String, required: true, default: "placeholder" }, //should be unique
+    name: { type: String, default: "placeholder" }, //should be unique
     description: { type: String, default: "placeholder" },
-    location: { type: String, required: true, default: "placeholder" },
+    location: { type: String, default: "placeholder" },
     // historicalSignificance: { type: String, default: "placeholder" }, // Information on the history of the place
     // established: { type: Date }, // Date when the historical site was established
     entryFeeForeign: { type: Number, default: 250 },
@@ -22,8 +25,8 @@ const HistoricalPlaceSchema = new mongoose.Schema(
     pictures: [{ type: String }],
     category: {
       type: String, // Type of the historical place (e.g., Museum, Monument, etc.)
-      enum: ["Museum", "Monument", "Religious Site", "Palace", "Castle"],
-      default: "placeholder",
+      // enum: ["Museum", "Monument", "Religious Site", "Palace", "Castle"],
+      default: "Museum",
     },
     // tag: {
     //   type: {
@@ -41,8 +44,8 @@ const HistoricalPlaceSchema = new mongoose.Schema(
     },
     type: {
       type: String, // Type of the historical place (e.g., Museum, Monument, etc.)
-      enum: ["Museum", "Monument", "Religious Site", "Palace", "Castle"],
-      default: "placeholder",
+      // enum: ["Museum", "Monument", "Religious Site", "Palace", "Castle"],
+      default: "Museum",
     },
   },
   { collection: "historical_places", timestamps: true }

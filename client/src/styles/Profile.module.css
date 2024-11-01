@@ -4,7 +4,7 @@ html, body {
     margin: 0;
     padding: 0;
     font-family: 'Arial', sans-serif; /* Basic font family */
-    background: linear-gradient(135deg, #e0f7fa, #b2ebf2); /* Light blue gradient for a calming effect */
+    background: linear-gradient(135deg, #ffffff, #ffffff); /* Light blue gradient for a calming effect */
     color: #000000; /* Black text for contrast */
 }
 
@@ -17,7 +17,7 @@ html, body {
     width: 100vw; /* Full width of the viewport */
     padding: 20px;
     box-sizing: border-box; /* Ensure padding is included in width/height calculation */
-    overflow: hidden; /* Prevent scrolling */
+    overflow: visible; /* Prevent scrolling */
 }
 
 /* Left image column */

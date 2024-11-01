@@ -1,24 +1,30 @@
 // src/App.js
 import React from "react";
-import 'bootstrap/dist/css/bootstrap.min.css';
-import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
+import "bootstrap/dist/css/bootstrap.min.css";
+import {
+  BrowserRouter as Router,
+  Route,
+  Routes,
+  Link,
+  useLocation,
+} from "react-router-dom";
 import Login from "./components/Login";
 import Profile from "./components/Profile";
-import CreateProfile from "./components/CreateProfile"; 
+import CreateProfile from "./components/CreateProfile";
 import ProfileCreationSuccess from "./components/ProfileCreationSuccess";
 import ReadTourGuideProfile from "./components/ReadTourGuideProfile";
 import UpdateTourGuideProfile from "./components/UpdateTourGuideProfile";
-import CreateItinerary from "./components/CreateItinerary"; 
+import CreateItinerary from "./components/CreateItinerary";
 import ReadItinerary from "./components/ReadItinerary";
 import Registration from "./components/Registration"; // Import the Registration component
 import LandingPage from "./components/LandingPage";
 import SelectRole from "./components/SelectRole";
-import SellerLogin from './components/SellerLogin';
+import SellerLogin from "./components/SellerLogin";
 import SellerProfile from "./components/SellerProfile";
 import CreateSellerProfile from "./components/CreateSellerProfile"; // Adjust according to your component
 import CreateSellerSuccess from "./components/CreateSellerSuccess";
 import ItineraryView from "./components/ItineraryView";
-import ReadSellerProfile from './components/ReadSellerProfile';
+import ReadSellerProfile from "./components/ReadSellerProfile";
 import UpdateSellerProfile from "./components/UpdateSellerProfile";
 import ViewProduct from "./components/ViewProduct";
 import TouristLogin from "./components/TouristLogin"; // Updated import
@@ -29,40 +35,204 @@ import Search from "./components/search";
 import CreatePreference from "./components/CreatePreference";
 import ManagePreferences from "./components/ManagePreferences";
 import EditProductss from "./components/EditProductss";
+import AdvertiserLogin from "./components/AdvertiserLogin";
+import AdvertiserProfile from "./components/AdvertiserProfile";
+import CreateAdvertiserProfile from "./components/CreateAdvertiserProfile";
+import ReadAdvertiserProfile from "./components/ReadAdvertiserProfile";
+import UpdateAdvertiserProfile from "./components/UpdateAdvertiserProfile";
+import ChangePassword from "./components/ChangePassword"; // Adjust the path as needed
+import SellerChangePassword from "./components/SellerChangePassword";
+import AdvertiserChangePassword from "./components/AdvertiserChangePassword";
+import TouristChangePassword from "./components/TouristChangePassword";
+import UpcomingActivities from "./components/viewUpcomingActivities";
+import UpcomingItineraries from "./components/viewUpcomingItenraries";
+import HistoricalPlaces from "./components/viewHistoricalPlace";
+import Itineraries from "./components/itineraries";
+import ActivityF from "./components/ActivityF";
+import HistoricalPlacess from "./components/HistoricalPlaces";
+
+import AdminPage from "./components/AdminPage";
+import AdminNav from "./components/adminNav";
+import Admins from "./components/Admins.js";
+import Preferences from "./components/Preferences.js";
+import TourismGoverners from "./components/TourismGoverners.js";
+import Categories from "./components/Categories.js";
+import Products from "./components/Products.js";
+import AdminDeleteAccount from "./components/adminDeleteAccountH.js";
+import AdminLogin from "./components/AdminLogin.js";
+///////////////////////////////////////////////////////////////////////////////////////////
+import HistoricalPlacesSearch from "./components/tourismGovernor/getHistoricalPlacesByName";
+import CreateTagsForHistoricalPlace from "./components/tourismGovernor/createTags";
+import HistoricalPlacesPage from "./components/tourist-guest/historicalPlacesPage";
+// import HistoricalPlacesByUsername from "./components/tourismGovernor/getCreatedHistoricalPlaces";
+// import ItinerariesByUsername from "./components/tourGuide/tourGuideGetItenararies";
+// import ItineraryView from "./components/tourGuide/ItineraryView";
+import HistoricalPlacesView from "./components/tourismGovernor/getCreatedHistoricalPlaces";
+import CreateActivity from "./components/advertiser/CreateActivity";
+import DeleteActivity from "./components/advertiser/DeleteActivity";
+import EditActivity from "./components/advertiser/EditActivity";
+import ActivitiesView from "./components/advertiser/advertiserGetActivity";
+import ReadActivities from "./components/advertiser/ActivitiesList";
+
+///////////////////////////////////////////////////////////////////////////////////////////
+
+const Navigation = () => {
+  const location = useLocation();
+
+  const renderAdditionalLinks = () => {
+    if (location.pathname === "/") {
+      return (
+        <>
+          <Link to="/itineraries">Itineraries</Link> |{" "}
+          <Link to="/historical-places">Historical Places</Link> |{" "}
+          <Link to="/activities">Activities</Link>
+        </>
+      );
+    }
+    return null;
+  };
+
+  return (
+    <nav>
+      <Link to="/">Home</Link>
+      {renderAdditionalLinks()}
+    </nav>
+  );
+};
+
 const App = () => {
   return (
     <Router>
+      <Navigation /> {/* Navigation is now inside Router */}
       <Routes>
-      <Route path="/" element={<LandingPage />} />
+        <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/create-profile" element={<CreateProfile />} />
-        <Route path="/profile-creation-success" element={<ProfileCreationSuccess />} />
-        <Route path="/read-tour-guide-profile" element={<ReadTourGuideProfile />} />
-        <Route path="/update-tour-guide-profile" element={<UpdateTourGuideProfile />} />
+        <Route
+          path="/profile-creation-success"
+          element={<ProfileCreationSuccess />}
+        />
+        <Route
+          path="/read-tour-guide-profile"
+          element={<ReadTourGuideProfile />}
+        />
+        <Route
+          path="/update-tour-guide-profile"
+          element={<UpdateTourGuideProfile />}
+        />
         <Route path="/create-itinerary" element={<CreateItinerary />} />
         <Route path="/read-itinerary" element={<ReadItinerary />} />
-        <Route path="/register" element={<Registration />} />  {/* Add this line for the registration route */}
+        <Route path="/register" element={<Registration />} />{" "}
+        {/* Add this line for the registration route */}
         <Route path="/select-role" element={<SelectRole />} />
         <Route path="/seller-login" element={<SellerLogin />} />
         <Route path="/seller-profile" element={<SellerProfile />} />
-        <Route path="/create-seller-profile" element={<CreateSellerProfile />} />
-        <Route path="/create-seller-success" element={<CreateSellerSuccess />} />
+        <Route
+          path="/create-seller-profile"
+          element={<CreateSellerProfile />}
+        />
+        <Route
+          path="/create-seller-success"
+          element={<CreateSellerSuccess />}
+        />
         <Route path="/view_itinerary" element={<ItineraryView />} />
         <Route path="/read-seller-profile" element={<ReadSellerProfile />} />
-        <Route path="/update-seller-profile" element={<UpdateSellerProfile />} />
+        <Route
+          path="/update-seller-profile"
+          element={<UpdateSellerProfile />}
+        />
         <Route path="/view-products" element={<ViewProduct />} />
         <Route path="/tourist-login" element={<TouristLogin />} />
         <Route path="/tourist-profile" element={<TouristProfile />} />
         <Route path="/read-tourist-profile" element={<ReadTouristProfile />} />
-        <Route path="/update-tourist-profile" element={<UpdateTouristProfile />} />
+        <Route
+          path="/update-tourist-profile"
+          element={<UpdateTouristProfile />}
+        />
         <Route path="/search" element={<Search />} />
         <Route path="/create-preference" element={<CreatePreference />} />
         <Route path="/manage-preference" element={<ManagePreferences />} />
         <Route path="/edit-products" element={<EditProductss />} />
-        
-        
-        
+        <Route path="/advertiser-login" element={<AdvertiserLogin />} />
+        <Route path="/advertiser-profile" element={<AdvertiserProfile />} />
+        <Route
+          path="/create-advertisement"
+          element={<CreateAdvertiserProfile />}
+        />
+        <Route
+          path="/view-advertisements"
+          element={<ReadAdvertiserProfile />}
+        />
+        <Route
+          path="/update-advertiser-profile"
+          element={<UpdateAdvertiserProfile />}
+        />
+        <Route
+          path="/view-upcoming-activities"
+          element={<UpcomingActivities />}
+        />
+        <Route
+          path="/view-upcoming-itenraries"
+          element={<UpcomingItineraries />}
+        />
+        <Route path="/view-products" element={<ViewProduct />} />
+        <Route path="/view-historicalPlaces" element={<HistoricalPlaces />} />
+        <Route path="/edit-products" element={<EditProductss />} />
+        <Route
+          path="/view-upcoming-activities"
+          element={<UpcomingActivities />}
+        />
+        <Route path="/itineraries" element={<Itineraries />} />
+        <Route path="/historical-places" element={<HistoricalPlacess />} />
+        <Route path="/activities" element={<ActivityF />} />
+        <Route path="/admin" element={<AdminPage />} />
+        <Route path="/admin-nav" element={<AdminNav />} />
+        <Route path="/admins" element={<Admins />} />
+        <Route path="/preferences" element={<Preferences />} />
+        <Route path="/tourism-governers" element={<TourismGoverners />} />
+        <Route path="/categories" element={<Categories />} />
+        <Route path="/products" element={<Products />} />
+        <Route path="/admin-delete-account" element={<AdminDeleteAccount />} />
+        <Route path="/admin-login" element={<AdminLogin />} />
+        <Route path="/change-password" element={<ChangePassword />} />
+        <Route path="/sellerchange-password" element={<SellerChangePassword />} />
+        <Route path="/advertiserchange-password" element={<AdvertiserChangePassword />} />
+        <Route path="/tourist-change-password" element={<TouristChangePassword />} />
+        <Route ////////////////////////////////////////////////////////////////
+          path="/search-historical-places"
+          element={<HistoricalPlacesSearch />} //ahmed
+        />
+        <Route path="/historical-placess" element={<HistoricalPlacesPage />} />
+        {/* <Route
+          path="/historical-places-username"
+          element={<HistoricalPlacesByUsername />} //ahmed
+        /> */}
+        <Route
+          path="/historical-places-view" //ahmed
+          element={<HistoricalPlacesView />}
+        />
+        <Route path="/activities-view" element={<ActivitiesView />} />
+        <Route
+          path="/advertiser-create-activity" //ahmed
+          element={<CreateActivity />}
+        />
+        <Route
+          path="/advertiser-edit-activity" //ahmed
+          element={<EditActivity />}
+        />
+        <Route
+          path="/create-tags-historical-places" //ahmed
+          element={<CreateTagsForHistoricalPlace />}
+        />
+        <Route
+          path="/delete-activity" //ahmed
+          element={<DeleteActivity />}
+        />
+        <Route
+          path="/read-activities" //ahmed
+          element={<ReadActivities />}
+        />
       </Routes>
     </Router>
   );

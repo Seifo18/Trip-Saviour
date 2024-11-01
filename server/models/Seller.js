@@ -23,6 +23,10 @@ const SellerSchema = new mongoose.Schema({
     type: String,
     default:"placeholder"
   },
+  documents: {
+    idSellerProof: { type: String, required: true }, // Path or URL to ID proof
+    taxationRegisteryCard: { type: String, required: true }, // Path or URL to certificates
+  },
 });
 
 const SellerModel = mongoose.model("Seller", SellerSchema);

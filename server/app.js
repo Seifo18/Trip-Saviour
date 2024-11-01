@@ -2,828 +2,2117 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
+const multer = require('multer');
+const formidable = require('formidable');
+const path = require('path');
 const bodyParser = require("body-parser");
-
+///////////////////////////////////////////////////////////////////////////////////////
+const tourGuideRoutes = require("./routes/tourGuideRoutes"); //Ahmed
+const tourismGovernorRoutes = require("./routes/tourismGovernorRoutes"); //Ahmed
+const advertiserRoutes = require("./routes/advertiserRoutes"); //Ahmed
+////////////////////////////////////////////////////////////////////////////////////////
+// Initialize Express app
 // Initialize Express app
 const app = express();
 app.use(cors());
 app.use(bodyParser.json());
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, 'uploads/'); // Specify the upload folder
+  },
+  filename: (req, file, cb) => {
+    cb(null, Date.now() + path.extname(file.originalname)); // Append timestamp to filename
+  },
+});
 
+const upload = multer({ storage: storage });
 // MongoDB Connection
-mongoose.connect("mongodb+srv://nourhanmorad8:rz8REez3PEX4u5KD@cluster0.q2q36.mongodb.net/Trip_Saviour?retryWrites=true&w=majority", {
-    useNewUrlParser: true,
-    useUnifiedTopology: true
-})
-.then(() => console.log('MongoDB connected successfully'))
-.catch(err => console.log('MongoDB connection error: ', err));
+mongoose
+  .connect(
+    "mongodb+srv://nourhanmorad8:rz8REez3PEX4u5KD@cluster0.q2q36.mongodb.net/Trip_Saviour?retryWrites=true&w=majority",
+    {
+      useNewUrlParser: true,
+      useUnifiedTopology: true,
+    }
+  )
+  .then(() => console.log("MongoDB connected successfully"))
+  .catch((err) => console.log("MongoDB connection error: ", err));
 
 // Import Models
 const TourGuideModel = require("./models/Tourguide");
 const ActivityModel = require("./models/Activity");
 const ItineraryModel = require("./models/Itinerary");
 const PreferenceModel = require("./models/Preference"); // Ensure you have this model
-const SellerModel = require("./models/Seller.js");
+
 const TouristModel = require("./models/Tourist.js");
+const HistoricalPlaceModel = require("./models/HistoricalPlace"); //ahmed
 const AdvertiserModel = require("./models/Advertiser.js");
-const { productModel } = require('./models/product'); 
-const placeModel = require('./models/HistoricalPlace'); // Correct path
+const { productModel } = require("./models/product");
+const TagsModel = require("./models/Preference"); //ahmed
+const placeModel = require("./models/HistoricalPlace"); // Correct path
+const categoryModel = require("./models/Category");
+const CategoryModel = require("./models/Category");
+const adminModel = require("./models/Admin");
+const tourismGovernerModel = require("./models/TourismGoverner");
+const SellerModel = require('./models/Seller.js');
+// ================== Ahmed Routes =========================//
+app.get("/filterHistoricalPlaces", async (req, res) => {
+  //bta3t reem tourist/guest
+  const { sortBy, budget, date, language, tags } = req.query;
+
+  let filter = {};
+
+  if (tags) {
+    const tagList = tags.split(","); // Split by commas if multiple tags are provided
+    filter.tags = {
+      $regex: tagList.join("|"), // Create a regex with OR conditions for multiple tags
+      $options: "i", // Make the search case-insensitive
+    };
+  }
+
+  try {
+    const historicalPlaces = await HistoricalPlaceModel.find(filter);
+    res.json(historicalPlaces);
+  } catch (error) {
+    res.status(500).json({
+      message: "Error fetching historical places",
+      error: error.message,
+    });
+  }
+});
+app.get("/itinerary", async (req, res) => {
+  try {
+    const itineraries = await ItineraryModel.find();
+    res.json(itineraries);
+  } catch (err) {
+    console.error(err);
+    res
+      .status(500)
+      .json({ message: "Server error while fetching itineraries" });
+  }
+});
+app.use("/tourGuide", tourGuideRoutes);
+app.use("/tourismGovernor", tourismGovernorRoutes);
+app.use("/advertiser", advertiserRoutes);
+// ================== Wael Routes =========================//
+// POST route to create a new activity
+app.post("/wael/activities", async (req, res) => {
+  try {
+    const newActivity = new ActivityModel({ ...req.body });
+    const savedActivity = await newActivity.save();
+    res.status(201).json({
+      message: "Activity created successfully",
+      activity: savedActivity,
+    });
+  } catch (error) {
+    res.status(500).json({ error: "Error creating activity" });
+  }
+});
+
+// GET route to fetch all activities
+app.get("/wael/activities", async (req, res) => {
+  try {
+    const activities = await ActivityModel.find();
+    res.json(activities);
+  } catch (error) {
+    res.status(500).json({ error: "Error fetching activities" });
+  }
+});
+
+// GET route to fetch activity by name
+app.get("/wael/activities/:name", async (req, res) => {
+  try {
+    const activity = await ActivityModel.findOne({ name: req.params.name });
+    if (!activity) {
+      return res.status(404).json({ message: "Activity not found" });
+    }
+    res.json(activity);
+  } catch (error) {
+    res.status(500).json({ error: "Error fetching activity" });
+  }
+});
+
+// PUT route to update an activity by name
+app.put("/wael/activities/:name", async (req, res) => {
+  try {
+    const updatedActivity = await ActivityModel.findOneAndUpdate(
+      { name: req.params.name },
+      { ...req.body },
+      { new: true }
+    );
+    if (!updatedActivity) {
+      return res.status(404).json({ message: "Activity not found" });
+    }
+    res.json({
+      message: "Activity updated successfully",
+      activity: updatedActivity,
+    });
+  } catch (error) {
+    res.status(500).json({ error: "Error updating activity" });
+  }
+});
+
+// DELETE route to delete an activity by name
+app.delete("/wael/activities/:name", async (req, res) => {
+  try {
+    const deletedActivity = await ActivityModel.findOneAndDelete({
+      name: req.params.name,
+    });
+    if (!deletedActivity) {
+      return res.status(404).json({ message: "Activity not found" });
+    }
+    res.json({ message: "Activity deleted successfully" });
+  } catch (error) {
+    res.status(500).json({ error: "Error deleting activity" });
+  }
+});
+
+app.get("/categories", async (req, res) => {
+  try {
+    const categories = await CategoryModel.find(); // Assuming categories are stored as strings (e.g., "Category1,Category2,Category3")
+
+    // Map through categories and transform into an array of lowercase trimmed strings
+    const processedCategories = categories.map((category) => {
+      return category.Name.split(",") // Split string by commas
+        .map((cat) => cat.trim().toLowerCase()) // Trim spaces and convert to lowercase
+        .filter(Boolean); // Remove any empty strings
+    });
+
+    res.json(processedCategories);
+  } catch (error) {
+    res.status(500).json({ error: "Error fetching categories" });
+  }
+});
+
+// Tags Route
+app.get("/preferences", async (req, res) => {
+  try {
+    const tags = await TagsModel.find(); // Fetch all preference entries
+
+    // Check if tags have been fetched correctly
+    if (!tags || tags.length === 0) {
+      return res.status(404).json({ message: "No tags found" });
+    }
+
+    // Process tags: each entry has a Name field which may or may not contain commas
+    const processedTags = tags.flatMap((tag) => {
+      const tagNames = tag.Name.split(",") // Split by commas
+        .map((t) => t.trim().toLowerCase()) // Trim spaces and convert to lowercase
+        .filter(Boolean); // Remove any empty strings
+      return tagNames; // Return the processed tag names
+    });
+
+    res.json(processedTags);
+  } catch (error) {
+    console.error("Error fetching tags:", error);
+    res.status(500).json({ error: "Error fetching tags" });
+  }
+});
 // ================== Tour Guide Routes ================== //
 
-const bcrypt = require('bcrypt'); // Make sure to install bcrypt
+const bcrypt = require("bcrypt"); // Make sure to install bcrypt
 // Create or Update Profile
 app.post("/tour_guide", async (req, res) => {
-    try {
-        const { username, email, password, age, mobileNumber, years_of_experience, previous_work, work_status } = req.body;
+  try {
+    const {
+      username,
+      email,
+      password,
+      age,
+      mobileNumber,
+      years_of_experience,
+      previous_work,
+      work_status,
+    } = req.body;
 
-        const existingTourGuide = await TourGuideModel.findOne({ username, email, password });
+    const existingTourGuide = await TourGuideModel.findOne({
+      username,
+      email,
+      password,
+    });
 
-        if (existingTourGuide) {
-            existingTourGuide.age = age;
-            existingTourGuide.mobileNumber = mobileNumber;
-            existingTourGuide.years_of_experience = years_of_experience;
-            existingTourGuide.previous_work = previous_work;
-            existingTourGuide.work_status = work_status;
+    if (existingTourGuide) {
+      existingTourGuide.age = age;
+      existingTourGuide.mobileNumber = mobileNumber;
+      existingTourGuide.years_of_experience = years_of_experience;
+      existingTourGuide.previous_work = previous_work;
+      existingTourGuide.work_status = work_status;
 
-            await existingTourGuide.save();
-            console.log("Profile updated:", existingTourGuide);
-            return res.status(200).json(existingTourGuide);
-        }
-
-        return res.status(404).json({ message: "User does not exist. Please check your credentials." });
-
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: "Server is not working" });
+      await existingTourGuide.save();
+      console.log("Profile updated:", existingTourGuide);
+      return res.status(200).json(existingTourGuide);
     }
+
+    return res
+      .status(404)
+      .json({ message: "User does not exist. Please check your credentials." });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server is not working" });
+  }
 });
 
 // Fetch Tour Guide Profile
 app.get("/tour_guide", async (req, res) => {
-    try {
-        const { username, email, password } = req.query; // Get all three parameters
-        
-        // If username, email, and password are provided, filter by them
-        const filter = {};
-        if (username) filter.username = username;
-        if (email) filter.email = email;
-        if (password) filter.password = password;
+  try {
+    const { username, email, password } = req.query; // Get all three parameters
 
-        console.log('Filter:', filter); // Log the filter to see what's being searched
+    // If username, email, and password are provided, filter by them
+    const filter = {};
+    if (username) filter.username = username;
+    if (email) filter.email = email;
+    if (password) filter.password = password;
 
-        const tourguides = await TourGuideModel.find(filter); // Apply the filter
+    console.log("Filter:", filter); // Log the filter to see what's being searched
 
-        // Check if there are any tour guides found
-        if (tourguides.length === 0) {
-            console.log("No tour guides found."); // Log this for debugging
-            return res.status(404).json({ message: "No tour guides found." });
-        }
+    const tourguides = await TourGuideModel.find(filter); // Apply the filter
 
-        console.log("Found tour guides:", tourguides); // Log the found tour guides
-        res.json(tourguides); // Send the tour guide details
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: "Server is not working" });
+    // Check if there are any tour guides found
+    if (tourguides.length === 0) {
+      console.log("No tour guides found."); // Log this for debugging
+      return res.status(404).json({ message: "No tour guides found." });
     }
+
+    console.log("Found tour guides:", tourguides); // Log the found tour guides
+    res.json(tourguides); // Send the tour guide details
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server is not working" });
+  }
 });
 
 // Update Profile
 app.put("/tour_guide", async (req, res) => {
-    try {
-        const { username, email, password, age, mobileNumber, years_of_experience, previous_work, work_status } = req.body;
+  try {
+    const {
+      username,
+      email,
+      password,
+      age,
+      mobileNumber,
+      years_of_experience,
+      previous_work,
+      work_status,
+    } = req.body;
 
-        // Find the existing tour guide based on username or email
-        const existingTourGuide = await TourGuideModel.findOne({ username, email });
+    // Find the existing tour guide based on username or email
+    const existingTourGuide = await TourGuideModel.findOne({ username, email });
 
-        if (existingTourGuide) {
-            // Verify the password
-            if (existingTourGuide.password !== password) {
-                return res.status(401).json({ message: "Incorrect password." });
-            }
+    if (existingTourGuide) {
+      // Verify the password
+      if (existingTourGuide.password !== password) {
+        return res.status(401).json({ message: "Incorrect password." });
+      }
 
-            // Update fields
-            if (age !== undefined) existingTourGuide.age = age;
-            if (mobileNumber !== undefined) existingTourGuide.mobileNumber = mobileNumber;
-            if (years_of_experience !== undefined) existingTourGuide.years_of_experience = years_of_experience;
-            if (previous_work !== undefined) existingTourGuide.previous_work = previous_work;
-            if (work_status !== undefined) existingTourGuide.work_status = work_status;
+      // Update fields
+      if (age !== undefined) existingTourGuide.age = age;
+      if (mobileNumber !== undefined)
+        existingTourGuide.mobileNumber = mobileNumber;
+      if (years_of_experience !== undefined)
+        existingTourGuide.years_of_experience = years_of_experience;
+      if (previous_work !== undefined)
+        existingTourGuide.previous_work = previous_work;
+      if (work_status !== undefined)
+        existingTourGuide.work_status = work_status;
 
-            await existingTourGuide.save();
-            console.log("Profile updated:", existingTourGuide);
-            return res.status(200).json(existingTourGuide);
-        }
-
-        return res.status(404).json({ message: "User does not exist. Please check your credentials." });
-
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: "Server is not working" });
+      await existingTourGuide.save();
+      console.log("Profile updated:", existingTourGuide);
+      return res.status(200).json(existingTourGuide);
     }
+
+    return res
+      .status(404)
+      .json({ message: "User does not exist. Please check your credentials." });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server is not working" });
+  }
 });
 
 // ================== Activity Routes ================== //
 
 // POST route to create a new activity
-app.post('/activities', async (req, res) => {
-    const { date, time, location, price, category, tags, specialDiscounts, bookingOpen } = req.body;
-    try {
-        const newActivity = new ActivityModel({
-            date,
-            time,
-            location,
-            price,
-            category,
-            tags,
-            specialDiscounts,
-            bookingOpen
-        });
-        await newActivity.save();
-        res.status(201).json({ message: 'Activity created successfully', activity: newActivity });
-    } catch (error) {
-        res.status(500).json({ error: 'Error creating activity' });
-    }
+app.post("/activities", async (req, res) => {
+  const {
+    date,
+    time,
+    location,
+    price,
+    category,
+    tags,
+    specialDiscounts,
+    bookingOpen,
+  } = req.body;
+  try {
+    const newActivity = new ActivityModel({
+      date,
+      time,
+      location,
+      price,
+      category,
+      tags,
+      specialDiscounts,
+      bookingOpen,
+    });
+    await newActivity.save();
+    res.status(201).json({
+      message: "Activity created successfully",
+      activity: newActivity,
+    });
+  } catch (error) {
+    res.status(500).json({ error: "Error creating activity" });
+  }
 });
 
 // GET route to fetch all activities
-app.get('/activities', async (req, res) => {
-    try {
-        const activities = await ActivityModel.find();
-        res.json(activities);
-    } catch (error) {
-        res.status(500).json({ error: 'Error fetching activities' });
-    }
+app.get("/activities", async (req, res) => {
+  try {
+    const activities = await ActivityModel.find();
+    res.json(activities);
+  } catch (error) {
+    res.status(500).json({ error: "Error fetching activities" });
+  }
 });
 
 // GET route to fetch activity by ID
-app.get('/activities/:id', async (req, res) => {
-    try {
-        const activity = await ActivityModel.findById(req.params.id);
-        if (!activity) {
-            return res.status(404).json({ message: 'Activity not found' });
-        }
-        res.json(activity);
-    } catch (error) {
-        res.status(500).json({ error: 'Error fetching activity' });
+app.get("/activities/:id", async (req, res) => {
+  try {
+    const activity = await ActivityModel.findById(req.params.id);
+    if (!activity) {
+      return res.status(404).json({ message: "Activity not found" });
     }
+    res.json(activity);
+  } catch (error) {
+    res.status(500).json({ error: "Error fetching activity" });
+  }
 });
 
 // PUT route to update an activity by ID
-app.put('/activities/:id', async (req, res) => {
-    const { date, time, location, price, category, tags, specialDiscounts, bookingOpen } = req.body;
-    try {
-        const updatedActivity = await ActivityModel.findByIdAndUpdate(
-            req.params.id,
-            { date, time, location, price, category, tags, specialDiscounts, bookingOpen },
-            { new: true }
-        );
-        if (!updatedActivity) {
-            return res.status(404).json({ message: 'Activity not found' });
-        }
-        res.json({ message: 'Activity updated successfully', activity: updatedActivity });
-    } catch (error) {
-        res.status(500).json({ error: 'Error updating activity' });
+app.put("/activities/:id", async (req, res) => {
+  const {
+    date,
+    time,
+    location,
+    price,
+    category,
+    tags,
+    specialDiscounts,
+    bookingOpen,
+  } = req.body;
+  try {
+    const updatedActivity = await ActivityModel.findByIdAndUpdate(
+      req.params.id,
+      {
+        date,
+        time,
+        location,
+        price,
+        category,
+        tags,
+        specialDiscounts,
+        bookingOpen,
+      },
+      { new: true }
+    );
+    if (!updatedActivity) {
+      return res.status(404).json({ message: "Activity not found" });
     }
+    res.json({
+      message: "Activity updated successfully",
+      activity: updatedActivity,
+    });
+  } catch (error) {
+    res.status(500).json({ error: "Error updating activity" });
+  }
 });
 
 // DELETE route to delete an activity by ID
-app.delete('/activities/:id', async (req, res) => {
-    try {
-        const deletedActivity = await ActivityModel.findByIdAndDelete(req.params.id);
-        if (!deletedActivity) {
-            return res.status(404).json({ message: 'Activity not found' });
-        }
-        res.json({ message: 'Activity deleted successfully' });
-    } catch (error) {
-        res.status(500).json({ error: 'Error deleting activity' });
+app.delete("/activities/:id", async (req, res) => {
+  try {
+    const deletedActivity = await ActivityModel.findByIdAndDelete(
+      req.params.id
+    );
+    if (!deletedActivity) {
+      return res.status(404).json({ message: "Activity not found" });
     }
+    res.json({ message: "Activity deleted successfully" });
+  } catch (error) {
+    res.status(500).json({ error: "Error deleting activity" });
+  }
 });
 
 // ================== Itinerary Routes ================== //
 
 // Create Itinerary Route
 app.post("/itinerary", async (req, res) => {
-    try {
-        const {
-            Itinerary_Name,
-            tourGuideName,
-            activities,
-            preferences,
-            locationToBeVisited,
-            timeline,
-            durationOfActivity,
-            languageOfTour,
-            price,
-            date_time,
-            accessibility,
-            pickupLocation,
-            dropoffLocation,
-            booked,
-            rating
-        } = req.body;
+  try {
+    const {
+      Itinerary_Name,
+      tourGuideName,
+      activities,
+      preferences,
+      locationToBeVisited,
+      timeline,
+      durationOfActivity,
+      languageOfTour,
+      price,
+      date_time,
+      accessibility,
+      pickupLocation,
+      dropoffLocation,
+      booked,
+      rating,
+    } = req.body;
 
-        // Create a new itinerary
-        const createdItinerary = new ItineraryModel({
-            Itinerary_Name,
-            tourGuideName,
-            activities,
-            preferences,
-            locationToBeVisited,
-            timeline,
-            durationOfActivity,
-            languageOfTour,
-            price,
-            date_time,
-            accessibility,
-            pickupLocation,
-            dropoffLocation,
-            booked,
-            rating
-        });
+    // Create a new itinerary
+    const createdItinerary = new ItineraryModel({
+      Itinerary_Name,
+      tourGuideName,
+      activities,
+      preferences,
+      locationToBeVisited,
+      timeline,
+      durationOfActivity,
+      languageOfTour,
+      price,
+      date_time,
+      accessibility,
+      pickupLocation,
+      dropoffLocation,
+      booked,
+      rating,
+    });
 
-        // Add itinerary to the database
-        const addItinerary = await createdItinerary.save();
-        console.log("Itinerary created successfully:", addItinerary);
-        res.status(201).json(addItinerary);
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: "Server error while creating itinerary" });
-    }
+    // Add itinerary to the database
+    const addItinerary = await createdItinerary.save();
+    console.log("Itinerary created successfully:", addItinerary);
+    res.status(201).json(addItinerary);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error while creating itinerary" });
+  }
 });
 
 // Read All Itineraries Route
 // Read All Itineraries Route
 app.get("/itinerary", async (req, res) => {
-    try {
-        // Fetch all itineraries from the database
-        const itineraries = await ItineraryModel.find(); // Fetch all itineraries
-        console.log("All Itineraries:", itineraries); // Debugging log
+  try {
+    // Fetch all itineraries from the database
+    const itineraries = await ItineraryModel.find(); // Fetch all itineraries
+    console.log("All Itineraries:", itineraries); // Debugging log
 
-        // If no itineraries are found, return an empty array
-        if (!itineraries) {
-            return res.status(404).json({ message: "No itineraries found." });
-        }
-
-        res.json(itineraries); // Return all itineraries
-    } catch (err) {
-        console.error("Error fetching itineraries:", err); // More specific error logging
-        res.status(500).json({ message: "Server error while fetching itineraries." });
+    // If no itineraries are found, return an empty array
+    if (!itineraries) {
+      return res.status(404).json({ message: "No itineraries found." });
     }
+
+    res.json(itineraries); // Return all itineraries
+  } catch (err) {
+    console.error("Error fetching itineraries:", err); // More specific error logging
+    res
+      .status(500)
+      .json({ message: "Server error while fetching itineraries." });
+  }
 });
-
-
 
 // Update Itinerary Route
 app.put("/itinerary/:id", async (req, res) => {
-    try {
-        const { id } = req.params;
-        const {
-            Itinerary_Name,
-            tourGuideName,
-            activities,
-            preferences,
-            locationToBeVisited,
-            timeline,
-            durationOfActivity,
-            languageOfTour,
-            price,
-            date_time,
-            accessibility,
-            pickupLocation,
-            dropoffLocation,
-            booked,
-            rating
-        } = req.body;
+  try {
+    const { id } = req.params;
+    const {
+      Itinerary_Name,
+      tourGuideName,
+      activities,
+      preferences,
+      locationToBeVisited,
+      timeline,
+      durationOfActivity,
+      languageOfTour,
+      price,
+      date_time,
+      accessibility,
+      pickupLocation,
+      dropoffLocation,
+      booked,
+      rating,
+    } = req.body;
 
-        // Find and update the itinerary
-        const updatedItinerary = await ItineraryModel.findByIdAndUpdate(
-            id,
-            {
-                Itinerary_Name,
-                tourGuideName,
-                activities,
-                preferences,
-                locationToBeVisited,
-                timeline,
-                durationOfActivity,
-                languageOfTour,
-                price,
-                date_time,
-                accessibility,
-                pickupLocation,
-                dropoffLocation,
-                booked,
-                rating
-            },
-            { new: true }
-        );
+    // Find and update the itinerary
+    const updatedItinerary = await ItineraryModel.findByIdAndUpdate(
+      id,
+      {
+        Itinerary_Name,
+        tourGuideName,
+        activities,
+        preferences,
+        locationToBeVisited,
+        timeline,
+        durationOfActivity,
+        languageOfTour,
+        price,
+        date_time,
+        accessibility,
+        pickupLocation,
+        dropoffLocation,
+        booked,
+        rating,
+      },
+      { new: true }
+    );
 
-        if (!updatedItinerary) {
-            return res.status(404).json({ message: "Itinerary not found" });
-        }
-
-        res.json(updatedItinerary);
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: "Server error while updating itinerary" });
+    if (!updatedItinerary) {
+      return res.status(404).json({ message: "Itinerary not found" });
     }
+
+    res.json(updatedItinerary);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error while updating itinerary" });
+  }
 });
 
 // Delete Itinerary Route
 app.delete("/itinerary/:id", async (req, res) => {
-    try {
-        const { id } = req.params;
-        const deletedItinerary = await ItineraryModel.findByIdAndDelete(id);
-        if (!deletedItinerary) {
-            return res.status(404).json({ message: "Itinerary not found" });
-        }
-        res.json({ message: "Itinerary deleted successfully" });
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: "Server error while deleting itinerary" });
+  try {
+    const { id } = req.params;
+    const deletedItinerary = await ItineraryModel.findByIdAndDelete(id);
+    if (!deletedItinerary) {
+      return res.status(404).json({ message: "Itinerary not found" });
     }
+    res.json({ message: "Itinerary deleted successfully" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error while deleting itinerary" });
+  }
 });
 
 // ================== Preference Routes ================== //
 
 // Create Preference Route
 app.post("/preferences", async (req, res) => {
-    try {
-        const { userId, language, accessibilityNeeds, activityType, specialRequests } = req.body;
+  try {
+    const {
+      userId,
+      language,
+      accessibilityNeeds,
+      activityType,
+      specialRequests,
+    } = req.body;
 
-        const newPreference = new PreferenceModel({
-            userId,
-            language,
-            accessibilityNeeds,
-            activityType,
-            specialRequests
-        });
+    const newPreference = new PreferenceModel({
+      userId,
+      language,
+      accessibilityNeeds,
+      activityType,
+      specialRequests,
+    });
 
-        await newPreference.save();
-        res.status(201).json({ message: "Preference created successfully", preference: newPreference });
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: "Server error while creating preference" });
-    }
+    await newPreference.save();
+    res.status(201).json({
+      message: "Preference created successfully",
+      preference: newPreference,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error while creating preference" });
+  }
 });
 
 // Get All Preferences Route
 app.get("/preferences", async (req, res) => {
-    try {
-        const preferences = await PreferenceModel.find();
-        res.json(preferences);
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: "Server error while fetching preferences" });
-    }
+  try {
+    const preferences = await PreferenceModel.find();
+    res.json(preferences);
+  } catch (err) {
+    console.error(err);
+    res
+      .status(500)
+      .json({ message: "Server error while fetching preferences" });
+  }
 });
 // =============================== Tourist Registration ===============================
 
 // Function to handle tourist creation
 const createTourist = async (req, res) => {
-    const { email, username, password, mobileNumber, nationality, date_of_birth, work_status } = req.body;
-    try {
-      const existingTourist = await TouristModel.findOne({ $or: [{ email }, { username }] });
-      if (existingTourist) {
-        return res.status(400).json({
-          message: "Email or Username already in use, please choose a different one.",
-        });
-      }
-  
-      const tourist = await TouristModel.create({ email, username, password, mobileNumber, nationality, date_of_birth, work_status });
-      res.status(200).json(tourist);
-    } catch (error) {
-      res.status(400).json({ error: error.message });
+  const {
+    email,
+    username,
+    password,
+    mobileNumber,
+    nationality,
+    date_of_birth,
+    work_status,
+  } = req.body;
+  try {
+    const existingTourist = await TouristModel.findOne({
+      $or: [{ email }, { username }],
+    });
+    if (existingTourist) {
+      return res.status(400).json({
+        message:
+          "Email or Username already in use, please choose a different one.",
+      });
     }
-  };
-  
-  app.post("/createTourist", createTourist);
-  
-  // Check if a tourist can book
-  app.get("/canBook/:id", async (req, res) => {
-    try {
-      const tourist = await TouristModel.findById(req.params.id);
-      if (!tourist) {
-        return res.status(404).json({ error: "Tourist not found" });
-      }
-  
-      if (tourist.age >= 18) {
-        return res.status(200).json({ message: "This tourist can book." });
-      } else {
-        return res.status(403).json({ message: "Tourists under 18 cannot book." });
-      }
-    } catch (error) {
-      res.status(400).json({ error: error.message });
-    }
-  });
-  
-  // Check if a tourist can book
+
+    const tourist = await TouristModel.create({
+      email,
+      username,
+      password,
+      mobileNumber,
+      nationality,
+      date_of_birth,
+      work_status,
+    });
+    res.status(200).json(tourist);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+};
+
+app.post("/createTourist", createTourist);
+
+// Check if a tourist can book
 app.get("/canBook/:id", async (req, res) => {
-    try {
-      const tourist = await TouristModel.findById(req.params.id);
-      if (!tourist) {
-        return res.status(404).json({ error: "Tourist not found" });
-      }
-  
-      if (tourist.age >= 18) {
-        return res.status(200).json({ message: "This tourist can book." });
-      } else {
-        return res.status(403).json({ message: "Tourists under 18 cannot book." });
-      }
-    } catch (error) {
-      res.status(400).json({ error: error.message });
+  try {
+    const tourist = await TouristModel.findById(req.params.id);
+    if (!tourist) {
+      return res.status(404).json({ error: "Tourist not found" });
     }
-  });
-  
-  // Update tourist data except the DOB
-  const updateTourist = async (req, res) => {
-    const { id } = req.params;
-    const { email, username, password, mobileNumber, nationality, work_status } = req.body;
-  
-    try {
-      const updatedTourist = await TouristModel.findByIdAndUpdate(
-        id,
-        { email, username, password, mobileNumber, nationality, work_status },
-        { new: true, runValidators: true }
-      );
-      res.status(200).json(updatedTourist);
-    } catch (error) {
-      res.status(400).json({ error: error.message });
+
+    if (tourist.age >= 18) {
+      return res.status(200).json({ message: "This tourist can book." });
+    } else {
+      return res
+        .status(403)
+        .json({ message: "Tourists under 18 cannot book." });
     }
-  };
-  
-  app.put("/updateTourist/:id", updateTourist);
-  
-  // =============================== Tour Guide Registration ===============================
- // =============================== Tour Guide Registration ===============================
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+// Check if a tourist can book
+app.get("/canBook/:id", async (req, res) => {
+  try {
+    const tourist = await TouristModel.findById(req.params.id);
+    if (!tourist) {
+      return res.status(404).json({ error: "Tourist not found" });
+    }
+
+    if (tourist.age >= 18) {
+      return res.status(200).json({ message: "This tourist can book." });
+    } else {
+      return res
+        .status(403)
+        .json({ message: "Tourists under 18 cannot book." });
+    }
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+// Update tourist data except the DOB
+const updateTourist = async (req, res) => {
+  const { id } = req.params;
+  const { email, username, password, mobileNumber, nationality, work_status } =
+    req.body;
+
+  try {
+    const updatedTourist = await TouristModel.findByIdAndUpdate(
+      id,
+      { email, username, password, mobileNumber, nationality, work_status },
+      { new: true, runValidators: true }
+    );
+    res.status(200).json(updatedTourist);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+};
+
+app.put("/updateTourist/:id", updateTourist);
+
+// =============================== Tour Guide Registration ===============================
+// =============================== Tour Guide Registration ===============================
 
 const registerTourGuide = async (req, res) => {
-    const { username, email, password } = req.body;
-  
-    try {
-      const existingUser = await TourGuideModel.findOne({ $or: [{ username }, { email }] });
-      if (existingUser) {
-        return res.status(400).json({ error: "Username or email already in use." });
-      }
-  
-      const newTourGuide = await TourGuideModel.create({ username, email, password });
-      res.status(201).json({ message: "Tour guide registered successfully", data: newTourGuide });
-    } catch (error) {
-      res.status(400).json({ error: error.message });
+  const { username, email, password } = req.body;
+  const { idProof, certificates } = req.files;
+  try {
+    const existingUser = await TourGuideModel.findOne({
+      $or: [{ username }, { email }],
+    });
+    if (existingUser) {
+      return res
+        .status(400)
+        .json({ error: "Username or email already in use." });
     }
-  };
-  
-  app.post("/registerTourGuide", registerTourGuide);
-  
-  // =============================== Advertiser Registration ===============================
-  
-  // =============================== Advertiser Registration ===============================
+
+    const newTourGuide = await TourGuideModel.create({
+      username,
+      email,
+      password,
+      documents: {
+        idProof: idProof[0].path, // Store the file path or URL
+        certificates: certificates[0].path, // Store the file path or URL
+      },
+    });
+    res.status(201).json({
+      message: "Tour guide registered successfully",
+      data: newTourGuide,
+    });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+};
+
+app.post("/registerTourGuide", upload.fields([{ name: 'idProof' }, { name: 'certificates' }]), registerTourGuide);
+
+// =============================== Advertiser Registration ===============================
+
+// =============================== Advertiser Registration ===============================
+
+
 
 const registerAdvertiser = async (req, res) => {
-    const { username, email, password } = req.body;
-  
-    try {
-      const existingAdvertiser = await AdvertiserModel.findOne({ $or: [{ email }, { username }] });
-      if (existingAdvertiser) {
-        return res.status(400).json({ error: "Username or email already in use" });
-      }
-  
-      const newAdvertiser = await AdvertiserModel.create({ username, email, password });
-      res.status(201).json({ message: "Advertiser registered successfully", data: newAdvertiser });
-    } catch (error) {
-      res.status(400).json({ error: error.message });
+  const { username, email, password } = req.body;
+  const idAdvertiserProof = req.files.idAdvertiserProof[0]?.path; // Access the file path directly
+  const taxationRegisteryCardAdvertiser = req.files.taxationRegisteryCardAdvertiser[0]?.path; 
+
+  try {
+    const existingAdvertiser = await AdvertiserModel.findOne({
+      $or: [{ email }, { username }],
+    });
+    if (existingAdvertiser) {
+      return res
+        .status(400)
+        .json({ error: "Username or email already in use" });
     }
-  };
-  
-  app.post("/registerAdvertiser", registerAdvertiser);
-  // =============================== Seller Registration ===============================
+
+    const newAdvertiser = await AdvertiserModel.create({
+      username,
+      email,
+      password,
+      documents: {
+        idAdvertiserProof,
+        taxationRegisteryCardAdvertiser,
+      }
+    });
+    res.status(201).json({
+      message: "Advertiser registered successfully",
+      data: newAdvertiser,
+    });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+};
+
+app.post("/registerAdvertiser", upload.fields([
+  { name: 'idAdvertiserProof' }, 
+  { name: 'taxationRegisteryCardAdvertiser' }
+]), registerAdvertiser);
+// =============================== Seller Registration ===============================
 
 const registerSellerReg = async (req, res) => {
-    const { username, email, password } = req.body;
-    try {
-      const existingSeller = await SellerModel.findOne({ $or: [{ email }, { username }] });
-      if (existingSeller) {
-        return res.status(400).json({ error: "Username or email already in use." });
-      }
+  const { username, email, password } = req.body; // Use req.body for fields from the form
+  const idSellerProof = req.files.idSellerProof[0]?.path; // Access the file path directly
+  const taxationRegisteryCard = req.files.taxationRegisteryCard[0]?.path; // Access the file path directly
   
-      const newSeller = await SellerModel.create({ username, email, password });
-      res.status(201).json({ message: "Seller registered successfully", data: newSeller });
-    } catch (error) {
-      res.status(400).json({ error: error.message });
+  try {
+    // Check for existing seller
+    const existingSeller = await SellerModel.findOne({
+      $or: [{ email }, { username }],
+    });
+    if (existingSeller) {
+      return res.status(400).json({ error: "Username or email already in use." });
     }
-  };
-  
-  app.post("/registerSellerReg", registerSellerReg);
-  
-  // =============================== Seller Management ===============================
-  
- // =============================== Seller Management ===============================
+
+    // Create a new seller
+    const newSeller = await SellerModel.create({
+      username,
+      email,
+      password, // Consider hashing the password
+      documents: {
+        idSellerProof,
+        taxationRegisteryCard,
+      },
+    });
+    res.status(201).json({ message: "Seller registered successfully", data: newSeller });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+};
+
+// Seller registration route
+app.post('/registerSellerReg', upload.fields([
+  { name: 'idSellerProof' }, 
+  { name: 'taxationRegisteryCard' }
+]), registerSellerReg);
+
+// =============================== Seller Management ===============================
+
+// =============================== Seller Management ===============================
 
 // Function to display initial data in the database
 async function displayInitialData() {
-    try {
-      const sellers = await SellerModel.find();
-      console.log("Current Sellers in Database:");
-      console.log(sellers);
-    } catch (err) {
-      console.error("Error fetching initial data:", err);
-    }
+  try {
+    const sellers = await SellerModel.find();
+    console.log("Current Sellers in Database:");
+    console.log(sellers);
+  } catch (err) {
+    console.error("Error fetching initial data:", err);
   }
-  
-  
-  // =============================== Create or Update Profile ===============================
+}
+
+// =============================== Create or Update Profile ===============================
 app.post("/sellers", async (req, res) => {
-    const { username, email, password, name, description } = req.body;
-  
-    try {
-      // Find seller by username and email first
-      const existingSeller = await SellerModel.findOne({ username, email });
-  
-      if (existingSeller) {
-        // Check if the password matches
-        if (existingSeller.password !== password) {
-          return res.status(401).json({ message: "Incorrect password." });
-        }
-  
-        // Update the name and description if they are provided
-        if (name) existingSeller.name = name;
-        if (description) existingSeller.description = description;
-  
-        await existingSeller.save(); // Save the updated seller
-        console.log("Seller profile updated:", existingSeller);
-        return res.status(200).json(existingSeller);
+  const { username, email, password, name, description } = req.body;
+
+  try {
+    // Find seller by username and email first
+    const existingSeller = await SellerModel.findOne({ username, email });
+
+    if (existingSeller) {
+      // Check if the password matches
+      if (existingSeller.password !== password) {
+        return res.status(401).json({ message: "Incorrect password." });
       }
-  
-      // If no seller is found with the given username and email, return an error
-      return res.status(404).json({ message: "User does not exist. Please check your credentials." });
-    } catch (err) {
-      console.error(err);
-      res.status(500).json({ message: "Server is not working" });
+
+      // Update the name and description if they are provided
+      if (name) existingSeller.name = name;
+      if (description) existingSeller.description = description;
+
+      await existingSeller.save(); // Save the updated seller
+      console.log("Seller profile updated:", existingSeller);
+      return res.status(200).json(existingSeller);
     }
-  });
-  // Get all sellers
-app.get("/sellers", async (req, res) => {
-    try {
-      const sellers = await SellerModel.find();
-      if (sellers.length === 0) {
-        console.log("No sellers found.");
-        return res.status(404).json({ message: "No sellers found." });
-      }
-      console.log("Found sellers:", sellers);
-      res.json(sellers);
-    } catch (err) {
-      console.error(err);
-      res.status(500).json({ message: "Server is not working" });
-    }
-  });
-  
-  // Get Seller Profile (login)
-app.get("/sellers/login", async (req, res) => {
-    try {
-      const { username, email } = req.query;
-  
-      const filter = {};
-      if (username) {
-        filter.username = username;
-      }
-      if (email) {
-        filter.email = email;
-      }
-  
-      const seller = await SellerModel.findOne(filter);
-  
-      if (!seller) {
-        return res.status(404).json({ message: "No seller found." });
-      }
-  
-      // Optionally, include password verification if needed
-  
-      res.json(seller);
-    } catch (err) {
-      console.error("Error occurred:", err);
-      res.status(500).json({ message: "Server is not working" });
-    }
-  });
 
-  app.put("/sellers", async (req, res) => {
-    try {
-        const { username, email, password, name, description } = req.body;
-
-        const existingSeller = await SellerModel.findOne({ username, email });
-
-        if (existingSeller) {
-            if (existingSeller.password !== password) {
-                return res.status(401).json({ message: "Incorrect password." });
-            }
-
-            // Update fields if provided
-            if (name !== undefined) existingSeller.name = name;
-            if (description !== undefined) existingSeller.description = description;
-
-            await existingSeller.save();
-            console.log("Seller profile updated:", existingSeller);
-            return res.status(200).json(existingSeller);
-        }
-
-        return res.status(404).json({ message: "Seller does not exist. Please check your credentials." });
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: "Server is not working" });
-    }
+    // If no seller is found with the given username and email, return an error
+    return res
+      .status(404)
+      .json({ message: "User does not exist. Please check your credentials." });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server is not working" });
+  }
 });
-app.get('/products', async (req, res) => {
-    try {
-        const products = await productModel.find();
-  
-        if (!products || products.length === 0) {
-            return res.status(404).json({ message: "No products found" });
-        }
-  
-        res.status(200).json(products);
-    } catch (err) {
-        res.status(500).json({ message: "Error retrieving products", error: err.message });
+// Get all sellers
+app.get("/sellers", async (req, res) => {
+  try {
+    const sellers = await SellerModel.find();
+    if (sellers.length === 0) {
+      console.log("No sellers found.");
+      return res.status(404).json({ message: "No sellers found." });
     }
-  });
-  // GET /tourist/profile/:username - Retrieve tourist profile by username
+    console.log("Found sellers:", sellers);
+    res.json(sellers);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server is not working" });
+  }
+});
+
+// Get Seller Profile (login)
+app.get("/sellers/login", async (req, res) => {
+  try {
+    const { username, email } = req.query;
+
+    const filter = {};
+    if (username) {
+      filter.username = username;
+    }
+    if (email) {
+      filter.email = email;
+    }
+
+    const seller = await SellerModel.findOne(filter);
+
+    if (!seller) {
+      return res.status(404).json({ message: "No seller found." });
+    }
+
+    // Optionally, include password verification if needed
+
+    res.json(seller);
+  } catch (err) {
+    console.error("Error occurred:", err);
+    res.status(500).json({ message: "Server is not working" });
+  }
+});
+
+app.put("/sellers", async (req, res) => {
+  try {
+    const { username, email, password, name, description } = req.body;
+
+    const existingSeller = await SellerModel.findOne({ username, email });
+
+    if (existingSeller) {
+      if (existingSeller.password !== password) {
+        return res.status(401).json({ message: "Incorrect password." });
+      }
+
+      // Update fields if provided
+      if (name !== undefined) existingSeller.name = name;
+      if (description !== undefined) existingSeller.description = description;
+
+      await existingSeller.save();
+      console.log("Seller profile updated:", existingSeller);
+      return res.status(200).json(existingSeller);
+    }
+
+    return res.status(404).json({
+      message: "Seller does not exist. Please check your credentials.",
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server is not working" });
+  }
+});
+app.get("/products", async (req, res) => {
+  try {
+    const products = await productModel.find();
+
+    if (!products || products.length === 0) {
+      return res.status(404).json({ message: "No products found" });
+    }
+
+    res.status(200).json(products);
+  } catch (err) {
+    res
+      .status(500)
+      .json({ message: "Error retrieving products", error: err.message });
+  }
+});
+// GET /tourist/profile/:username - Retrieve tourist profile by username
 app.get("/tourist/profile/:username", async (req, res) => {
-    try {
-        const { username } = req.params;
-        console.log('Searching for username:', username);
+  try {
+    const { username } = req.params;
+    console.log("Searching for username:", username);
 
-        // Retrieve tourist by username without password check
-        const tourist = await TouristModel.findOne({ username });
+    // Retrieve tourist by username without password check
+    const tourist = await TouristModel.findOne({ username });
 
-        if (!tourist) {
-            return res.status(404).json({ message: "Tourist not found" });
-        }
-
-        // Send the profile data (excluding the password)
-        const { password, ...profileData } = tourist.toObject();  // Exclude the password
-        res.status(200).json(profileData);
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: "Error retrieving profile", error: err.message });
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found" });
     }
+
+    // Send the profile data (excluding the password)
+    const { password, ...profileData } = tourist.toObject(); // Exclude the password
+    res.status(200).json(profileData);
+  } catch (err) {
+    console.error(err);
+    res
+      .status(500)
+      .json({ message: "Error retrieving profile", error: err.message });
+  }
 });
 
 app.get("/tourist", async (req, res) => {
-    try {
-        const tourists = await TouristModel.find(); // Fetch all users
-        res.status(200).json(tourists); // Return the list of tourists
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: "Error retrieving tourists", error: err.message });
-    }
+  try {
+    const tourists = await TouristModel.find(); // Fetch all users
+    res.status(200).json(tourists); // Return the list of tourists
+  } catch (err) {
+    console.error(err);
+    res
+      .status(500)
+      .json({ message: "Error retrieving tourists", error: err.message });
+  }
 });
-
-
 
 // Assuming you have a login endpoint
 // Assuming you're using Express
 // POST route to login as a tourist
 
-
 // Ensure you have middleware to parse JSON requests
 app.use(express.json());
 
 app.post("/tourist/login", async (req, res) => {
-    const { username, password } = req.body; // Removed email from the body
+  const { username, password } = req.body; // Removed email from the body
 
-    try {
-        // Find the tourist by username only
-        const tourist = await TouristModel.findOne({ username });
+  try {
+    // Find the tourist by username only
+    const tourist = await TouristModel.findOne({ username });
 
-        if (!tourist) {
-            return res.status(401).json({ message: "Invalid credentials." });
-        }
-
-        // Validate the password directly (no hashing)
-        if (tourist.password !== password) {
-            return res.status(401).json({ message: "Invalid credentials." });
-        }
-
-        // Login success
-        res.status(200).json({ message: "Login successful", tourist });
-    } catch (err) {
-        res.status(500).json({ message: "Server error", error: err.message });
+    if (!tourist) {
+      return res.status(401).json({ message: "Invalid credentials." });
     }
+
+    // Validate the password directly (no hashing)
+    if (tourist.password !== password) {
+      return res.status(401).json({ message: "Invalid credentials." });
+    }
+
+    // Login success
+    res.status(200).json({ message: "Login successful", tourist });
+  } catch (err) {
+    res.status(500).json({ message: "Server error", error: err.message });
+  }
 });
 app.get("/tourists", async (req, res) => {
-    try {
-        // Retrieve all tourists from the database
-        const tourists = await TouristModel.find(); // Fetch all tourists
+  try {
+    // Retrieve all tourists from the database
+    const tourists = await TouristModel.find(); // Fetch all tourists
 
-        // Check if there are any tourists found
-        if (!tourists || tourists.length === 0) {
-            console.log("No tourists found."); // Log this for debugging
-            return res.status(404).json({ message: "No tourists found." });
-        }
-
-        console.log("Found tourists:", tourists); // Log the found tourists
-        res.json(tourists); // Send the tourist details
-    } catch (err) {
-        console.error("Error fetching tourists:", err);
-        res.status(500).json({ message: "Server error" });
+    // Check if there are any tourists found
+    if (!tourists || tourists.length === 0) {
+      console.log("No tourists found."); // Log this for debugging
+      return res.status(404).json({ message: "No tourists found." });
     }
+
+    console.log("Found tourists:", tourists); // Log the found tourists
+    res.json(tourists); // Send the tourist details
+  } catch (err) {
+    console.error("Error fetching tourists:", err);
+    res.status(500).json({ message: "Server error" });
+  }
 });
-
-
 
 app.post("/tourist/profile", async (req, res) => {
-    const { username, email, password, age, nationality, mobileNumber, work_status } = req.body;
+  const {
+    username,
+    email,
+    password,
+    age,
+    nationality,
+    mobileNumber,
+    work_status,
+  } = req.body;
 
-        const existingTourist = await TouristModel.findOne({ username });
+  const existingTourist = await TouristModel.findOne({ username });
 
-        if (existingTourist) {
-            existingTourist.email = email || existingTourist.email;
-            existingTourist.age = age || existingTourist.age;
-            existingTourist.nationality = nationality || existingTourist.nationality;
-            existingTourist.mobileNumber = mobileNumber || existingTourist.mobileNumber;
-            existingTourist.work_status = work_status || existingTourist.work_status;
+  if (existingTourist) {
+    existingTourist.email = email || existingTourist.email;
+    existingTourist.age = age || existingTourist.age;
+    existingTourist.nationality = nationality || existingTourist.nationality;
+    existingTourist.mobileNumber = mobileNumber || existingTourist.mobileNumber;
+    existingTourist.work_status = work_status || existingTourist.work_status;
 
-            await existingTourist.save();
-            console.log("Profile updated:", existingTourist);
-            return res.status(200).json(existingTourist);
-        }
-    },);
-
-
-
-
-
-
-
-    // Update Tourist Profile
-app.put("/tourists/:username", async (req, res) => {
-    const { username } = req.params;
-    const updatedData = req.body;
-
-    try {
-        const updatedTourist = await TouristModel.findOneAndUpdate({ username }, updatedData, { new: true });
-
-        if (!updatedTourist) {
-            return res.status(404).json({ message: "Tourist not found." });
-        }
-
-        res.json({ message: "Profile updated successfully.", tourist: updatedTourist });
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: "Failed to update profile." });
-    }
+    await existingTourist.save();
+    console.log("Profile updated:", existingTourist);
+    return res.status(200).json(existingTourist);
+  }
 });
-    
-    
 
+// Update Tourist Profile
+app.put("/tourists/:username", async (req, res) => {
+  const { username } = req.params;
+  const updatedData = req.body;
 
+  try {
+    const updatedTourist = await TouristModel.findOneAndUpdate(
+      { username },
+      updatedData,
+      { new: true }
+    );
 
+    if (!updatedTourist) {
+      return res.status(404).json({ message: "Tourist not found." });
+    }
 
-    app.get('/search', async (req, res) => {
-        let { name, category, tag } = req.query;
-    
-        // Log the model definitions
-       console.log('Place Model:', placeModel);
-console.log('Activity Model:', ActivityModel);
-    
-        try {
-            const searchResults = {
-                historicalPlaces: [],
-                activities: [],
-                itineraries: []
-            };
-    
-            // Searching by name
-            if (name) {
-                name = name.trim();
-                searchResults.historicalPlaces = await placeModel.find({ name: { $regex: name, $options: 'i' } });
-                searchResults.activities = await ActivityModel.find({ name: { $regex: name, $options: 'i' } });
-                searchResults.itineraries = await ItineraryModel.find({ Itinerary_Name: { $regex: name, $options: 'i' } });
-            }
-    
-            // Searching by category
-            if (category) {
-                category = category.trim();
-                searchResults.historicalPlaces = await placeModel.find({ category: { $regex: category, $options: 'i' } });
-                searchResults.activities = await ActivityModel.find({ category: { $regex: category, $options: 'i' } });
-                searchResults.itineraries = await ItineraryModel.find({ preferences: { $regex: category, $options: 'i' } });
-            }
-    
-            // Searching by tag
-            if (tag) {
-                tag = tag.trim();
-                searchResults.historicalPlaces = await placeModel.find({ tags: { $regex: tag, $options: 'i' } });
-                searchResults.activities = await ActivityModel.find({ tags: { $regex: tag, $options: 'i' } });
-                searchResults.itineraries = await ItineraryModel.find({ activities: { $regex: tag, $options: 'i' } });
-            }
-    
-            res.status(200).json(searchResults);
-        } catch (err) {
-            res.status(500).json({ message: "Error searching", error: err.message });
-        }
+    res.json({
+      message: "Profile updated successfully.",
+      tourist: updatedTourist,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Failed to update profile." });
+  }
+});
+
+app.get("/search", async (req, res) => {
+  let { name, category, tag } = req.query;
+
+  // Log the model definitions
+  console.log("Place Model:", placeModel);
+  console.log("Activity Model:", ActivityModel);
+
+  try {
+    const searchResults = {
+      historicalPlaces: [],
+      activities: [],
+      itineraries: [],
+    };
+
+    // Searching by name
+    if (name) {
+      name = name.trim();
+      searchResults.historicalPlaces = await placeModel.find({
+        name: { $regex: name, $options: "i" },
+      });
+      searchResults.activities = await ActivityModel.find({
+        name: { $regex: name, $options: "i" },
+      });
+      searchResults.itineraries = await ItineraryModel.find({
+        Itinerary_Name: { $regex: name, $options: "i" },
+      });
+    }
+
+    // Searching by category
+    if (category) {
+      category = category.trim();
+      searchResults.historicalPlaces = await placeModel.find({
+        category: { $regex: category, $options: "i" },
+      });
+      searchResults.activities = await ActivityModel.find({
+        category: { $regex: category, $options: "i" },
+      });
+      searchResults.itineraries = await ItineraryModel.find({
+        preferences: { $regex: category, $options: "i" },
+      });
+    }
+
+    // Searching by tag
+    if (tag) {
+      tag = tag.trim();
+      searchResults.historicalPlaces = await placeModel.find({
+        tags: { $regex: tag, $options: "i" },
+      });
+      searchResults.activities = await ActivityModel.find({
+        tags: { $regex: tag, $options: "i" },
+      });
+      searchResults.itineraries = await ItineraryModel.find({
+        activities: { $regex: tag, $options: "i" },
+      });
+    }
+
+    res.status(200).json(searchResults);
+  } catch (err) {
+    res.status(500).json({ message: "Error searching", error: err.message });
+  }
+});
+
+// POST route for advertiser profile creation
+app.post("/advertisers", async (req, res) => {
+  const {
+    username,
+    email,
+    password,
+    companyName,
+    website,
+    hotline,
+    companyProfile,
+  } = req.body;
+
+  try {
+    // Find advertiser by username and email first
+    const existingAdvertiser = await AdvertiserModel.findOne({
+      username,
+      email,
     });
 
+    if (existingAdvertiser) {
+      // Check if the password matches
+      if (existingAdvertiser.password !== password) {
+        return res.status(401).json({ message: "Incorrect password." });
+      }
+
+      // Update the companyName, website, hotline, and companyProfile if provided
+      if (companyName) existingAdvertiser.companyName = companyName;
+      if (website) existingAdvertiser.website = website;
+      if (hotline) existingAdvertiser.hotline = hotline;
+      if (companyProfile) existingAdvertiser.companyProfile = companyProfile;
+
+      // Save the updated advertiser profile
+      await existingAdvertiser.save();
+      console.log("Advertiser profile updated:", existingAdvertiser);
+      return res.status(200).json(existingAdvertiser);
+    }
+
+    // If no advertiser is found with the given username and email, return an error
+    return res.status(404).json({
+      message: "Advertiser does not exist. Please check your credentials.",
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error. Please try again later." });
+  }
+});
+// Fetch Advertiser Profile
+app.get("/advertisers", async (req, res) => {
+  try {
+    const { username, email, password } = req.query; // Get all three parameters
+
+    // If username, email, and password are provided, filter by them
+    const filter = {};
+    if (username) filter.username = username;
+    if (email) filter.email = email;
+    if (password) filter.password = password;
+
+    console.log("Filter:", filter); // Log the filter to see what's being searched
+
+    const advertisers = await AdvertiserModel.find(filter); // Apply the filter
+
+    // Check if there are any advertisers found
+    if (advertisers.length === 0) {
+      console.log("No advertisers found."); // Log this for debugging
+      return res.status(404).json({ message: "No advertisers found." });
+    }
+
+    console.log("Found advertisers:", advertisers); // Log the found advertisers
+    res.json(advertisers); // Send the advertiser details
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server is not working" });
+  }
+});
+
+// Update Advertiser Profile
+app.put("/advertisers", async (req, res) => {
+  try {
+    const { username, email, companyName, hotline, website, companyProfile } =
+      req.body;
+
+    // Find the existing advertiser based on username or email
+    const existingAdvertiser = await AdvertiserModel.findOne({
+      username,
+      email,
+    });
+
+    if (existingAdvertiser) {
+      // Update fields
+      if (companyName !== undefined)
+        existingAdvertiser.companyName = companyName;
+      if (hotline !== undefined) existingAdvertiser.hotline = hotline;
+      if (website !== undefined) existingAdvertiser.website = website;
+      if (companyProfile !== undefined)
+        existingAdvertiser.companyProfile = companyProfile;
+
+      await existingAdvertiser.save();
+      console.log("Profile updated:", existingAdvertiser);
+      return res.status(200).json(existingAdvertiser);
+    }
+
+    return res
+      .status(404)
+      .json({ message: "User does not exist. Please check your credentials." });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server is not working" });
+  }
+});
+
+// ================== Seiff ================== //
+app.get("/ProductByName", async (req, res) => {
+  try {
+    const { Name } = req.query;
+
+    const products = await productModel.find({
+      Name: { $regex: new RegExp(Name, "i") },
+    });
+    if (products.length >= 1) res.status(200).json(products);
+    else res.status(400).json({ message: "product not found" });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+app.get("/FilterProductByPrice", async (req, res) => {
+  const minPrice = parseFloat(req.query.minPrice) || 0; // Default minPrice to 0 if not provided
+  const maxPrice = parseFloat(req.query.maxPrice) || Infinity;
+  try {
+    const products = await productModel.find({
+      Price: { $gte: minPrice, $lte: maxPrice },
+    });
+    if (products.length > 0) res.status(200).json(products);
+    else
+      res
+        .status(400)
+        .json({ message: "No products found within the price range" });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+app.get("/getUpcomingActivities", async (req, res) => {
+  try {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const activities = await activityModel.find({
+      date: { $gt: today },
+    });
+
+    if (activities.length > 0) {
+      res.status(200).json(activities);
+    } else {
+      res.status(404).json({ message: "No upcoming activities found" });
+    }
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching activities", error });
+  }
+});
+
+app.get("/getUpcomingItenraries", async (req, res) => {
+  try {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const Itenraries = await ItineraryModel.find({
+      date_time: { $gt: today },
+    });
+
+    if (Itenraries.length > 0) {
+      res.status(200).json(Itenraries);
+    } else {
+      res.status(404).json({ message: "No upcoming Itenraries found" });
+    }
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching Itenraries", error });
+  }
+});
+
+app.get("/getHistoricalPlaces", async (req, res) => {
+  try {
+    const HistoricalPlaces = await placeModel.find();
+
+    if (HistoricalPlaces.length > 0) {
+      res.status(200).json(HistoricalPlaces);
+    } else {
+      res.status(404).json({ message: "No HistoricalPlaces found" });
+    }
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching HistoricalPlaces", error });
+  }
+});
+
+app.post("/manageCategory", async (req, res) => {
+  try {
+    const { Name } = req.body;
+    const newCategory = new categoryModel({ Name });
+    await newCategory.save();
+    res.status(201).json(newCategory);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+app.get("/manageCategory", async (req, res) => {
+  //retrieve all Categorys from the database
+  try {
+    const Categorys = await categoryModel.find();
+    res.status(200).json(Categorys);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+app.put("/manageCategory", async (req, res) => {
+  // Update a Category in the database
+  try {
+    const { _id, Name } = req.body; // Destructure ID and other fields for update
+    const updatedCategory = await categoryModel.findByIdAndUpdate(
+      _id,
+      { Name },
+      { new: true, runValidators: true }
+    );
+
+    if (!updatedCategory) {
+      return res.status(404).json({ message: "Category not found" });
+    }
+
+    res.status(200).json(updatedCategory);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+app.delete("/manageCategory", async (req, res) => {
+  //delete a Category from the database
+  try {
+    const _id = req.body;
+    const deletedCategory = await categoryModel.findByIdAndDelete(_id);
+    if (!deletedCategory) {
+      return res.status(404).json({ message: "Category not found" });
+    }
+    res.status(200).json({ message: "Category deleted successfully" });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+const filterActivity = async (req, res) => {
+  const { startPrice, endPrice, endDate, category, rating } = req.query;
+
+  let filter = {};
+
+  if (startPrice || endPrice) {
+    filter.price = {};
+    if (startPrice) {
+      console.log(`Filtering with startPrice: ${startPrice}`);
+      filter.price.$gte = Number(startPrice);
+    }
+    if (endPrice) {
+      console.log(`Filtering with endPrice: ${endPrice}`);
+      filter.price.$lte = Number(endPrice);
+    }
+  }
+
+  filter.date = {};
+  filter.date.$gte = new Date().setHours(0, 0, 0, 0);
+  if (endDate)
+    filter.date.$lte = new Date(new Date(endDate).setHours(23, 59, 59, 999));
+
+  if (category) {
+    filter.category = category;
+  }
+  if (rating) {
+    filter.rating = rating;
+  }
+
+  try {
+    const activities = await ActivityModel.find(filter);
+    res.status(200).json(activities);
+  } catch (error) {
+    res.status(500).json({ error: "Error fetching activities" });
+  }
+};
+
+app.get("/filterActivity", filterActivity);
+
+const sortRating = async (req, res) => {
+  try {
+    const products = await productModel.find().sort({ Ratings: -1 });
+    res.status(200).json(products);
+  } catch (err) {
+    res.status(500).json({ message: "Server error", err });
+  }
+};
+
+app.get("/sortRating", sortRating);
+
+const editProductDetailsPrice = async (req, res) => {
+  try {
+    const { productId } = req.params;
+    const { Details, Price } = req.body;
+    const product = await productModel.findByIdAndUpdate(
+      productId,
+      { Details, Price },
+      { new: true, runValidators: true }
+    );
+    res.status(200).json(product);
+  } catch (err) {
+    res.status(500).json({ message: "Server error", err });
+  }
+};
+
+app.put("/editProductDetails/:productId", editProductDetailsPrice);
+
+app.get("/itineraries-filter", async (req, res) => {
+  const { sortBy, budget, date, preferences, language } = req.query;
+
+  let filter = {};
+
+  if (budget) {
+    filter.price = { $lte: Number(budget) };
+  }
+
+  if (date) {
+    const startDate = new Date(date + "T00:00:00.000Z");
+    const endDate = new Date(date + "T23:59:59.999Z");
+
+    if (isNaN(startDate.getTime())) {
+      return res
+        .status(400)
+        .json({ message: "Invalid date format. Use 'YYYY-MM-DD' format." });
+    }
+
+    filter.date_time = {
+      $gte: startDate,
+      $lt: endDate,
+    };
+  }
+
+  if (language) {
+    filter.languageOfTour = language;
+  }
+
+  if (preferences) {
+    const preferenceList = preferences
+      .split(",")
+      .map((preference) => preference.trim().toLowerCase());
+    filter.preferences = { $in: preferenceList };
+  }
+
+  let sortQuery = {};
+  if (sortBy) {
+    filter.date_time = { $gt: new Date() };
+    if (sortBy === "price") {
+      sortQuery = { price: 1, rating: -1 };
+    } else if (sortBy === "rating") {
+      sortQuery = { rating: -1, price: 1 };
+    } else {
+      sortQuery = { price: 1, rating: -1 }; // Default to sorting by price ascending, then by rating descending
+    }
+  }
+
+  try {
+    const itineraries = await ItineraryModel.find(filter).sort(sortQuery);
+    res.json(itineraries);
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Error fetching itineraries", error: error.message });
+  }
+});
+
+app.get("/activities-sort", async (req, res) => {
+  const { sortBy } = req.query;
+  let sortQuery = {};
+  let filter = {};
+  if (sortBy) {
+    filter.date_time = { $gt: new Date() };
+    if (sortBy === "price") {
+      sortQuery = { price: 1, rating: -1 };
+    } else if (sortBy === "rating") {
+      sortQuery = { rating: -1, price: 1 };
+    } else {
+      sortQuery = { price: 1, rating: -1 }; // Default to sorting by price ascending, then by rating descending
+    }
+  }
+  try {
+    const activities = await ActivityModel.find().sort(sortQuery); // Apply sorting
+    res.json(activities); // Return sorted activities
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Error fetching activities", error: error.message });
+  }
+});
+
+app.get("/historical-places", async (req, res) => {
+  console.log("Fetching historical places");
+  const { tags } = req.query;
+  let filter = {};
+
+  if (tags) {
+    const tagList = tags.split(",");
+    filter.tags = {
+      $in: tagList,
+    };
+  }
+
+  try {
+    const historicalPlaces = await placeModel.find(filter);
+    res.json(historicalPlaces);
+  } catch (error) {
+    console.error("Database query error:", error);
+    res.status(500).json({
+      message: "Error fetching historical places",
+      error: error.message,
+    });
+  }
+});
+
+/////////////////////////////admin////////////////////////
+
+const createProduct = async (req, res) => {
+  try {
+    const newProduct = new productModel({ ...req.body });
+    await newProduct.save();
+    res.status(201).json(newProduct);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+const createAdmin = async (req, res) => {
+  try {
+    const { Username, Password } = req.body;
+
+    // Check if the username already exists
+    const existingAdmin = await adminModel.findOne({ Username });
+    if (existingAdmin) {
+      return res.status(400).json({ message: "Username already exists" });
+    }
+
+    const newAdmin = new adminModel({ Username, Password });
+    await newAdmin.save();
+    res.status(201).json(newAdmin);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+const createPreference = async (req, res) => {
+  //add a new user to the database with
+  //Name, Email and Age
+  try {
+    const { Name } = req.body;
+    const newPreference = new preferenceModel({ Name });
+    await newPreference.save();
+    res.status(201).json(newPreference);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+const getPreference = async (req, res) => {
+  //retrieve all Preferences from the database
+  try {
+    const preferences = await preferenceModel.find();
+    res.status(200).json(preferences);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+const updatePreference = async (req, res) => {
+  //update a user in the database
+  try {
+    const id = req.body;
+    const update = req.body;
+    const updatedPreferences = await preferenceModel.findByIdAndUpdate(
+      id,
+      update,
+      { new: true, runValidators: true }
+    );
+    if (!updatedPreferences) {
+      return res.status(404).json({ message: "Preference not found" });
+    }
+    res.status(200).json(updatedPreferences);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+const deletePreference = async (req, res) => {
+  //delete a user from the database
+  try {
+    const _id = req.body;
+    const deletedPreference = await preferenceModel.findByIdAndDelete(_id);
+    if (!deletedPreference) {
+      return res.status(404).json({ message: "Preference not found" });
+    }
+    res.status(200).json({ message: "Preference deleted successfully" });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+const createTourismGoverner = async (req, res) => {
+  try {
+    const { Username, Password } = req.body;
+
+    // Check if the username already exists
+    const existingTourismGoverner = await tourismGovernerModel.findOne({
+      Username,
+    });
+    if (existingTourismGoverner) {
+      return res.status(400).json({ message: "Username already exists" });
+    }
+
+    const newTourismGoverner = new tourismGovernerModel({ Username, Password });
+    await newTourismGoverner.save();
+    res.status(201).json(newTourismGoverner);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+const createCategory = async (req, res) => {
+  try {
+    const { Name } = req.body;
+    const newCategory = new categoryModel({ Name });
+    await newCategory.save();
+    res.status(201).json(newCategory);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+const getCategory = async (req, res) => {
+  //retrieve all Categorys from the database
+  try {
+    const Categorys = await categoryModel.find();
+    res.status(200).json(Categorys);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+const updateCategory = async (req, res) => {
+  //update a Category in the database
+  try {
+    const id = req.body;
+    const update = req.body;
+    const updatedCategory = await categoryModel.findByIdAndUpdate(id, update, {
+      new: true,
+      runValidators: true,
+    });
+    if (!updatedCategory) {
+      return res.status(404).json({ message: "Category not found" });
+    }
+    res.status(200).json(updatedCategory);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+const deleteCategory = async (req, res) => {
+  //delete a Category from the database
+  try {
+    const _id = req.body;
+    const deletedCategory = await categoryModel.findByIdAndDelete(_id);
+    if (!deletedCategory) {
+      return res.status(404).json({ message: "Category not found" });
+    }
+    res.status(200).json({ message: "Category deleted successfully" });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+app.post("/adminlogin", async (req, res) => {
+  try {
+    const { Username, Password } = req.body;
+
+    // Check if both username and password are provided
+    if (!Username || !Password) {
+      return res.status(400).json({ message: "Username and password are required." });
+    }
+
+    // Find admin by username
+    const admin = await adminModel.findOne({ Username: Username });
+
+    // If admin is not found
+    if (!admin) {
+      return res.status(404).json({ message: "No admin found." });
+    }
+
+    // Check if the provided password matches the stored password
+    const isMatch = await bcrypt.compare(Password, admin.Password); // Assuming passwords are hashed
+    if (!isMatch) {
+      return res.status(401).json({ message: "Invalid credentials." });
+    }
+
+    // If everything matches, send the admin data (without the password)
+    res.json({
+      Username: admin.Username,
+   // You can include other admin details if needed
+    });
+  } catch (err) {
+    console.error("Error occurred:", err);
+    res.status(500).json({ message: "Server is not working" });
+  }
+});
 
 
-  
-  
+
+//////////////////////////////////////////////////////////////deleteAccount///////////////////////////////////////////////
+const deleteAccount = async (req, res) => {
+  const { category, username } = req.body;
+
+  // Validate input
+  if (!category || !username) {
+    return res
+      .status(400)
+      .json({ message: "Category and username are required." });
+  }
+
+  try {
+    switch (category.toLowerCase()) {
+      case "seller":
+        // Delete Seller Account
+        const seller = await SellerModel.findOneAndDelete({ username });
+        if (!seller) {
+          return res.status(404).json({ message: "Seller not found." });
+        }
+        // Delete all products created by the seller
+        await productModel.deleteMany({ sellerUsername: username });
+        break;
+
+      case "tour guide":
+        // Delete Tour Guide Account
+        const tourGuide = await TourGuideModel.findOneAndDelete({ username });
+        if (!tourGuide) {
+          return res.status(404).json({ message: "Tour Guide not found." });
+        }
+        // Delete all itineraries created by the tour guide
+        await ItineraryModel.deleteMany({ tourGuideName: username });
+        break;
+
+      case "tourism governor":
+        // Delete Tourism Governor Account
+        const tourismGovernor = await tourismGovernerModel.findOneAndDelete({
+          Username: username,
+        });
+        if (!tourismGovernor) {
+          return res
+            .status(404)
+            .json({ message: "Tourism Governer not found." });
+        }
+        // Delete all historical places created by the governor
+        await placeModel.deleteMany({ governorUsername: username });
+        break;
+
+      case "advertiser":
+        // Delete Advertiser Account
+        const advertiser = await AdvertiserModel.findOneAndDelete({ username });
+        if (!advertiser) {
+          return res.status(404).json({ message: "Advertiser not found." });
+        }
+        // Delete all activities created by the advertiser
+        await ActivityModel.deleteMany({ advertiserUsername: username });
+        break;
+
+      case "guest":
+        // Delete Guest Account
+        const guest = await TouristModel.findOneAndDelete({ username });
+        if (!guest) {
+          return res.status(404).json({ message: "Guest not found." });
+        }
+        break;
+
+      default:
+        return res.status(400).json({ message: "Invalid category provided." });
+    }
+
+    res.status(200).json({
+      message: `${category} account and associated data deleted successfully.`,
+    });
+  } catch (error) {
+    console.error("Error deleting account:", error);
+    res
+      .status(500)
+      .json({ message: "An error occurred while deleting the account." });
+  }
+};
+
+app.post("/manageCategory", async (req, res) => {
+  try {
+    const { Name } = req.body;
+    const newCategory = new categoryModel({ Name });
+    await newCategory.save();
+    res.status(201).json(newCategory);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+app.get("/manageCategory", async (req, res) => {
+  //retrieve all Categorys from the database
+  try {
+    const Categorys = await categoryModel.find();
+    res.status(200).json(Categorys);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+app.put("/manageCategory", async (req, res) => {
+  // Update a Category in the database
+  try {
+    const { _id, Name } = req.body; // Destructure ID and other fields for update
+    const updatedCategory = await categoryModel.findByIdAndUpdate(
+      _id,
+      { Name },
+      { new: true, runValidators: true }
+    );
+
+    if (!updatedCategory) {
+      return res.status(404).json({ message: "Category not found" });
+    }
+
+    res.status(200).json(updatedCategory);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+app.delete("/manageCategory", async (req, res) => {
+  //delete a Category from the database
+  try {
+    const _id = req.body;
+    const deletedCategory = await categoryModel.findByIdAndDelete(_id);
+    if (!deletedCategory) {
+      return res.status(404).json({ message: "Category not found" });
+    }
+    res.status(200).json({ message: "Category deleted successfully" });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+app.post("/createProduct", createProduct);
+app.post("/createPreference", createPreference);
+app.post("/createAdmin", createAdmin);
+app.put("/updatePreference", updatePreference);
+app.get("/getPreference", getPreference);
+app.delete("/deletePreference", deletePreference);
+app.delete("/deleteAccount", deleteAccount);
+app.post("/createTourismGoverner", createTourismGoverner);
+
+app.post("/managePreference", async (req, res) => {
+  try {
+    const { Name } = req.body;
+    const newPreference = new PreferenceModel({ Name });
+    await newPreference.save();
+    res.status(201).json(newPreference);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+app.get("/managePreference", async (req, res) => {
+  //retrieve all Categorys from the database
+  try {
+    const Preferences = await PreferenceModel.find();
+    res.status(200).json(Preferences);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+app.put("/managePreference", async (req, res) => {
+  // Update a Category in the database
+  try {
+    const { _id, Name } = req.body; // Destructure ID and other fields for update
+    const updatedPreferences = await PreferenceModel.findByIdAndUpdate(
+      _id,
+      { Name },
+      { new: true, runValidators: true }
+    );
+
+    if (!updatedPreferences) {
+      return res.status(404).json({ message: "Preference not found" });
+    }
+
+    res.status(200).json(updatedPreferences);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+app.delete("/managePreference", async (req, res) => {
+  //delete a Category from the database
+  try {
+    const _id = req.body;
+    const deletedPreference = await PreferenceModel.findByIdAndDelete(_id);
+    if (!deletedPreference) {
+      return res.status(404).json({ message: "Preference not found" });
+    }
+    res.status(200).json({ message: "Preference deleted successfully" });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+//////////////////////////////////Sprint2//////////////////////////////////
+app.put("/tour_guide/change-password", async (req, res) => {
+  try {
+    const { username, email, currentPassword, newPassword } = req.body;
+
+    // Find the existing tour guide based on username or email
+    const existingTourGuide = await TourGuideModel.findOne({ username, email });
+
+    if (existingTourGuide) {
+      // Verify the current password
+      if (existingTourGuide.password !== currentPassword) {
+        return res.status(401).json({ message: "Incorrect current password." });
+      }
+
+      // Update password
+      existingTourGuide.password = newPassword; // Update with the new password
+      await existingTourGuide.save(); // Save the changes
+
+      console.log("Password updated for user:", existingTourGuide.username);
+      return res.status(200).json({ message: "Password updated successfully." });
+    }
+
+    return res
+      .status(404)
+      .json({ message: "User does not exist. Please check your credentials." });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server is not working" });
+  }
+});
+app.put("/sellers/change-password", async (req, res) => {
+  try {
+    const { username, email, currentPassword, newPassword } = req.body;
+
+    const seller = await SellerModel.findOne({ username, email });
+
+    if (!seller) {
+      return res.status(404).json({ message: "Seller not found." });
+    }
+
+    // Verify current password
+    if (seller.password !== currentPassword) {
+      return res.status(401).json({ message: "Incorrect current password." });
+    }
+
+    // Update the password
+    seller.password = newPassword;
+    await seller.save();
+
+    console.log("Seller password updated:", seller);
+    return res.status(200).json({ message: "Password updated successfully." });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error." });
+  }
+});
+
+app.put("/advertisers/change-password", async (req, res) => {
+  try {
+    const { username, currentPassword, newPassword } = req.body;
+
+    // Find the advertiser based on username
+    const existingAdvertiser = await AdvertiserModel.findOne({ username });
+
+    if (!existingAdvertiser) {
+      return res.status(404).json({ message: "User not found." });
+    }
+
+    // Check if the current password is correct
+    if (existingAdvertiser.password !== currentPassword) {
+      return res.status(401).json({ message: "Current password is incorrect." });
+    }
+
+    // Update the password directly
+    existingAdvertiser.password = newPassword; // Make sure to hash this password if you're using hashing
+    await existingAdvertiser.save();
+
+    console.log("Password updated successfully for:", username);
+    return res.status(200).json({ message: "Password updated successfully." });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error. Please try again." });
+  }
+});
+app.put("/tourists/change-password", async (req, res) => {
+  try {
+    const { username, currentPassword, newPassword } = req.body;
+
+    console.log("Request Body:", req.body); // Log the request body
+
+    // Find the tourist based on username
+    const existingTourist = await TouristModel.findOne({ username });
+console.log("Existing Tourist:", existingTourist);
+
+
+    if (!existingTourist) {
+      return res.status(404).json({ message: "User not found." });
+    }
+
+    // Check if the current password is correct
+    if (existingTourist.password !== currentPassword) {
+      return res.status(401).json({ message: "Current password is incorrect." });
+    }
+
+    // Update the password directly (make sure to hash this password if you're using hashing)
+    existingTourist.password = newPassword; // Hash the new password here
+    await existingTourist.save();
+
+    console.log("Password updated successfully for:", username);
+    return res.status(200).json({ message: "Password updated successfully." });
+  } catch (err) {
+    console.error("Error occurred while changing password:", err); // More specific error logging
+    res.status(500).json({ message: "Server error. Please try again." });
+  }
+});
+
+
 // Start the server
 app.listen(3002, () => {
-    console.log("Server is running on port 3002...");
+  console.log("Server is running on port 3002...");
 });

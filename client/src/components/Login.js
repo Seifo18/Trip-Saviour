@@ -25,7 +25,7 @@ const Login = () => {
         // Store the user's details including the username in localStorage
         localStorage.setItem("user", JSON.stringify(tourGuide));
         localStorage.setItem("tourGuideName", tourGuide.username); // Store username for later comparison
-
+        localStorage.setItem("tourGuidePassword", password); // Store the password
         // Redirect to Profile page
         navigate("/profile");
       } else {
@@ -60,17 +60,7 @@ const Login = () => {
               required
             />
           </div>
-          <div className="form-group">
-            <label htmlFor="email" className="form-label">Email</label>
-            <input
-              type="email"
-              className="form-control"
-              id="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </div>
+          
           <div className="form-group password-group">
             <label htmlFor="password" className="form-label">Password</label>
             <div className="password-wrapper">

@@ -13,9 +13,18 @@ const Registration = () => {
     work_status: '',
   });
   const [showFields, setShowFields] = useState(false);
+  const [files, setFiles] = useState({
+    idProof: null,
+    certificates: null,
+    idSellerProof: null, // For seller
+    taxationRegisteryCard: null,
+    idAdvertiserProof: null, // For advertiser
+    taxationRegisteryCardAdvertiser: null,
+  });
+
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
+    const { name, value} = e.target;
     setFormData((prevData) => ({
       ...prevData,
       [name]: value,
@@ -24,7 +33,16 @@ const Registration = () => {
 
   const handleRoleChange = (e) => {
     setRole(e.target.value);
+    setShowFields(false);
   };
+  const handleFileChange = (e) => {
+    const { name, files } = e.target;
+    setFiles((prevFiles) => ({
+      ...prevFiles,
+      [name]: files[0], // Store the first file selected
+    }));
+  };
+  
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -37,14 +55,72 @@ const Registration = () => {
     }[role];
 
     if (endpoint) {
+      const formDataToSend = new FormData();
+      
+      for (const key in formData) {
+        formDataToSend.append(key, formData[key]);
+      }
+
+      // Append files only for the tourGuide role
+      if (role === 'tourGuide') {
+        if (files.idProof) {
+          formDataToSend.append('idProof', files.idProof);
+        } else {
+          alert("ID Proof is required for Tour Guide.");
+          return;
+        }
+        if (files.certificates) {
+          formDataToSend.append('certificates', files.certificates);
+        } else {
+          alert("Certificates are required for Tour Guide.");
+          return;
+        }
+      }
+      else if (role === 'seller') {
+        if (files.idSellerProof) {
+          formDataToSend.append('idSellerProof', files.idSellerProof);
+        } else {
+          alert("ID Seller Proof is required for Seller.");
+          return;
+        }
+        if (files.taxationRegisteryCard) {
+          formDataToSend.append('taxationRegisteryCard', files.taxationRegisteryCard);
+        } else {
+          alert("Taxation Registry Card is required for Seller.");
+          return;
+        }
+      }
+      else if (role === 'advertiser') {
+        if (files.idAdvertiserProof) {
+          formDataToSend.append('idAdvertiserProof', files.idAdvertiserProof);
+        } else {
+          alert("ID Advertiser Proof is required .");
+          return;
+        }
+        if (files.taxationRegisteryCardAdvertiser) {
+          formDataToSend.append('taxationRegisteryCardAdvertiser', files.taxationRegisteryCardAdvertiser);
+        } else {
+          alert("Taxation Registry Card is required .");
+          return;
+        }
+      }
+  
+      
+    
+
       try {
-        const response = await fetch(`http://localhost:3002${endpoint}`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(formData),
-        });
+        const response = (role === 'tourGuide'||role === 'seller'||role==='advertiser')
+        ? await fetch(`http://localhost:3002${endpoint}`, {
+            method: 'POST',
+            body: formDataToSend,
+          })
+        : await fetch(`http://localhost:3002${endpoint}`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData),
+          });
         const data = await response.json();
         alert(data.message || data.error); // Display success or error message
       } catch (error) {
@@ -59,6 +135,7 @@ const Registration = () => {
       setShowFields(true);
     }
   };
+  
 
   return (
     <div style={styles.container}>
@@ -114,7 +191,93 @@ const Registration = () => {
                 style={styles.input}
               />
             </div>
+            {role === 'tourGuide' && (
+              <>
+                <div style={styles.inputGroup}>
+                  <label htmlFor="idProof" style={styles.label}>Upload ID Proof:</label>
+                  <input
+                    type="file"
+                    id="idProof"
+                    name="idProof"
+                    accept=".jpg,.jpeg,.png,.pdf"
+                    onChange={handleFileChange}
+                    required
+                    style={styles.input}
+                  />
+                </div>
+                <div style={styles.inputGroup}>
+                  <label htmlFor="certificates" style={styles.label}>Upload Certificates:</label>
+                  <input
+                    type="file"
+                    id="certificates"
+                    name="certificates"
+                    accept=".jpg,.jpeg,.png,.pdf"
+                    onChange={handleFileChange}
+                    required
+                    style={styles.input}
+                  />
+                </div>
+              </>
+            )}
+            {role === 'seller' && (
+  <>
+    <div style={styles.inputGroup}>
+      <label htmlFor="idSellerProof" style={styles.label}>Upload ID Seller Proof:</label>
+      <input
+        type="file"
+        id="idSellerProof"
+        name="idSellerProof"
+        accept=".jpg,.jpeg,.png,.pdf"
+        onChange={handleFileChange}
+        required
+        style={styles.input}
+      />
+    </div>
+    <div style={styles.inputGroup}>
+      <label htmlFor="taxationRegisteryCard" style={styles.label}>Upload Taxation Registry Card:</label>
+      <input
+        type="file"
+        id="taxationRegisteryCard"
+        name="taxationRegisteryCard"
+        accept=".jpg,.jpeg,.png,.pdf"
+        onChange={handleFileChange}
+        required
+        style={styles.input}
+      />
+    </div>
+  </>
+)}
+            {role === 'advertiser' && (
+  <>
+    <div style={styles.inputGroup}>
+      <label htmlFor="idAdvertiserProof" style={styles.label}>Upload ID Advertiser Proof:</label>
+      <input
+  type="file"
+  id="idAdvertiserProof"
+  name="idAdvertiserProof"
+  accept=".jpg,.jpeg,.png,.pdf"
+  onChange={handleFileChange}
+  required
+  style={styles.input}
+/>
+    </div>
+    <div style={styles.inputGroup}>
+      <label htmlFor="taxationRegisteryCardAdvertiser" style={styles.label}>Upload Taxation Registry Card:</label>
+      <input
+  type="file"
+  id="taxationRegisteryCardAdvertiser"
+  name="taxationRegisteryCardAdvertiser"
+  accept=".jpg,.jpeg,.png,.pdf"
+  onChange={handleFileChange}
+  required
+  style={styles.input}
+/>
+    </div>
+  </>
+)}
+            
 
+  
             {role === 'tourist' && (
               <>
                 <div style={styles.inputGroup}>
@@ -242,3 +405,6 @@ const styles = {
 };
 
 export default Registration;
+// appjsjs
+//app jsjsjsjs
+

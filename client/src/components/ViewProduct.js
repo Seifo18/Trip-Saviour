@@ -3,17 +3,22 @@ import axios from "axios";
 
 const ViewProducts = () => {
   const [products, setProducts] = useState([]);
+  const [filteredProducts, setFilteredProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const [searchTerm, setSearchTerm] = useState(""); // For searching by name
+  const [minPrice, setMinPrice] = useState("");     // For filtering by minimum price
+  const [maxPrice, setMaxPrice] = useState("");     // For filtering by maximum price
 
   useEffect(() => {
     const fetchProducts = async () => {
       try {
         const response = await axios.get("http://localhost:3002/products");
-        // Check if response data exists and filter products where Quantity > 0
         if (response.data) {
-          const filteredProducts = response.data.filter((product) => product.Quantity > 0);
-          setProducts(filteredProducts);
+          const filtered = response.data.filter((product) => product.Quantity > 0);
+          setProducts(filtered);
+          setFilteredProducts(filtered);
         } else {
           setError("No products found.");
         }
@@ -23,9 +28,43 @@ const ViewProducts = () => {
         setLoading(false);
       }
     };
-
     fetchProducts();
   }, []);
+
+  const handleSort = async (event) => {
+    // event.preventDefault();
+    // try {
+    //     const response = await axios.get("http://localhost:3002/sortRating");
+    //     console.log(response.data);
+    //     setFilteredProducts(response.data); // Store response data
+    // } catch (error) {
+    //     console.error("Error fetching data:", error);
+    // }
+      const sorted = [...filteredProducts].sort((a, b) => b.Ratings - a.Ratings);
+      setFilteredProducts(sorted);
+}
+
+  // Handle search and filters
+  const handleSearch = () => {
+    let filtered = products;
+
+    // Search by product name
+    if (searchTerm) {
+      filtered = filtered.filter((product) =>
+        product.Name.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+
+    // Filter by price range
+    if (minPrice) {
+      filtered = filtered.filter((product) => product.Price >= parseFloat(minPrice));
+    }
+    if (maxPrice) {
+      filtered = filtered.filter((product) => product.Price <= parseFloat(maxPrice));
+    }
+
+    setFilteredProducts(filtered);
+  };
 
   if (loading) {
     return <div>Loading...</div>;
@@ -67,14 +106,57 @@ const ViewProducts = () => {
     margin: "10px 0",
   };
 
+  const filterContainerStyle = {
+    margin: "20px 0",
+  };
+
   return (
     <div style={containerStyle}>
       <h2>Available Products</h2>
+
+      {/* Search and Filter Inputs */}
+      <div style={filterContainerStyle}>
+        <input
+          type="text"
+          placeholder="Search by product name"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+        <input
+          type="number"
+          placeholder="Min Price"
+          value={minPrice}
+          min="0"
+          onChange={(e) => setMinPrice(e.target.value)}
+        />
+        <input
+          type="number"
+          placeholder="Max Price"
+          value={maxPrice}
+          min="0"
+          onChange={(e) => setMaxPrice(e.target.value)}
+        />
+        <button onClick={handleSearch}>Search</button>
+        <div>
+            <div>
+                <button onClick={handleSort}>Sort by Rating</button>
+            </div>
+            {/* <div>
+                {responseData && (
+                <div className='mt-3'>
+                    <h3>Sort Results:</h3>
+                    <pre>{JSON.stringify(responseData, null, 2)}</pre>
+                </div>
+            )}
+            </div> */}
+        </div>
+      </div>
+
       <div style={productListStyle}>
-        {products.length === 0 ? (
+        {filteredProducts.length === 0 ? (
           <p>No products available.</p>
         ) : (
-          products.map((product) => (
+          filteredProducts.map((product) => (
             <div key={product._id} style={productCardStyle}>
               <img src={product.Picture} alt={product.Name} style={productImageStyle} />
               <h3 style={productTextStyle}>{product.Name}</h3>
@@ -92,7 +174,7 @@ const ViewProducts = () => {
                 <strong>Reviews:</strong> {product.Reviews || "No reviews"}
               </p>
               <p>
-                <strong>Quantity:</strong> {product.Quantity}
+                <strong>Quantity:</strong> {product.Quantity > 0 ? product.Quantity : "Out of stock"}
               </p>
             </div>
           ))

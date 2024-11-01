@@ -32,6 +32,31 @@ const TouristProfile = () => {
   const handleViewProducts = () => {
     navigate("/view-products"); // Corrected to match the route in App.js
   };
+  const handleViewActivities = () => {
+    navigate("/view-upcoming-activities")
+  }
+  const handleViewHistoricalPlaces = () =>{
+    navigate("/view-historicalPlaces") 
+  }
+  const handleViewItenraries = () => {
+    navigate("/view-upcoming-itenraries")
+  }
+  // New handlers for additional buttons
+  const handleViewItinerariess = () => {
+    navigate("/itineraries"); // Redirect to itineraries page
+  };
+
+  const handleViewHistoricalPlacess = () => {
+    navigate("/historical-places"); // Redirect to historical places page
+  };
+
+  const handleViewActivitiess = () => {
+    navigate("/activities"); // Redirect to activities page
+  };
+  const handleChangePassword = () => {
+    navigate("/tourist-change-password"); // Redirect to the change password page
+  };
+  
 
   return (
     <div className={styles.container}>
@@ -55,7 +80,30 @@ const TouristProfile = () => {
           </button>
           <button className={`${styles.btn} ${styles.btnProducts}`} onClick={handleViewProducts}>
             View Products
+          </button>
+          <button className={`${styles.btn} ${styles.btnProducts}`} onClick={handleViewActivities}>
+            View Activities 
+          </button>
+          <button className={`${styles.btn} ${styles.btnProducts}`} onClick={handleViewItenraries}>
+            View Itenraries 
+          </button>
+          <button className={`${styles.btn} ${styles.btnProducts}`} onClick={handleViewHistoricalPlaces}>
+            View HistoricalPlaces
           </button> {/* New button added here */}
+         
+          <button className={`${styles.btn} ${styles.btnInfo}`} onClick={handleViewItinerariess}>
+            show Itineraries
+          </button>
+          <button className={`${styles.btn} ${styles.btnWarning}`} onClick={handleViewHistoricalPlacess}>
+            Show Historical Places
+          </button>
+          <button className={`${styles.btn} ${styles.btnSearch}`} onClick={handleViewActivitiess}>
+            Show Activities
+          </button>
+          <button className={`${styles.btn} ${styles.btnWarning}`} onClick={handleChangePassword}>
+            Change Password
+          </button>
+
         </div>
       </div>
     </div>

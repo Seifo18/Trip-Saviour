@@ -3,6 +3,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import backgroundImage from '../images/36a01308-6ba3-4f0c-a825-93ac78c0966d.jpeg'; // Ensure this path is correct
 
+
 const LandingPage = () => {
   const navigate = useNavigate();
 
@@ -14,8 +15,31 @@ const LandingPage = () => {
     navigate('/select-role'); // Redirects to the Select Role page
   };
 
+  const handleActivities = () => {
+    navigate('/view-upcoming-activities'); // Redirect to activities page
+  };
+
+  const handleItineraries = () => {
+    navigate('/view-upcoming-itenraries'); // Redirect to itineraries page
+  };
+
+  const handleHistoricalPlaces = () => {
+    navigate('/view-historicalPlaces'); // Redirect to contact page
+  };
+
   return (
+
+
+    
     <div style={{ ...styles.container, backgroundImage: `url(${backgroundImage})` }}>
+
+      <nav style={styles.navbar}>
+        <button  onClick={handleActivities}>Activities</button>
+        <button  onClick={handleItineraries}>Itineraries</button>
+        <button  onClick={handleHistoricalPlaces}>HistoricalPlaces</button>
+      </nav>
+
+    
       <div style={styles.buttonContainer}>
         <AnimatedButton onClick={handleSignup}>Signup</AnimatedButton><br>
         </br>

@@ -23,7 +23,7 @@ const ManagePreferences = () => {
     // Fetch preferences from the server
     const fetchPreferences = async () => {
         try {
-            const response = await axios.get('http://localhost:3001/preference');
+            const response = await axios.get('http://localhost:3002/preferences');
             setPreferences(response.data);
             setLoading(false);
         } catch (error) {
@@ -36,7 +36,7 @@ const ManagePreferences = () => {
     // Delete a preference by Name
     const deletePreference = async (name) => {
         try {
-            await axios.delete('http://localhost:3001/preference', {
+            await axios.delete('http://localhost:3002/preferences', {
                 data: { Name: name } // Pass preference name in the request body
             });
             fetchPreferences(); // Refresh preferences after deletion
@@ -55,7 +55,7 @@ const ManagePreferences = () => {
 
     const handleUpdatePreference = async (name) => {
         try {
-            await axios.put('http://localhost:3001/preference', { Name: name, newName: updatedData }); // Pass both names in the request body
+            await axios.put('http://localhost:3002/preferences', { Name: name, newName: updatedData }); // Pass both names in the request body
             setFilteredPreferences(prev => prev.map((preference, index) => (index === editIndex ? { ...preference, Name: updatedData } : preference)));
             setMessage('Preference updated successfully!'); // Set success message
             setEditIndex(-1);

@@ -22,15 +22,23 @@ const SellerLogin = () => {
       if (response.data) {
         const seller = response.data;
 
-        // Store the user's details including the username and password in localStorage
-        localStorage.setItem("user", JSON.stringify(seller));
-        localStorage.setItem("sellerName", seller.username); // Store username for later comparison
+        // Check if the returned seller matches the provided credentials
+        if (seller.username === username && seller.password === password) {
+          // Store the user's details including the username and password in localStorage
+          localStorage.setItem("user", JSON.stringify(seller));
+          localStorage.setItem("sellerName", seller.username); // Store username for later comparison
+          localStorage.setItem("sellerGuidePassword", seller.password); 
 
-        // Redirect to Seller Profile page with seller's data
-        navigate("/seller-profile", { state: seller });
+          // Redirect to Seller Profile page with seller's data
+          navigate("/seller-profile", { state: seller });
+        } else {
+          setError("Invalid credentials. Please try again.");
+        }
+      } else {
+        setError("Invalid credentials. Please try again.");
       }
     } catch (err) {
-      setError("Invalid credentials. Please try again.");
+      setError("An error occurred while logging in. Please try again.");
     }
   };
 
@@ -58,17 +66,7 @@ const SellerLogin = () => {
               required
             />
           </div>
-          <div className="form-group">
-            <label htmlFor="email" className="form-label">Email</label>
-            <input
-              type="email"
-              className="form-control"
-              id="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </div>
+          
           <div className="form-group password-group">
             <label htmlFor="password" className="form-label">Password</label>
             <div className="password-wrapper">
