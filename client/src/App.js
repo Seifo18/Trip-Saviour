@@ -42,6 +42,7 @@ import ReadAdvertiserProfile from "./components/ReadAdvertiserProfile";
 import UpdateAdvertiserProfile from "./components/UpdateAdvertiserProfile";
 import ChangePassword from "./components/ChangePassword"; // Adjust the path as needed
 import SellerChangePassword from "./components/SellerChangePassword";
+import AdminChangePassword from "./components/AdminChangePassword";
 import AdvertiserChangePassword from "./components/AdvertiserChangePassword";
 import TouristChangePassword from "./components/TouristChangePassword";
 import UpcomingActivities from "./components/viewUpcomingActivities";
@@ -199,6 +200,8 @@ const App = () => {
         <Route path="/sellerchange-password" element={<SellerChangePassword />} />
         <Route path="/advertiserchange-password" element={<AdvertiserChangePassword />} />
         <Route path="/tourist-change-password" element={<TouristChangePassword />} />
+        <Route path="/admin-changepassword" element={<AdminChangePassword />} />
+        <Route path="/view-itinerary" element={<ItineraryView />} />
         <Route ////////////////////////////////////////////////////////////////
           path="/search-historical-places"
           element={<HistoricalPlacesSearch />} //ahmed

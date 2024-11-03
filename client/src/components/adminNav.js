@@ -28,6 +28,9 @@ const AdminNav = () => {
                 <Button variant="danger" size="lg" href="/preferences">
                     Manage Preference 
                 </Button>
+                <Button variant="danger" size="lg" href="/admin-changepassword">
+                    Change Password 
+                </Button>
             </div>
         </Container>
     );

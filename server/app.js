@@ -1767,16 +1767,17 @@ app.post("/adminlogin", async (req, res) => {
   try {
     const admin = await adminModel.findOne({ Username });
 
+    // If admin is not found
     if (!admin) {
       return res.status(401).json({ message: "Invalid credentials." });
     }
 
-    // Validate the password directly (no hashing)
+    // Check if the provided password matches the stored password
     if (admin.Password !== Password) {
       return res.status(401).json({ message: "Invalid credentials." });
     }
 
-    // Login success
+    // If everything matches, send the admin data (without the password)
     res.status(200).json({ message: "Login successful", admin });
   } catch (err) {
     res.status(500).json({ message: "Server error", error: err.message });
@@ -2067,37 +2068,75 @@ app.put("/advertisers/change-password", async (req, res) => {
     res.status(500).json({ message: "Server error. Please try again." });
   }
 });
-app.put("/tourists/change-password", async (req, res) => {
+
+app.put('/tourist/change-password', async (req, res) => {
   try {
     const { username, currentPassword, newPassword } = req.body;
+    console.log('Request Body:', req.body);
+    console.log("Received username:", username);
 
-    console.log("Request Body:", req.body); // Log the request body
+    // Input validation
+    if (!username || !currentPassword || !newPassword) {
+      return res.status(400).json({ message: 'All fields are required.' });
+    }
 
-    // Find the tourist based on username
-    const existingTourist = await TouristModel.findOne({ username });
-console.log("Existing Tourist:", existingTourist);
+   
 
-
+    const existingTourist = await TouristModel.findOne({ username: username });
     if (!existingTourist) {
-      return res.status(404).json({ message: "User not found." });
+      console.log('User not found:', username);
+      return res.status(404).json({ message: 'User not found.' });
     }
 
     // Check if the current password is correct
     if (existingTourist.password !== currentPassword) {
-      return res.status(401).json({ message: "Current password is incorrect." });
+      console.log('Current password is incorrect for:', username);
+      return res.status(401).json({ message: 'Current password is incorrect.' });
     }
 
-    // Update the password directly (make sure to hash this password if you're using hashing)
-    existingTourist.password = newPassword; // Hash the new password here
+    // Update the password directly (without hashing)
+    existingTourist.password = newPassword; 
     await existingTourist.save();
 
-    console.log("Password updated successfully for:", username);
-    return res.status(200).json({ message: "Password updated successfully." });
+    console.log('Password updated successfully for:', username);
+    return res.status(200).json({ success: true, message: 'Password updated successfully.' });
   } catch (err) {
-    console.error("Error occurred while changing password:", err); // More specific error logging
-    res.status(500).json({ message: "Server error. Please try again." });
+    console.error('Error occurred while changing password:', err);
+    return res.status(500).json({ message: 'Server error. Please try again.' });
   }
 });
+
+
+app.put("/admin/change-password", async (req, res) => {
+  try {
+    console.log("Request body:", req.body); // Log the entire request body for debugging
+    const { Username, currentPassword, newPassword } = req.body; // Ensure correct destructuring
+
+    console.log("Received username:", Username); // Log received username
+
+    // Find the admin by username
+    const admin = await adminModel.findOne({ Username }); // Use 'Username' to match your schema
+
+    if (!admin) {
+      return res.status(404).json({ message: "Admin not found." });
+    }
+
+    // Directly compare passwords
+    if (admin.Password !== currentPassword) {
+      return res.status(401).json({ message: "Incorrect current password." });
+    }
+
+    // Update to new password
+    admin.Password = newPassword;
+    await admin.save();
+
+    return res.status(200).json({ message: "Password updated successfully." });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error." });
+  }
+});
+
 
 
 // Start the server
