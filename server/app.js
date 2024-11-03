@@ -39,6 +39,9 @@ app.post('/upload', upload.single('file'), (req, res) => {
     res.status(500).json({ error: 'File upload failed' });
   }
 });
+
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
 // MongoDB Connection
 mongoose
   .connect(
@@ -65,6 +68,7 @@ const TagsModel = require("./models/Preference"); //ahmed
 const placeModel = require("./models/HistoricalPlace"); // Correct path
 const categoryModel = require("./models/Category");
 const CategoryModel = require("./models/Category");
+const ComplaintModel = require("./models/Complaint.js");
 const adminModel = require("./models/Admin");
 const tourismGovernerModel = require("./models/TourismGoverner");
 const SellerModel = require('./models/Seller.js');
@@ -1763,6 +1767,40 @@ updateTourGuideStatus = async (req, res) => {
   }
 }
 
+updateSellerStatus = async (req, res) => {
+  try {
+    const { username, status } = req.body;
+    const updatedSeller = await SellerModel.findOneAndUpdate(
+      { username },
+      { status },
+      { new: true }
+    );
+    if (!updatedSeller) {
+      return res.status(404).json({ message: "Seller not found" });
+    }
+    res.status(200).json(updatedSeller);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+updateAdvertiserStatus = async (req, res) => {
+  try {
+    const { username, status } = req.body;
+    const updatedAdvertiser = await AdvertiserModel.findOneAndUpdate(
+      { username },
+      { status },
+      { new: true }
+    );
+    if (!updatedAdvertiser) {
+      return res.status(404).json({ message: "Advertiser not found" });
+    }
+    res.status(200).json(updatedAdvertiser);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 const createCategory = async (req, res) => {
   try {
     const { Name } = req.body;
@@ -1985,6 +2023,8 @@ app.delete("/deletePreference", deletePreference);
 app.delete("/deleteAccount", deleteAccount);
 app.post("/createTourismGoverner", createTourismGoverner);
 app.put("/updateTourGuideStatus", updateTourGuideStatus);
+app.put("/updateSellerStatus", updateSellerStatus);
+app.put("/updateAdvertiserStatus", updateAdvertiserStatus);
 
 app.post("/managePreference", async (req, res) => {
   try {
@@ -2192,6 +2232,78 @@ app.put("/admin/change-password", async (req, res) => {
     res.status(500).json({ message: "Server error." });
   }
 });
+
+app.put('/updateStatus', async (req, res) => {
+  const { username, status, category } = req.body;
+
+  try {
+    let model;
+
+    // Determine the collection to update based on the category
+    switch (category) {
+      case 'tour_guide':
+        model = TourGuide;
+        break;
+      case 'seller':
+        model = Seller;
+        break;
+      case 'advertiser':
+        model = Advertiser;
+        break;
+      default:
+        return res.status(400).json({ error: 'Invalid category' });
+    }
+
+    // Find and update the document
+    const result = await model.findOneAndUpdate(
+      { username },
+      { status },
+      { new: true }
+    );
+
+    if (!result) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    res.json({ message: 'Status updated successfully', updatedUser: result });
+  } catch (error) {
+    console.error('Error updating status:', error);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+///////////////complaints////////////////////////
+
+app.post("/complaints", async (req, res) => {
+    try {
+      const newComplaint = new ComplaintModel({ ...req.body });
+      await newComplaint.save();
+      res.status(201).json(newComplaint);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    };
+});
+
+// Get all complaints with tourist data populated
+app.get('/complaints', async (req, res) => {
+  const complaints = await ComplaintModel.find().populate('TouristID', 'username');
+  res.json(complaints);
+});
+
+// Update status
+app.put('/complaints/:id/status', async (req, res) => {
+  const { status } = req.body;
+  const complaint = await ComplaintModel.findByIdAndUpdate(req.params.id, { Status: status }, { new: true });
+  res.json(complaint);
+});
+
+// Send reply
+app.post('/complaints/:id/reply', async (req, res) => {
+  const { message } = req.body;
+  // Logic to send message to the tourist
+  res.json({ success: true, message: 'Reply sent successfully' });
+});
+
 
 
 
