@@ -13,6 +13,7 @@ const TourGuideSchema = new mongoose.Schema(
       idProof: { type: String, required: true }, // Path or URL to ID proof
       certificates: { type: String, required: true }, // Path or URL to certificates
     },
+    status: { type: String, default: "Pending" },
   
   },
   { collection: "tour_guide" }

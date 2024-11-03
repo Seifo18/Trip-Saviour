@@ -35,6 +35,9 @@ const productSchema = new mongoose.Schema(
       type: String, // URL or path to the image
       // Make it required if you want all products to have an image
     },
+    Sold: {
+      type: Number, default: 0
+    },
   },
   { timestamps: true }
 );

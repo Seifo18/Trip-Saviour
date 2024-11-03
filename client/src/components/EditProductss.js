@@ -309,6 +309,9 @@ return (
                 <p>
                   <strong>Quantity:</strong> {product.Quantity > 0 ? product.Quantity : "Out of stock"}
                 </p>
+                <p>
+                  <strong>Sold:</strong> {product.Sold || "0"}
+                </p>
               </div>
             )}
           </div>

@@ -33,6 +33,7 @@ const AdvertiserSchema = new mongoose.Schema({
             idAdvertiserProof: { type: String, required: true }, // Path or URL to ID proof
             taxationRegisteryCardAdvertiser: { type: String, required: true }, // Path or URL to certificates
           },
+          status: { type: String, default: "Pending" },
     }
 , { collection: 'advertisers' });
 

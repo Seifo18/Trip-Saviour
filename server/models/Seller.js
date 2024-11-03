@@ -27,6 +27,7 @@ const SellerSchema = new mongoose.Schema({
     idSellerProof: { type: String, required: true }, // Path or URL to ID proof
     taxationRegisteryCard: { type: String, required: true }, // Path or URL to certificates
   },
+  status: { type: String, default: "Pending" },
 });
 
 const SellerModel = mongoose.model("Seller", SellerSchema);

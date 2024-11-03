@@ -60,6 +60,8 @@ import Categories from "./components/Categories.js";
 import Products from "./components/Products.js";
 import AdminDeleteAccount from "./components/adminDeleteAccountH.js";
 import AdminLogin from "./components/AdminLogin.js";
+import AdminViewDocuments from "./components/AdminViewDocuments.js";
+import DocumentViewer from "./components/DocumentsTest.js";
 ///////////////////////////////////////////////////////////////////////////////////////////
 import HistoricalPlacesSearch from "./components/tourismGovernor/getHistoricalPlacesByName";
 import CreateTagsForHistoricalPlace from "./components/tourismGovernor/createTags";
@@ -189,6 +191,8 @@ const App = () => {
         <Route path="/admin" element={<AdminPage />} />
         <Route path="/admin-nav" element={<AdminNav />} />
         <Route path="/admins" element={<Admins />} />
+        <Route path="/admin-view-documents" element={<AdminViewDocuments />} />
+        <Route path="/documents-test" element={<DocumentViewer />} />
         <Route path="/preferences" element={<Preferences />} />
         <Route path="/tourism-governers" element={<TourismGoverners />} />
         <Route path="/categories" element={<Categories />} />

@@ -6,6 +6,7 @@ const multer = require('multer');
 const formidable = require('formidable');
 const path = require('path');
 const bodyParser = require("body-parser");
+
 ///////////////////////////////////////////////////////////////////////////////////////
 const tourGuideRoutes = require("./routes/tourGuideRoutes"); //Ahmed
 const tourismGovernorRoutes = require("./routes/tourismGovernorRoutes"); //Ahmed
@@ -25,7 +26,19 @@ const storage = multer.diskStorage({
   },
 });
 
-const upload = multer({ storage: storage });
+const upload = multer({ storage });
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+app.post('/upload', upload.single('file'), (req, res) => {
+  try {
+    res.status(200).json({
+      message: 'File uploaded successfully',
+      filePath: `/uploads/${req.file.filename}`
+    });
+  } catch (error) {
+    res.status(500).json({ error: 'File upload failed' });
+  }
+});
 // MongoDB Connection
 mongoose
   .connect(
@@ -263,8 +276,6 @@ app.get("/tour_guide", async (req, res) => {
     if (email) filter.email = email;
     if (password) filter.password = password;
 
-    console.log("Filter:", filter); // Log the filter to see what's being searched
-
     const tourguides = await TourGuideModel.find(filter); // Apply the filter
 
     // Check if there are any tour guides found
@@ -273,7 +284,6 @@ app.get("/tour_guide", async (req, res) => {
       return res.status(404).json({ message: "No tour guides found." });
     }
 
-    console.log("Found tour guides:", tourguides); // Log the found tour guides
     res.json(tourguides); // Send the tour guide details
   } catch (err) {
     console.error(err);
@@ -1604,6 +1614,32 @@ app.get("/historical-places", async (req, res) => {
 
 /////////////////////////////admin////////////////////////
 
+// Example: /api/getUserDocuments
+app.get('/getUserDocuments', async (req, res) => {
+  const { username } = req.query; // get username from query or params
+  try {
+      const user = await TourGuideModel.findOne({ username });
+      if (user) {
+          res.json({
+              success: true,
+              documents: user.documents, // assuming documents field contains paths
+          });
+      } else {
+          res.status(404).json({ success: false, message: 'User not found' });
+      }
+  } catch (error) {
+      res.status(500).json({ success: false, error: 'Internal Server Error' });
+  }
+});
+
+
+
+// Get method for the uploads
+app.get('/upload/:filename', (req, res) => {
+  const { filename } = req.params;
+  res.sendFile(path.join(__dirname, 'uploads', filename));
+});
+
 const createProduct = async (req, res) => {
   try {
     const newProduct = new productModel({ ...req.body });
@@ -1631,6 +1667,8 @@ const createAdmin = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+
+
 
 const createPreference = async (req, res) => {
   //add a new user to the database with
@@ -1707,6 +1745,23 @@ const createTourismGoverner = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+
+updateTourGuideStatus = async (req, res) => { 
+  try {
+    const { username, status } = req.body;
+    const updatedTourGuide = await TourGuideModel.findOneAndUpdate(
+      { username },
+      { status },
+      { new: true }
+    );
+    if (!updatedTourGuide) {
+      return res.status(404).json({ message: "Tour Guide not found" });
+    }
+    res.status(200).json(updatedTourGuide);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+}
 
 const createCategory = async (req, res) => {
   try {
@@ -1928,6 +1983,7 @@ app.get("/getPreference", getPreference);
 app.delete("/deletePreference", deletePreference);
 app.delete("/deleteAccount", deleteAccount);
 app.post("/createTourismGoverner", createTourismGoverner);
+app.put("/updateTourGuideStatus", updateTourGuideStatus);
 
 app.post("/managePreference", async (req, res) => {
   try {
