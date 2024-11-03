@@ -6,7 +6,7 @@ import tripSaviourImage from "../images/trip_saviour.jpeg"; // Import the image
 
 const TouristLogin = () => {
   const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
+  //const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -18,21 +18,16 @@ const TouristLogin = () => {
         // Sending a POST request with username, email, and password
         const response = await axios.post("http://localhost:3002/tourist/login", {
             username,
-            email, // Include email in the request
+           // email, // Include email in the request
             password,
         });
 
         // If the response contains the user data
         if (response.data) {
-          const tourist = response.data;
-
             // Store user information in localStorage
-            if (tourist.username === username && tourist.password === password) {
-            localStorage.setItem("user", JSON.stringify(tourist));
-            localStorage.setItem("touristName", tourist.username); // Store username for later comparison
-        localStorage.setItem("touristPassword", password); 
+            localStorage.setItem("user", JSON.stringify(response.data.tourist));
             // Redirect to Profile page
-             } navigate("/tourist-profile");
+            navigate("/tourist-profile");
         } else {
             setError("Invalid credentials. Please try again.");
         }

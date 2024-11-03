@@ -1,51 +1,44 @@
 import React, { useState } from "react";
+import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
 const TouristChangePassword = () => {
-  const navigate = useNavigate();
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [message, setMessage] = useState("");
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
+  const navigate = useNavigate();
 
   const handleChangePassword = async (e) => {
     e.preventDefault();
-    const user = JSON.parse(localStorage.getItem("user")); // Get user info
+    const user = JSON.parse(localStorage.getItem("user")); // Retrieve logged-in user's data
 
-    if (user) {
-      const { username } = user; // Assuming the user's username is stored in localStorage
-      try {
-        const response = await fetch("http://localhost:3002/tourists/change-password", {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ username, currentPassword, newPassword }),
-        });
+    try {
+      const response = await axios.put("http://localhost:3002/tourist/change-password", {
+        username: user.username,
+        currentPassword,
+        newPassword,
+      });
 
-        const data = await response.json();
-        if (response.ok) {
-          setMessage("Password updated successfully.");
-          // Redirect to login page after a successful update
-          setTimeout(() => {
-            navigate("/tourist-login"); // Change this to your actual login route
-          }, 2000); // Redirect after 2 seconds
-        } else {
-          setMessage(data.message);
-        }
-      } catch (err) {
-        console.error(err);
-        setMessage("An error occurred while updating the password.");
+      // Check response data for success
+      if (response.data.success) {
+        setMessage("Password changed successfully!");
+        setTimeout(() => {
+          navigate("/tourist-login"); // Change this to your actual login route
+        }, 2000); // Redirect after 2 seconds
+      } else {
+        setMessage(response.data.message || "Current password is incorrect.");
       }
-    } else {
-      setMessage("User not found. Please log in.");
+    } catch (err) {
+      console.error('Error changing password:', err.response);
+      setMessage(err.response?.data?.message || "An error occurred. Please try again.");
     }
   };
 
   return (
     <div style={styles.container}>
-      <h2 style={styles.heading}>Change Password</h2>
+      <h2 style={styles.heading}>Tourist Change Password</h2>
       <form onSubmit={handleChangePassword} style={styles.form}>
         <div style={styles.inputGroup}>
           <label style={styles.label}>Current Password:</label>
