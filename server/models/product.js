@@ -19,10 +19,15 @@ const productSchema = new mongoose.Schema(
       ref: "seller",
     },
     Ratings: {
-      type: String,
+      type: Number,
+    },
+    AllRatings: {
+      type: [Number], // Array of numbers for ratings
+      default: [], // Default to an empty array
     },
     Reviews: {
-      type: String,
+      type: [String],
+      default:[] ,
     },
     Price: {
       type: Number,
@@ -45,6 +50,8 @@ const productSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+
 
 const productModel = mongoose.model("Product", productSchema);
 module.exports = { productModel };

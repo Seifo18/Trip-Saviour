@@ -84,6 +84,7 @@ import FileComplaint from "./components/FileComplaint";
 
 
 ///////////////////////////////////////////////////////////////////////////////////////////
+import TouristPurchases from "./components/TouristPurchases" ;
 
 const Navigation = () => {
   const location = useLocation();
@@ -251,6 +252,10 @@ const App = () => {
         />
 
 <Route path="/file-complaint" element={<FileComplaint />} /> {/* New route for filing complaints */}
+         <Route
+          path="/tourist-purchases" 
+          element={<TouristPurchases />}
+        />
       </Routes>
     </Router>
   );

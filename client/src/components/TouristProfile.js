@@ -9,13 +9,15 @@ import travel4 from "../images/image_4.jpeg";
 const TouristProfile = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { username, email, nationality, mobileNumber, work_status } = location.state || {
+  const {_id , username, email, nationality, mobileNumber, work_status } = location.state || {
+    _id: "" ,
     username: "", // Mock data
     email: "", // Mock data
     nationality: "", // Mock data
     mobileNumber: "", // Mock data
     work_status: "", // Mock data
   };
+  
 
   const handleRead = () => {
     navigate("/read-tourist-profile", { state: { username, email, nationality, mobileNumber, work_status } });
@@ -56,6 +58,17 @@ const TouristProfile = () => {
   const handleChangePassword = () => {
     navigate("/tourist-change-password"); // Redirect to the change password page
   };
+  const handleViewPurchases = () => {
+    // Navigate to the TouristPurchases page, passing the user ID from localStorage
+    const user = JSON.parse(localStorage.getItem("user"));
+    const id = user?._id; // Get the user ID
+
+    if (id) {
+        navigate("/tourist-purchases", { state: { id } });
+    } else {
+        alert("User ID not found.");
+    }
+};
   const handlefileComplaint = () => {
     navigate("/file-complaint"); // Redirect to the change password page
   };
@@ -107,6 +120,9 @@ const TouristProfile = () => {
           </button>
           <button className={`${styles.btn} ${styles.btnWarning}`} onClick={handlefileComplaint}>
             File Complaint
+          </button>
+          <button className={`${styles.btn} ${styles.btnWarning}`} onClick={handleViewPurchases}>
+            My Purchases
           </button>
 
         </div>

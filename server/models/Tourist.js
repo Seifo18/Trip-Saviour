@@ -43,7 +43,12 @@ const TouristSchema = new mongoose.Schema({
       wallet: {  
         type: Number,  
         default: 0
-       } 
+       } ,
+
+       purchasedItems: [{
+        product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' },
+        quantity: { type: Number, default: 1 } // Track quantity of each purchased item
+    }]
       
 }, {collection:'Tourists'});
 

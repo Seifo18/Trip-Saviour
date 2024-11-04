@@ -2245,6 +2245,130 @@ app.put("/admin/change-password", async (req, res) => {
   }
 });
 
+//PurchaseItems Seif
+// Endpoint to get tourist with populated purchased items
+app.get('/tourists/purchasedItems/:id', async (req, res) => {
+  try {
+      const tourist = await TouristModel.findById(req.params.id)
+          .populate('purchasedItems.product'); // Populate purchasedItems with Product details
+
+      if (!tourist) {
+          return res.status(404).json({ message: 'Tourist not found' });
+      }
+
+      res.json(tourist.purchasedItems);
+  } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: 'Server error' });
+  }
+});
+
+app.post('/tourists/rateProduct/:touristId', async (req, res) => {
+  const { productId, rating } = req.body; // Get product ID and rating from the request body
+
+  // Validate input
+  if (typeof rating !== 'number' || rating < 1 || rating > 5) {
+      return res.status(400).json({ message: "Invalid rating value. Rating must be a number between 1 and 5." });
+  }
+
+  try {
+      // Find the product and update its ratings
+      const product = await productModel.findById(productId);
+      if (!product) {
+          return res.status(404).json({ message: "Product not found" });
+      }
+
+      // Push the new rating to the AllRating array
+      product.AllRatings.push(rating);
+
+      // Update the average rating
+      const totalRatings = product.AllRatings.reduce((acc, curr) => acc + curr, 0);
+      product.Ratings = totalRatings / product.AllRatings.length; // Calculate new average
+
+      // Save the updated product
+      await product.save();
+
+      return res.status(200).json(product); // Respond with the updated product
+  } catch (error) {
+      console.error(error);
+      return res.status(500).json({ message: 'Server error' });
+  }
+});
+
+app.post('/tourists/reviewProduct/:touristId', async (req, res) => {
+  const { productId, review } = req.body; // Get product ID and rating from the request body
+
+  try {
+      // Find the product and update its ratings
+      const product = await productModel.findById(productId);
+      if (!product) {
+          return res.status(404).json({ message: "Product not found" });
+      }
+
+      // Push the new rating to the AllRating array
+      product.Reviews.push(review);
+
+      // Save the updated product
+      await product.save();
+
+      return res.status(200).json(product); // Respond with the updated product
+  } catch (error) {
+      console.error(error);
+      return res.status(500).json({ message: 'Server error' });
+  }
+});
+
+app.post('/tourist/purchase', async (req, res) => {
+  const { touristId, productId, quantity } = req.body;
+  try {
+
+    // Find the tourist by ID
+    const tourist = await TouristModel.findById(touristId);
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found" });
+    }
+
+    // Find the product by ID
+    const product = await productModel.findById(productId);
+
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
+    if(tourist.wallet < (quantity * product.Price)){
+      return res.status(404).json({ message: "Not enough money in wallet" });
+    }
+
+    // Check if the requested quantity is available
+    if (quantity > product.Quantity) {
+      return res.status(400).json({ message: "Exceeded the available quantity" });
+    }
+
+    // Decrease product quantity
+    product.Quantity -= quantity;
+    
+    await product.save();
+
+    const existingPurchase = tourist.purchasedItems.find(item => item && item.product && item.product.equals(productId) );
+
+    if (existingPurchase) {
+      // Increment quantity if item already exists
+      existingPurchase.quantity += quantity;
+    } else {
+      // Add item with initial quantity if it doesn't exist
+      tourist.purchasedItems.push({ product: productId, quantity });
+    }
+    tourist.wallet = tourist.wallet - (quantity * product.Price) ;
+    await tourist.save();
+
+    return res.status(200).json({ message: "Purchase successful", product, purchasedItems: tourist.purchasedItems });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: 'Server error' });
+  }
+});
+
+
 app.put('/updateStatus', async (req, res) => {
   const { username, status, category } = req.body;
 
