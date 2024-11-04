@@ -73,19 +73,19 @@ html, body {
 
 /* Button styling */
 .btn {
-    display: inline-block; /* Allows spacing around the buttons */
-    border-radius: 50px; /* Rounded button shape */
-    padding: 12px 30px; /* More padding for larger clickable area */
-    font-size: 1.1rem; /* Increased font size for better readability */
+    display: inline-block;
+    border-radius: 50px;
+    padding: 8px 20px; /* Reduced padding for smaller buttons */
+    font-size: 1rem; /* Slightly smaller font size */
     cursor: pointer;
-    transition: background-color 0.3s, transform 0.2s, box-shadow 0.2s; /* Smooth transition for hover effects */
-    border: none; /* Remove default border */
-    font-weight: bold; /* Bold text for better visibility */
-    text-align: center; /* Center text inside buttons */
-    margin: 10px; /* Space between buttons */
-    width: calc(100% - 20px); /* Responsive width adjustment */
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
-    position: relative; /* For hover effect */
+    transition: background-color 0.3s, transform 0.2s, box-shadow 0.2s;
+    border: none;
+    font-weight: bold;
+    text-align: center;
+    margin: 8px; /* Adjusted margin for better spacing */
+    width: calc(100% - 16px); /* Adjusted width for consistency */
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1); /* Subtler shadow */
+    position: relative;
 }
 
 /* Button hover effects */
