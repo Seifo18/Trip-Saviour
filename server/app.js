@@ -2245,7 +2245,7 @@ app.put("/admin/change-password", async (req, res) => {
   }
 });
 
-//PurchaseItems Seif
+////////////////////SEIF//////////////////////////////////
 // Endpoint to get tourist with populated purchased items
 app.get('/tourists/purchasedItems/:id', async (req, res) => {
   try {
@@ -2368,6 +2368,7 @@ app.post('/tourist/purchase', async (req, res) => {
   }
 });
 
+////////////////////END SEIF//////////////////////////////////
 
 app.put('/updateStatus', async (req, res) => {
   const { username, status, category } = req.body;
