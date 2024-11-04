@@ -2,9 +2,10 @@ const mongoose = require('mongoose');
 const Schema = mongoose.Schema;
 
 const ComplaintSchema = new Schema({
-  TouristEmail: {
-    type: String,
-  },
+  TouristID: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "tourist",
+    },
   Title: {
     type: String 
   },

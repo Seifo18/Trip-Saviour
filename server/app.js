@@ -7,6 +7,9 @@ const formidable = require('formidable');
 const path = require('path');
 const bodyParser = require("body-parser");
 
+
+
+
 ///////////////////////////////////////////////////////////////////////////////////////
 const tourGuideRoutes = require("./routes/tourGuideRoutes"); //Ahmed
 const tourismGovernorRoutes = require("./routes/tourismGovernorRoutes"); //Ahmed
@@ -72,6 +75,15 @@ const ComplaintModel = require("./models/Complaint.js");
 const adminModel = require("./models/Admin");
 const tourismGovernerModel = require("./models/TourismGoverner");
 const SellerModel = require('./models/Seller.js');
+
+/////MAYA's///////////
+const currencyController = require("./controllers/currencyController");
+app.get("/api/convert-currency", currencyController.convertCurrency);
+
+const complaintController = require("./controllers/complaintController");
+app.post('/api/file-complaint', complaintController.fileComplaint);
+
+
 // ================== Ahmed Routes =========================//
 app.get("/filterHistoricalPlaces", async (req, res) => {
   //bta3t reem tourist/guest

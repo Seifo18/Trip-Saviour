@@ -78,6 +78,10 @@ import ActivitiesView from "./components/advertiser/advertiserGetActivity";
 import ReadActivities from "./components/advertiser/ActivitiesList";
 import TermsAndConditions from './components/termsAndCond.js';
 
+
+import FileComplaint from "./components/FileComplaint";
+
+
 ///////////////////////////////////////////////////////////////////////////////////////////
 
 const Navigation = () => {
@@ -89,7 +93,8 @@ const Navigation = () => {
         <>
           <Link to="/itineraries">Itineraries</Link> |{" "}
           <Link to="/historical-places">Historical Places</Link> |{" "}
-          <Link to="/activities">Activities</Link>
+          <Link to="/activities">Activities</Link> |{" "}
+          <Link to="/file-complaint">File a Complaint</Link> {/* New link for filing a complaint */}
         </>
       );
     }
@@ -242,6 +247,8 @@ const App = () => {
           path="/read-activities" //ahmed
           element={<ReadActivities />}
         />
+
+<Route path="/file-complaint" element={<FileComplaint />} /> {/* New route for filing complaints */}
       </Routes>
     </Router>
   );

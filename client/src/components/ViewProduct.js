@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import CurrencySelector from "./CurrencySelector"; // Make sure to import the CurrencySelector component
 
 const ViewProducts = () => {
   const [products, setProducts] = useState([]);
   const [filteredProducts, setFilteredProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
+  const [currency, setCurrency] = useState('USD');
   const [searchTerm, setSearchTerm] = useState(""); // For searching by name
   const [minPrice, setMinPrice] = useState("");     // For filtering by minimum price
   const [maxPrice, setMaxPrice] = useState("");     // For filtering by maximum price
@@ -30,6 +31,29 @@ const ViewProducts = () => {
     };
     fetchProducts();
   }, []);
+
+
+
+  const handleCurrencyChange = async (selectedCurrency) => {
+    setCurrency(selectedCurrency);
+
+    const updatedProducts = await Promise.all(
+      products.map(async (product) => {
+        const response = await axios.get(`http://localhost:3002/api/convert-currency`, {
+          params: {
+            baseCurrency: 'EGP', // Default base currency
+            targetCurrency: selectedCurrency,
+            amount: product.Price,
+          },
+        });
+        return { ...product, convertedPrice: response.data.convertedAmount };
+      })
+    );
+
+    setFilteredProducts(updatedProducts);
+  };
+
+
 
   const handleSort = async (event) => {
     // event.preventDefault();
@@ -114,6 +138,9 @@ const ViewProducts = () => {
     <div style={containerStyle}>
       <h2>Available Products</h2>
 
+      <CurrencySelector onCurrencyChange={handleCurrencyChange} />
+
+
       {/* Search and Filter Inputs */}
       <div style={filterContainerStyle}>
         <input
@@ -162,7 +189,7 @@ const ViewProducts = () => {
               <h3 style={productTextStyle}>{product.Name}</h3>
               <p>{product.Description || "No description available"}</p>
               <p>
-                <strong>Price:</strong> ${product.Price?.toFixed(2) || "N/A"}
+              <strong>Price:</strong> {product.convertedPrice ? product.convertedPrice.toFixed(2) : product.Price.toFixed(2)} {currency}
               </p>
               <p>
                 <strong>Seller ID:</strong> {product.sellerId || "Unknown"}
