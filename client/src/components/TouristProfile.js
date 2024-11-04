@@ -56,7 +56,9 @@ const TouristProfile = () => {
   const handleChangePassword = () => {
     navigate("/tourist-change-password"); // Redirect to the change password page
   };
-  
+  const handlefileComplaint = () => {
+    navigate("/file-complaint"); // Redirect to the change password page
+  };
 
   return (
     <div className={styles.container}>
@@ -102,6 +104,9 @@ const TouristProfile = () => {
           </button>
           <button className={`${styles.btn} ${styles.btnWarning}`} onClick={handleChangePassword}>
             Change Password
+          </button>
+          <button className={`${styles.btn} ${styles.btnWarning}`} onClick={handlefileComplaint}>
+            File Complaint
           </button>
 
         </div>

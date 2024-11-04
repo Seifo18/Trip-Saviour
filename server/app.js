@@ -2316,7 +2316,44 @@ app.post('/complaints/:id/reply', async (req, res) => {
   res.json({ success: true, message: 'Reply sent successfully' });
 });
 
+///archive///
+// Archive product
+app.put("/archive/:id", async (req, res) => {
+  try {
+      const product = await productModel.findByIdAndUpdate(
+          req.params.id,
+          { isArchived: true },
+          { new: true }
+      );
+      res.json(product);
+  } catch (error) {
+      res.status(500).json({ error: "Failed to archive product" });
+  }
+});
 
+// Unarchive product
+app.put("/unarchive/:id", async (req, res) => {
+  try {
+      const product = await productModel.findByIdAndUpdate(
+          req.params.id,
+          { isArchived: false },
+          { new: true }
+      );
+      res.json(product);
+  } catch (error) {
+      res.status(500).json({ error: "Failed to unarchive product" });
+  }
+});
+
+// Get all archived products
+app.get("/archived-products", async (req, res) => {
+  try {
+      const archivedProducts = await productModel.find({ isArchived: true });
+      res.json(archivedProducts);
+  } catch (error) {
+      res.status(500).json({ error: "Failed to fetch archived products" });
+  }
+});
 
 
 // Start the server

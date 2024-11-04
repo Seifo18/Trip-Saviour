@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-
+import { Button } from 'react-bootstrap';
+import { useNavigate } from 'react-router-dom'; 
 const EditProductss = () => {
+  const navigate = useNavigate(); 
   const [products, setProducts] = useState([]);
   const [filteredProducts, setFilteredProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
+  const [archivedProducts, setArchivedProducts] = useState([]); 
   const [searchTerm, setSearchTerm] = useState(""); // For searching by name
   const [minPrice, setMinPrice] = useState("");     // For filtering by minimum price
   const [maxPrice, setMaxPrice] = useState("");     // For filtering by maximum price
@@ -97,6 +99,7 @@ const EditProductss = () => {
       console.error("Error updating product:", error);
     }
   };
+  
 
   // Handle search and filters
   const handleSearch = () => {
@@ -119,6 +122,17 @@ const EditProductss = () => {
 
     setFilteredProducts(filtered);
   };
+  const handleArchive = async (productId) => {
+    try {
+      await axios.put(`http://localhost:3002/archive/${productId}`); // Updated route to match backend
+      const updatedProducts = products.filter((product) => product._id !== productId); // Remove from visible products
+      setProducts(updatedProducts);
+      setFilteredProducts(updatedProducts);
+    } catch (error) {
+      console.error("Error archiving product:", error);
+    }
+  };
+
 
   if (loading) {
     return <div>Loading...</div>;
@@ -162,6 +176,11 @@ const EditProductss = () => {
 
   const filterContainerStyle = {
     margin: "20px 0",
+  };
+  const topRightButtonStyle = {
+    position: "absolute",
+    top: "20px",
+    right: "20px",
   };
 
 //   return (
@@ -240,7 +259,9 @@ const EditProductss = () => {
 return (
   <div style={containerStyle}>
     <h2>Available Products</h2>
-
+    <Button style={topRightButtonStyle} variant="primary" onClick={() => navigate('/archived-products')}>
+        Unarchive
+      </Button>
     {/* Search and Filter Inputs */}
     <div style={filterContainerStyle}>
       <input
@@ -312,6 +333,8 @@ return (
                 <p>
                   <strong>Sold:</strong> {product.Sold || "0"}
                 </p>
+                <Button variant="danger" onClick={() => handleArchive(product._id)}>Archive</Button>
+                
               </div>
             )}
           </div>

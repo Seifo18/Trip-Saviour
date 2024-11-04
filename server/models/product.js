@@ -38,6 +38,10 @@ const productSchema = new mongoose.Schema(
     Sold: {
       type: Number, default: 0
     },
+    isArchived: {
+      type: Boolean,
+      default: false,
+  },
   },
   { timestamps: true }
 );

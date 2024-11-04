@@ -51,6 +51,7 @@ import HistoricalPlaces from "./components/viewHistoricalPlace";
 import Itineraries from "./components/itineraries";
 import ActivityF from "./components/ActivityF";
 import HistoricalPlacess from "./components/HistoricalPlaces";
+import ArchivedProducts from "./components/ArchivedProducts";
 
 import AdminPage from "./components/AdminPage";
 import AdminNav from "./components/adminNav";
@@ -94,7 +95,7 @@ const Navigation = () => {
           <Link to="/itineraries">Itineraries</Link> |{" "}
           <Link to="/historical-places">Historical Places</Link> |{" "}
           <Link to="/activities">Activities</Link> |{" "}
-          <Link to="/file-complaint">File a Complaint</Link> {/* New link for filing a complaint */}
+          
         </>
       );
     }
@@ -213,6 +214,7 @@ const App = () => {
         <Route path="/tourist-change-password" element={<TouristChangePassword />} />
         <Route path="/admin-changepassword" element={<AdminChangePassword />} />
         <Route path="/view-itinerary" element={<ItineraryView />} />
+        <Route path="/archived-products" element={<ArchivedProducts />} />
         <Route ////////////////////////////////////////////////////////////////
           path="/search-historical-places"
           element={<HistoricalPlacesSearch />} //ahmed

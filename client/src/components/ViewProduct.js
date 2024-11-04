@@ -17,7 +17,8 @@ const ViewProducts = () => {
       try {
         const response = await axios.get("http://localhost:3002/products");
         if (response.data) {
-          const filtered = response.data.filter((product) => product.Quantity > 0);
+          // Filter products to exclude archived ones (assuming 'isArchived' property exists)
+          const filtered = response.data.filter((product) => product.Quantity > 0 && !product.isArchived);
           setProducts(filtered);
           setFilteredProducts(filtered);
         } else {
@@ -31,8 +32,6 @@ const ViewProducts = () => {
     };
     fetchProducts();
   }, []);
-
-
 
   const handleCurrencyChange = async (selectedCurrency) => {
     setCurrency(selectedCurrency);
@@ -53,20 +52,10 @@ const ViewProducts = () => {
     setFilteredProducts(updatedProducts);
   };
 
-
-
-  const handleSort = async (event) => {
-    // event.preventDefault();
-    // try {
-    //     const response = await axios.get("http://localhost:3002/sortRating");
-    //     console.log(response.data);
-    //     setFilteredProducts(response.data); // Store response data
-    // } catch (error) {
-    //     console.error("Error fetching data:", error);
-    // }
-      const sorted = [...filteredProducts].sort((a, b) => b.Ratings - a.Ratings);
-      setFilteredProducts(sorted);
-}
+  const handleSort = () => {
+    const sorted = [...filteredProducts].sort((a, b) => b.Ratings - a.Ratings);
+    setFilteredProducts(sorted);
+  };
 
   // Handle search and filters
   const handleSearch = () => {
@@ -140,7 +129,6 @@ const ViewProducts = () => {
 
       <CurrencySelector onCurrencyChange={handleCurrencyChange} />
 
-
       {/* Search and Filter Inputs */}
       <div style={filterContainerStyle}>
         <input
@@ -164,19 +152,7 @@ const ViewProducts = () => {
           onChange={(e) => setMaxPrice(e.target.value)}
         />
         <button onClick={handleSearch}>Search</button>
-        <div>
-            <div>
-                <button onClick={handleSort}>Sort by Rating</button>
-            </div>
-            {/* <div>
-                {responseData && (
-                <div className='mt-3'>
-                    <h3>Sort Results:</h3>
-                    <pre>{JSON.stringify(responseData, null, 2)}</pre>
-                </div>
-            )}
-            </div> */}
-        </div>
+        <button onClick={handleSort}>Sort by Rating</button>
       </div>
 
       <div style={productListStyle}>
@@ -189,7 +165,7 @@ const ViewProducts = () => {
               <h3 style={productTextStyle}>{product.Name}</h3>
               <p>{product.Description || "No description available"}</p>
               <p>
-              <strong>Price:</strong> {product.convertedPrice ? product.convertedPrice.toFixed(2) : product.Price.toFixed(2)} {currency}
+                <strong>Price:</strong> {product.convertedPrice ? product.convertedPrice.toFixed(2) : product.Price.toFixed(2)} {currency}
               </p>
               <p>
                 <strong>Seller ID:</strong> {product.sellerId || "Unknown"}
