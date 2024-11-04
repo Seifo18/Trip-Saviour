@@ -6,7 +6,6 @@ import tripSaviourImage from "../images/trip_saviour.jpeg"; // Import the image
 
 const AdvertiserLogin = () => {
   const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -16,18 +15,26 @@ const AdvertiserLogin = () => {
     e.preventDefault();
     try {
       const response = await axios.get("http://localhost:3002/advertisers", {
-        params: { username, email, password },
+        params: { username, password },
       });
-
+  
       if (response.data && response.data.length > 0) {
         const advertiser = response.data[0];
-
-        // Store the advertiser's details in localStorage
-        localStorage.setItem("user", JSON.stringify(advertiser));
-        localStorage.setItem("advertiserName", advertiser.username); // Store username for later comparison
-        localStorage.setItem("advertiserGuidePassword", advertiser.password);
-        // Redirect to Advertiser Profile page
-        navigate("/advertiser-profile");
+  
+        // Check if the advertiser's status is 'Accepted'
+        if (advertiser.status === "Accepted") {
+          // Store the advertiser's details in localStorage
+          localStorage.setItem("user", JSON.stringify(advertiser));
+          localStorage.setItem("advertiserName", advertiser.username);
+          localStorage.setItem("advertiserGuidePassword", advertiser.password);
+          
+          // Redirect to Advertiser Profile page
+          navigate("/advertiser-profile");
+        } else if (advertiser.status === "Pending" || !advertiser.status) {
+          setError("Your account has not been accepted yet.");
+        } else {
+          setError("Invalid credentials. Please try again.");
+        }
       } else {
         setError("Invalid credentials. Please try again.");
       }
@@ -35,6 +42,7 @@ const AdvertiserLogin = () => {
       setError("Error logging in. Please try again.");
     }
   };
+  
 
   return (
     <div

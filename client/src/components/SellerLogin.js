@@ -6,7 +6,6 @@ import tripSaviourImage from "../images/trip_saviour.jpeg"; // Import the image
 
 const SellerLogin = () => {
   const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -16,21 +15,27 @@ const SellerLogin = () => {
     e.preventDefault();
     try {
       const response = await axios.get("http://localhost:3002/sellers/login", {
-        params: { username, email, password },
+        params: { username, password },
       });
 
       if (response.data) {
         const seller = response.data;
 
-        // Check if the returned seller matches the provided credentials
-        if (seller.username === username && seller.password === password) {
+        // Check if the returned seller matches the provided credentials and has an "Accepted" status
+        if (
+          seller.username === username &&
+          seller.password === password &&
+          seller.status === "Accepted"
+        ) {
           // Store the user's details including the username and password in localStorage
           localStorage.setItem("user", JSON.stringify(seller));
           localStorage.setItem("sellerName", seller.username); // Store username for later comparison
-          localStorage.setItem("sellerGuidePassword", seller.password); 
+          localStorage.setItem("sellerGuidePassword", seller.password);
 
           // Redirect to Seller Profile page with seller's data
           navigate("/seller-profile", { state: seller });
+        } else if (seller.status === "Pending" || !seller.status) {
+          setError("Your account has not been accepted yet.");
         } else {
           setError("Invalid credentials. Please try again.");
         }

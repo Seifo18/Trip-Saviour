@@ -5,7 +5,7 @@ const AdminViewDocuments = () => {
   const [tourGuides, setTourGuides] = useState([]);
   const [sellers, setSellers] = useState([]);
   const [advertisers, setAdvertisers] = useState([]);
-  const [currentDocument, setCurrentDocument] = useState(null); // To track which document is being viewed
+  const [currentDocument, setCurrentDocument] = useState(null);
 
   useEffect(() => {
     // Fetch the list of tour guides, sellers, and advertisers from the server
@@ -15,6 +15,7 @@ const AdminViewDocuments = () => {
         const sellerResponse = await axios.get('http://localhost:3002/sellers');
         const advertiserResponse = await axios.get('http://localhost:3002/advertisers');
 
+        // Filter only those with pending status
         const pendingTourGuides = tourGuideResponse.data.filter(
           (guide) => !guide.status || guide.status === 'Pending'
         );
@@ -35,52 +36,64 @@ const AdminViewDocuments = () => {
     fetchData();
   }, []);
 
-  // Handler for viewing a document
+  // Function to view a document
   const viewDocument = (filePath) => {
-    setCurrentDocument(filePath); // Set the current document to be viewed
+    setCurrentDocument(filePath);
   };
 
-  // Handler for closing the document view
+  // Function to close document view
   const closeDocument = () => {
-    setCurrentDocument(null); // Reset the current document
+    setCurrentDocument(null);
   };
 
-  // Handler for accepting an application
+  // Function to accept an application
   const acceptApplication = async (username, type) => {
     try {
-      await axios.put(`http://localhost:3002/update${type}Status`, {
+      const endpoint = type === 'Tour Guide'
+        ? 'updateTourGuideStatus'
+        : type === 'Seller'
+        ? 'updateSellerStatus'
+        : 'updateAdvertiserStatus';
+
+      await axios.put(`http://localhost:3002/${endpoint}`, {
         username,
-        status: 'Accepted'
+        status: 'Accepted',
       });
+
       alert('Application accepted');
-      // Update the UI
-      if (type === 'TourGuide') {
-        setTourGuides(tourGuides.filter((guide) => guide.username !== username));
+      if (type === 'Tour Guide') {
+        setTourGuides((prev) => prev.filter((guide) => guide.username !== username));
       } else if (type === 'Seller') {
-        setSellers(sellers.filter((seller) => seller.username !== username));
+        setSellers((prev) => prev.filter((seller) => seller.username !== username));
       } else if (type === 'Advertiser') {
-        setAdvertisers(advertisers.filter((advertiser) => advertiser.username !== username));
+        setAdvertisers((prev) => prev.filter((advertiser) => advertiser.username !== username));
       }
     } catch (error) {
       console.error('Error accepting application:', error);
     }
   };
 
-  // Handler for rejecting an application
+  // Function to reject an application
   const rejectApplication = async (username, type) => {
     try {
-      await axios.put(`http://localhost:3002/update${type}Status`, {
+      const endpoint = type === 'Tour Guide'
+        ? 'updateTourGuideStatus'
+        : type === 'Seller'
+        ? 'updateSellerStatus'
+        : 'updateAdvertiserStatus';
+
+      await axios.put(`http://localhost:3002/${endpoint}`, {
         username,
-        status: 'Rejected'
+        status: 'Rejected',
       });
+
       alert('Application rejected');
-      // Update the UI
-      if (type === 'TourGuide') {
-        setTourGuides(tourGuides.filter((guide) => guide.username !== username));
+      if (type === 'Tour Guide') {
+        setTourGuides((prev) => prev.filter((guide) => guide.username !== username));
       } else if (type === 'Seller') {
-        setSellers(sellers.filter((seller) => seller.username !== username));
+        setSellers((prev) => prev.filter((seller) => seller.username !== username));
       } else if (type === 'Advertiser') {
-        setAdvertisers(advertisers.filter((advertiser) => advertiser.username !== username));
+        setAdvertisers((prev) => prev.filter((advertiser) => advertiser.username !== username));
       }
     } catch (error) {
       console.error('Error rejecting application:', error);
@@ -96,18 +109,18 @@ const AdminViewDocuments = () => {
     width: '100%',
     height: '100%',
     overflow: 'auto',
-    backgroundColor: 'rgba(0, 0, 0, 0.7)', // Darker background for a more elegant look
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
   };
 
   const modalContentStyle = {
     backgroundColor: '#fff',
     margin: '10% auto',
     padding: '20px',
-    borderRadius: '8px', // Rounded corners
-    boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)', // Shadow effect for depth
-    width: '70%', // More responsive width
-    maxHeight: '80%', // Limit height for better viewability
-    overflowY: 'auto', // Enable scrolling if content is too tall
+    borderRadius: '8px',
+    boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',
+    width: '70%',
+    maxHeight: '80%',
+    overflowY: 'auto',
   };
 
   const closeButtonStyle = {
@@ -118,11 +131,7 @@ const AdminViewDocuments = () => {
     cursor: 'pointer',
   };
 
-  const closeButtonHoverStyle = {
-    color: '#ff5c5c', // Change color to red on hover
-    textDecoration: 'none',
-  };
-
+  // Function to render application table for each type
   const renderTable = (data, type) => (
     <div>
       <h2>{type} Applications</h2>
@@ -139,7 +148,6 @@ const AdminViewDocuments = () => {
             <tr key={item._id}>
               <td>{item.username}</td>
               <td>
-                {/* Conditionally render document buttons based on the user type */}
                 {type === 'Tour Guide' && (
                   <>
                     <button
@@ -190,7 +198,7 @@ const AdminViewDocuments = () => {
                       onClick={() => viewDocument(item.documents?.taxationRegisteryCardAdvertiser)}
                       disabled={!item.documents || !item.documents.taxationRegisteryCardAdvertiser}
                     >
-                      View Taxation Registry Card 
+                      View Taxation Registry Card Advertiser
                     </button>
                   </>
                 )}
@@ -215,7 +223,7 @@ const AdminViewDocuments = () => {
       </table>
     </div>
   );
-  
+
   return (
     <div className="container mt-5">
       {renderTable(tourGuides, 'Tour Guide')}
@@ -228,8 +236,6 @@ const AdminViewDocuments = () => {
           <div style={modalContentStyle}>
             <span
               style={closeButtonStyle}
-              onMouseOver={(e) => (e.target.style = closeButtonHoverStyle)}
-              onMouseOut={(e) => (e.target.style = closeButtonStyle)}
               onClick={closeDocument}
             >
               &times;
@@ -244,6 +250,6 @@ const AdminViewDocuments = () => {
       )}
     </div>
   );
-};
+}
 
 export default AdminViewDocuments;

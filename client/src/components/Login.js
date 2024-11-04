@@ -6,7 +6,6 @@ import tripSaviourImage from "../images/trip_saviour.jpeg"; // Import the image
 
 const Login = () => {
   const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -16,18 +15,25 @@ const Login = () => {
     e.preventDefault();
     try {
       const response = await axios.get("http://localhost:3002/tour_guide", {
-        params: { username, email, password },
+        params: { username, password },
       });
-
+  
       if (response.data && response.data.length > 0) {
         const tourGuide = response.data[0];
-
-        // Store the user's details including the username in localStorage
-        localStorage.setItem("user", JSON.stringify(tourGuide));
-        localStorage.setItem("tourGuideName", tourGuide.username); // Store username for later comparison
-        localStorage.setItem("tourGuidePassword", password); // Store the password
-        // Redirect to Profile page
-        navigate("/profile");
+  
+        // Check if the status is "Accepted"
+        if (tourGuide.status === "Accepted") {
+          // Store the user's details including the username in localStorage
+          localStorage.setItem("user", JSON.stringify(tourGuide));
+          localStorage.setItem("tourGuideName", tourGuide.username); // Store username for later comparison
+          localStorage.setItem("tourGuidePassword", password); // Store the password
+          // Redirect to Profile page
+          navigate("/profile");
+        } else if (tourGuide.status === "Pending" || !tourGuide.status) {
+          setError("Your account has not been accepted yet.");
+        } else {
+          setError("Invalid credentials. Please try again.");
+        }
       } else {
         setError("Invalid credentials. Please try again.");
       }
@@ -35,6 +41,7 @@ const Login = () => {
       setError("Error logging in. Please try again.");
     }
   };
+  
 
   return (
     <div
