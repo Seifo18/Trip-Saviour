@@ -6,6 +6,10 @@ const ComplaintSchema = new Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: "tourist",
     },
+    TouristUsername: {
+      type: String,
+      required: true, // Ensure this field is required
+    },
   Title: {
     type: String 
   },
@@ -18,6 +22,10 @@ const ComplaintSchema = new Schema({
   Status: {
     type: String,
     default: "Pending"
+  },
+  Reply: {
+    type: String, // Stores the reply to the complaint
+    default: ""
   },
 }, { timestamps: true });
 

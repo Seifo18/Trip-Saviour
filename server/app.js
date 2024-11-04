@@ -2437,13 +2437,19 @@ app.put('/updateStatus', async (req, res) => {
 ///////////////complaints////////////////////////
 
 app.post("/complaints", async (req, res) => {
-    try {
-      const newComplaint = new ComplaintModel({ ...req.body });
+  try {
+      const { TouristUsername, Title, Body, Date } = req.body; // Destructure username from request body
+      const newComplaint = new ComplaintModel({ 
+          TouristUsername, // Store the username in the complaint
+          Title,
+          Body,
+          Date
+      });
       await newComplaint.save();
-      res.status(201).json(newComplaint);
-    } catch (error) {
+      res.status(201).json({ message: "Complaint filed successfully", complaint: newComplaint });
+  } catch (error) {
       res.status(500).json({ message: error.message });
-    };
+  }
 });
 
 // Get all complaints with tourist data populated
