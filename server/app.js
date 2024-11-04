@@ -2504,6 +2504,26 @@ app.get("/archived-products", async (req, res) => {
       res.status(500).json({ error: "Failed to fetch archived products" });
   }
 });
+app.post("/tourism-governor/change-password", async (req, res) => {
+  const { Username, newPassword } = req.body;
+
+  try {
+    // Update the password for the specified Username
+    const updatedGovernor = await tourismGovernerModel.findOneAndUpdate(
+      { Username },
+      { Password: newPassword },
+      { new: true }
+    );
+
+    if (updatedGovernor) {
+      res.status(200).json({ message: "Password updated successfully." });
+    } else {
+      res.status(404).json({ message: "User not found." });
+    }
+  } catch (err) {
+    res.status(500).json({ message: "Server error", error: err.message });
+  }
+});
 
 
 // Start the server

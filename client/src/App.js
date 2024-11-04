@@ -45,6 +45,7 @@ import SellerChangePassword from "./components/SellerChangePassword";
 import AdminChangePassword from "./components/AdminChangePassword";
 import AdvertiserChangePassword from "./components/AdvertiserChangePassword";
 import TouristChangePassword from "./components/TouristChangePassword";
+import TourismGovernorChangePassword from "./components/TourismGovernorChangePassword";
 import UpcomingActivities from "./components/viewUpcomingActivities";
 import UpcomingItineraries from "./components/viewUpcomingItenraries";
 import HistoricalPlaces from "./components/viewHistoricalPlace";
@@ -213,6 +214,7 @@ const App = () => {
         <Route path="/sellerchange-password" element={<SellerChangePassword />} />
         <Route path="/advertiserchange-password" element={<AdvertiserChangePassword />} />
         <Route path="/tourist-change-password" element={<TouristChangePassword />} />
+        <Route path="/tourismGovernor/changePassword" element={<TourismGovernorChangePassword />} />
         <Route path="/admin-changepassword" element={<AdminChangePassword />} />
         <Route path="/view-itinerary" element={<ItineraryView />} />
         <Route path="/archived-products" element={<ArchivedProducts />} />

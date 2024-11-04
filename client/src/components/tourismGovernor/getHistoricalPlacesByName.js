@@ -90,12 +90,12 @@ import UpdateHistoricalPlace from "./updateHistoricalPlace";
 import DeleteHistoricalPlace from "./deleteHistoricalPlace";
 import CreateTags from "./createTags";
 import CreateHistoricalPlace from "./createHistoricalPlace";
-
+import { useNavigate } from "react-router-dom"; // Import useNavigate for navigation
 const HistoricalPlacesSearch = () => {
   const [searchName, setSearchName] = useState("");
   const [places, setPlaces] = useState([]);
   const [error, setError] = useState("");
-
+  const navigate = useNavigate(); // Initialize navigate
   // Handle search for historical places
   const handleSearch = async (e) => {
     e.preventDefault();
@@ -130,11 +130,21 @@ const HistoricalPlacesSearch = () => {
       )
     );
   };
+   // Redirect to Change Password page
+   const handleChangePassword = () => {
+    navigate("/tourismGovernor/changePassword"); // Adjust the route as necessary
+  };
+
 
   return (
     <div>
+       <button onClick={handleChangePassword} style={{ marginTop: "20px" }}>
+        Change Password
+      </button>
       <CreateHistoricalPlace />
+     
       <h1>Search Historical Places</h1>
+      
       <form onSubmit={handleSearch}>
         <input
           type="text"
@@ -146,6 +156,7 @@ const HistoricalPlacesSearch = () => {
       </form>
 
       {error && <p style={{ color: "red" }}>{error}</p>}
+      
 
       <div>
         <h2>Results:</h2>
