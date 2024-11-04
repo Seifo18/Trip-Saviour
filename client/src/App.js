@@ -64,6 +64,7 @@ import Products from "./components/Products.js";
 import AdminDeleteAccount from "./components/adminDeleteAccountH.js";
 import AdminLogin from "./components/AdminLogin.js";
 import AdminViewDocuments from "./components/AdminViewDocuments.js";
+import AdminComplaints from "./components/AdminComplaints.js";
 import DocumentViewer from "./components/DocumentsTest.js";
 ///////////////////////////////////////////////////////////////////////////////////////////
 import HistoricalPlacesSearch from "./components/tourismGovernor/getHistoricalPlacesByName";
@@ -203,6 +204,7 @@ const App = () => {
         <Route path="/admin-nav" element={<AdminNav />} />
         <Route path="/admins" element={<Admins />} />
         <Route path="/admin-view-documents" element={<AdminViewDocuments />} />
+        <Route path="/admin-complaints" element={<AdminComplaints />} />
         <Route path="/documents-test" element={<DocumentViewer />} />
         <Route path="/preferences" element={<Preferences />} />
         <Route path="/tourism-governers" element={<TourismGoverners />} />

@@ -2448,7 +2448,7 @@ app.post("/complaints", async (req, res) => {
 
 // Get all complaints with tourist data populated
 app.get('/complaints', async (req, res) => {
-  const complaints = await ComplaintModel.find().populate('TouristID', 'username');
+  const complaints = await ComplaintModel.find();
   res.json(complaints);
 });
 
