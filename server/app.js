@@ -120,6 +120,31 @@ app.get("/itinerary", async (req, res) => {
       .json({ message: "Server error while fetching itineraries" });
   }
 });
+app.post("/tourism-governor/login", async (req, res) => {
+  console.log("in");
+  const { Username, Password } = req.body; // Removed email from the body
+
+  try {
+    // Find the tourist by Username only
+    const tourismGovernor = await tourismGovernerModel.findOne({
+      Username,
+    });
+
+    if (!tourismGovernor) {
+      return res.status(401).json({ message: "Invalid credentials." });
+    }
+
+    // Validate the Password directly (no hashing)
+    if (tourismGovernor.Password !== Password) {
+      return res.status(401).json({ message: "Invalid credentials." });
+    }
+
+    // Login success
+    res.status(200).json({ message: "Login successful", tourismGovernor });
+  } catch (err) {
+    res.status(500).json({ message: "Server error", error: err.message });
+  }
+});
 app.use("/tourGuide", tourGuideRoutes);
 app.use("/tourismGovernor", tourismGovernorRoutes);
 app.use("/advertiser", advertiserRoutes);

@@ -52,7 +52,7 @@ import Itineraries from "./components/itineraries";
 import ActivityF from "./components/ActivityF";
 import HistoricalPlacess from "./components/HistoricalPlaces";
 import ArchivedProducts from "./components/ArchivedProducts";
-
+import TourismGovernorLogin from "./components/tourismGovernor/tourismGovernorLogin.js";
 import AdminPage from "./components/AdminPage";
 import AdminNav from "./components/adminNav";
 import Admins from "./components/Admins.js";
@@ -216,6 +216,10 @@ const App = () => {
         <Route path="/admin-changepassword" element={<AdminChangePassword />} />
         <Route path="/view-itinerary" element={<ItineraryView />} />
         <Route path="/archived-products" element={<ArchivedProducts />} />
+        <Route
+          path="/tourism-governor-login"
+          element={<TourismGovernorLogin />}
+        />
         <Route ////////////////////////////////////////////////////////////////
           path="/search-historical-places"
           element={<HistoricalPlacesSearch />} //ahmed

@@ -21,6 +21,9 @@ const SelectRole = () => {
       } else if (role === 'admin') {
         navigate('/admin-login'); // Redirect to the Advertiser Login page
       }
+      else if (role === 'tourism-governor') {
+        navigate('/tourism-governor-login'); // Redirect to the Advertiser Login page
+      }
       else {
         alert(`Selected role: ${role}`); // Placeholder for handling other roles
       }
@@ -43,6 +46,7 @@ const SelectRole = () => {
         <option value="seller">Seller</option>
         <option value="advertiser">Advertiser</option>
         <option value="admin">Admin</option>
+        <option value="tourism-governor">Tourism Governor</option>
       </select>
       <button onClick={handleRoleSelection} style={styles.button}>Go</button>
     </div>
