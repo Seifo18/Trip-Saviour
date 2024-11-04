@@ -32,8 +32,9 @@ const SellerLogin = () => {
           localStorage.setItem("sellerName", seller.username); // Store username for later comparison
           localStorage.setItem("sellerGuidePassword", seller.password);
 
+          navigate('/terms-and-conditions');
           // Redirect to Seller Profile page with seller's data
-          navigate("/seller-profile", { state: seller });
+         // navigate("/seller-profile", { state: seller });
         } else if (seller.status === "Pending" || !seller.status) {
           setError("Your account has not been accepted yet.");
         } else {

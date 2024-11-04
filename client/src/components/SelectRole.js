@@ -8,6 +8,8 @@ const SelectRole = () => {
 
   const handleRoleSelection = () => {
     if (role) {
+      localStorage.setItem('selectedRole', role);  // Save the selected role before redirecting
+      
       if (role === 'tourGuide') {
         navigate('/login'); // Redirect to the Login page for Tour Guide role
       } else if (role === 'seller') {

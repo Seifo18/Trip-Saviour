@@ -27,8 +27,9 @@ const Login = () => {
           localStorage.setItem("user", JSON.stringify(tourGuide));
           localStorage.setItem("tourGuideName", tourGuide.username); // Store username for later comparison
           localStorage.setItem("tourGuidePassword", password); // Store the password
+          navigate("/terms-and-conditions");
           // Redirect to Profile page
-          navigate("/profile");
+         // navigate("/profile");
         } else if (tourGuide.status === "Pending" || !tourGuide.status) {
           setError("Your account has not been accepted yet.");
         } else {

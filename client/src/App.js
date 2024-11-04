@@ -76,6 +76,7 @@ import DeleteActivity from "./components/advertiser/DeleteActivity";
 import EditActivity from "./components/advertiser/EditActivity";
 import ActivitiesView from "./components/advertiser/advertiserGetActivity";
 import ReadActivities from "./components/advertiser/ActivitiesList";
+import TermsAndConditions from './components/termsAndCond.js';
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 
@@ -110,6 +111,7 @@ const App = () => {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/create-profile" element={<CreateProfile />} />
         <Route

@@ -28,8 +28,8 @@ const AdvertiserLogin = () => {
           localStorage.setItem("advertiserName", advertiser.username);
           localStorage.setItem("advertiserGuidePassword", advertiser.password);
           
-          // Redirect to Advertiser Profile page
-          navigate("/advertiser-profile");
+          navigate('/terms-and-conditions');
+         // navigate("/advertiser-profile");
         } else if (advertiser.status === "Pending" || !advertiser.status) {
           setError("Your account has not been accepted yet.");
         } else {
