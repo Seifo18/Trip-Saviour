@@ -2531,6 +2531,99 @@ app.post("/tourism-governor/change-password", async (req, res) => {
   }
 });
 
+//rate tour guide
+app.put("/rate-tour-guide/:id", async (req, res) => {
+  const { rating } = req.body;
+  try {
+    const tourGuide = await TourGuideModel.findById(req.params.id);
+
+    if (!tourGuide) {
+      return res.status(404).json({ message: "Tour guide not found" });
+    }
+
+    tourGuide.totalRating.push(rating);
+
+    const totalRatingsCount = tourGuide.totalRating.length;
+    const averageRating = tourGuide.totalRating.reduce((sum, r) => sum + r, 0) / totalRatingsCount;
+
+    tourGuide.rating = averageRating;
+
+    await tourGuide.save();
+
+    res.status(200).json({ message: "Tour guide rated successfully", updatedTourGuide: tourGuide });
+  } catch (err) {
+    res.status(500).json({ message: "Server error", error: err.message });
+  }
+});
+
+
+//comment tour guide
+app.put("/comment-tour-guide/:id", async (req, res) => {
+  const {comment} = req.body;
+
+  try{
+  const tourGuide = await TourGuideModel.findById(req.params.id);
+  if (!tourGuide) {
+    return res.status(404).json({ message: "Tour guide not found" });
+  }
+
+  tourGuide.comments.push(comment);
+
+  await tourGuide.save();
+
+  res.status(200).json({ message: "commented successfully", updatedTourGuide: tourGuide });
+  }
+  catch (err) {
+    res.status(500).json({ message: "Server error", error: err.message });
+  }
+})
+
+
+//rate itinerary
+app.put("/rate-itinerary/:id", async (req, res) =>{
+  const { rating } = req.body;
+  try {
+    const itinerary = await ItineraryModel.findById(req.params.id);
+
+    if (!itinerary) {
+      return res.status(404).json({ message: "Itinerary not found" });
+    }
+
+    itinerary.totalRating.push(rating);
+
+    const totalRatingsCount = itinerary.totalRating.length;
+    const averageRating = itinerary.totalRating.reduce((sum, r) => sum + r, 0) / totalRatingsCount;
+
+    itinerary.rating = averageRating;
+
+    await itinerary.save();
+
+    res.status(200).json({ message: "Itinerary rated successfully", updatedItinerary: itinerary });
+  } catch (err) {
+    res.status(500).json({ message: "Server error", error: err.message });
+  }
+})
+
+//comment Itinerary
+app.put("/comment-itinerary/:id", async (req, res) => {
+  const {comment} = req.body;
+
+  try{
+  const itinerary = await ItineraryModel.findById(req.params.id);
+  if (!itinerary) {
+    return res.status(404).json({ message: "Itinerary not found" });
+  }
+
+  itinerary.comments.push(comment);
+
+  await itinerary.save();
+
+  res.status(200).json({ message: "commented successfully", updatedItinerary: itinerary });
+  }
+  catch (err) {
+    res.status(500).json({ message: "Server error", error: err.message });
+  }
+})
 
 // Start the server
 app.listen(3002, () => {

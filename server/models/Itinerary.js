@@ -58,12 +58,14 @@ const ItinerarySchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    totalRating: {type:[Number], default:[]},
     rating: {
       type: Number,
       min: 0,
       max: 5,
       default: 0, // Field for rating (0 to 5)
     },
+    comments: {type:[String], default:[]}
   },
   { collection: "itinerary", timestamps: true } // Automatically add createdAt and updatedAt fields
 );

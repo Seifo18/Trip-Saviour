@@ -10,7 +10,6 @@ const activitySchema = new mongoose.Schema({
   category: { type: String, required: true },
   tags: [{ type: String }],
   specialDiscounts: { type: String, required: false },
-  bookingOpen: { type: Boolean, default: true },
   rating: { type: Number, min: 0, max: 5, default: 1 },
 });
 
