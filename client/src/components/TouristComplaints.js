@@ -4,33 +4,35 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 
 function TouristComplaints() {
   const [complaints, setComplaints] = useState([]);
-  const [selectedComplaint, setSelectedComplaint] = useState(null);
-  const [reply, setReply] = useState("");
+  const [selectedComplaint, setSelectedComplaint] = useState(null); // Stores the selected complaint for the modal
+  const [showReply, setShowReply] = useState(false); // Controls showing reply in the modal
+
+  // Get the username from localStorage under 'user'
+  const user = JSON.parse(localStorage.getItem("user"))?.username;
+  console.log("User:", user);
 
   useEffect(() => {
-    axios.get('http://localhost:3002/complaints').then(response => setComplaints(response.data));
-  }, []);
-
-  const handleStatusToggle = async (id, currentStatus) => {
-    const newStatus = currentStatus === "Pending" ? "Resolved" : "Pending";
-    await axios.put(`http://localhost:3002/complaints/${id}/status`, { status: newStatus });
-    setComplaints(complaints.map(c => c._id === id ? { ...c, Status: newStatus } : c));
-  };
-
-  const handleReply = async (id) => {
-    await axios.post(`http://localhost:3002/complaints/${id}/reply`, { message: reply });
-    setReply(""); 
-    alert("Reply sent!");
-  };
+    axios.get('http://localhost:3002/complaints')
+      .then(response => {
+        // Filter complaints to only include those for the logged-in user
+        const userComplaints = response.data.filter(
+          complaint => complaint.TouristUsername === user
+        );
+        console.log("User complaints:", userComplaints);
+        setComplaints(userComplaints);
+      })
+      .catch(error => {
+        console.error("Error fetching complaints:", error);
+      });
+  }, [user]);
 
   return (
     <div className="container mt-5">
-      <h2 className="mb-4">Complaints</h2>
+      <h2 className="mb-4">My Complaints</h2>
       
       <table className="table table-striped table-bordered">
         <thead className="thead-dark">
           <tr>
-            <th>Tourist Username</th>
             <th>Title</th>
             <th>Status</th>
             <th>Actions</th>
@@ -39,49 +41,71 @@ function TouristComplaints() {
         <tbody>
           {complaints.map(complaint => (
             <tr key={complaint._id}>
-              <td>{complaint.TouristID?.username || "N/A"}</td>
               <td>{complaint.Title}</td>
+              <td>{complaint.Status}</td>
               <td>
-                <span >
-                  {complaint.Status}
-                </span>
-              </td>
-              <td>
-                <button className="btn btn-info btn-sm mr-2 me-3" onClick={() => setSelectedComplaint(complaint)}>
+                <button
+                  className="btn btn-info btn-sm"
+                  onClick={() => {
+                    setSelectedComplaint(complaint);
+                    setShowReply(false); // Show only details initially
+                  }}
+                >
                   View Details
                 </button>
-                <button className="btn btn-secondary btn-sm mr-2 px-auto" onClick={() => handleStatusToggle(complaint._id, complaint.Status)}>
-                  {complaint.Status === "Pending" ? "Resolve" : "Set Pending"}
-                </button>
+                {/* Conditionally show "View Reply" button if there is a reply */}
+                {complaint.Reply && complaint.Reply.trim() && (
+                  <button
+                    className="btn btn-info btn-sm ms-3"
+                    onClick={() => {
+                      setSelectedComplaint(complaint);
+                      setShowReply(true); // Show reply in the modal
+                    }}
+                  >
+                    View Reply
+                  </button>
+                )}
               </td>
             </tr>
           ))}
         </tbody>
       </table>
 
+      {/* Modal for displaying selected complaint details and reply */}
       {selectedComplaint && (
         <div className="modal fade show d-block" role="dialog">
           <div className="modal-dialog">
             <div className="modal-content">
               <div className="modal-header">
-                <h5 className="modal-title">Complaint Details</h5>
-                <button type="button" className="close" onClick={() => setSelectedComplaint(null)}>&times;</button>
+                <h5 className="modal-title">
+                  {showReply ? "Complaint Reply" : "Complaint Details"}
+                </h5>
+                <button
+                  type="button"
+                  className="close"
+                  onClick={() => setSelectedComplaint(null)} // Reset selected complaint to close the modal
+                >
+                  &times;
+                </button>
               </div>
               <div className="modal-body">
-                <p><strong>Title:</strong> {selectedComplaint.Title}</p>
-                <p><strong>Body:</strong> {selectedComplaint.Body}</p>
-                <p><strong>Date:</strong> {new Date(selectedComplaint.Date).toLocaleDateString('en-GB')}</p>
-                <h5>Reply to Complaint</h5>
-                <textarea
-                  className="form-control"
-                  value={reply}
-                  onChange={(e) => setReply(e.target.value)}
-                  placeholder="Type your reply here"
-                />
+                {showReply ? (
+                  <p><strong>Reply:</strong> {selectedComplaint.Reply}</p>
+                ) : (
+                  <>
+                    <p><strong>Title:</strong> {selectedComplaint.Title}</p>
+                    <p><strong>Body:</strong> {selectedComplaint.Body}</p>
+                    <p><strong>Date:</strong> {new Date(selectedComplaint.Date).toLocaleDateString('en-GB')}</p>
+                  </>
+                )}
               </div>
               <div className="modal-footer">
-                <button className="btn btn-success" onClick={() => handleReply(selectedComplaint._id)}>Send Reply</button>
-                <button className="btn btn-secondary" onClick={() => setSelectedComplaint(null)}>Close</button>
+                <button
+                  className="btn btn-secondary"
+                  onClick={() => setSelectedComplaint(null)} // Close button to hide modal
+                >
+                  Close
+                </button>
               </div>
             </div>
           </div>
