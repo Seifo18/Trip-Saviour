@@ -12,6 +12,10 @@ const activitySchema = new mongoose.Schema({
   specialDiscounts: { type: String, required: false },
   bookingOpen: { type: Boolean, default: true },
   rating: { type: Number, min: 0, max: 5, default: 1 },
+  AllRatings: {
+    type: [Number], // Array of numbers for ratings
+    default: [], // Default to an empty array
+  },
 });
 
 const Activity = mongoose.model("Activity", activitySchema);

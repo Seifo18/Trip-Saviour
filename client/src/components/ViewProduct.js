@@ -20,7 +20,7 @@ const ViewProducts = () => {
         const response = await axios.get("http://localhost:3002/products");
         if (response.data) {
           // Filter products to exclude archived ones (assuming 'isArchived' property exists)
-          const filtered = response.data.filter((product) => product.Quantity > 0 && !product.isArchived).map(product => ({
+          const filtered = response.data.filter((product) => product.Quantity >= 0 && !product.isArchived).map(product => ({
             ...product,
             selectedQuantity: 1  // Add initial quantity
           }));

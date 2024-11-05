@@ -2405,6 +2405,7 @@ app.post('/tourist/purchase', async (req, res) => {
 
     // Decrease product quantity
     product.Quantity -= quantity;
+    product.Sold += quantity ;
     
     await product.save();
 
@@ -2426,6 +2427,24 @@ app.post('/tourist/purchase', async (req, res) => {
     return res.status(500).json({ message: 'Server error' });
   }
 });
+
+app.get('/tourist/attendedActivities/:id' , async (req,res) => {
+  
+  try{
+    const touristActivities = await TouristModel.findById(req.params.id)
+    .populate('attendedActivities') ;
+
+    if(!touristActivities){
+      res.status(400).json({message : "No activities found"}) ;
+    }
+
+    res.status(200).json(touristActivities.attendedActivities) ;
+  }
+  catch(error){
+    res.status(500).json({message : error.message}) ;
+  }
+
+})
 
 ////////////////////END SEIF//////////////////////////////////
 
@@ -2502,8 +2521,19 @@ app.put('/complaints/:id/status', async (req, res) => {
 // Send reply
 app.post('/complaints/:id/reply', async (req, res) => {
   const { message } = req.body;
-  // Logic to send message to the tourist
+  try{
+  const complaint = await ComplaintModel.findById(req.params.id) ;
+  if(!complaint){
+    return res.status(404).json({message : "Complaint not found"}) ;
+  }
+  complaint.Reply = message ; 
+  await complaint.save() ;
+
   res.json({ success: true, message: 'Reply sent successfully' });
+}
+catch(error){
+  res.status(500).json({message : error.message}) ;
+}
 });
 
 ///archive///

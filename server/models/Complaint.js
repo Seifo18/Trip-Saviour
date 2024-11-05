@@ -8,7 +8,7 @@ const ComplaintSchema = new Schema({
     },
     TouristUsername: {
       type: String,
-      required: true, // Ensure this field is required
+      
     },
   Title: {
     type: String 
