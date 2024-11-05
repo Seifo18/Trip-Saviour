@@ -8,7 +8,7 @@ const path = require('path');
 const bodyParser = require("body-parser");
 
 
-
+const fs = require('fs');
 
 ///////////////////////////////////////////////////////////////////////////////////////
 const tourGuideRoutes = require("./routes/tourGuideRoutes"); //Ahmed
@@ -44,6 +44,40 @@ app.post('/upload', upload.single('file'), (req, res) => {
 });
 
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+////products
+const productsStorage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    const dir = "products/";
+    fs.mkdir(dir, { recursive: true }, (err) => {
+      if (err) {
+        return cb(err);
+      }
+      cb(null, dir);
+    });
+  },
+  filename: (req, file, cb) => {
+    cb(null, Date.now() + path.extname(file.originalname));
+  },
+});
+const uploadProductImage = multer({ storage: productsStorage });
+
+// Route to upload an image for a specific product
+app.put("/uploadProductImage/:id", uploadProductImage.single("image"), async (req, res) => {
+  try {
+    const productId = req.params.id;
+    const imagePath = req.file ? req.file.path : null;
+    
+    if (imagePath) {
+      await productModel.findByIdAndUpdate(productId, { Picture: imagePath });
+      res.json({ message: "Image uploaded successfully", imagePath });
+    } else {
+      res.status(400).json({ message: "Image upload failed" });
+    }
+  } catch (error) {
+    res.status(500).json({ message: "Error uploading image", error });
+  }
+});
+app.use('/products', express.static(path.join(__dirname, 'products')));
 
 // MongoDB Connection
 mongoose
