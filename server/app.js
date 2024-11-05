@@ -8,7 +8,7 @@ const path = require('path');
 const bodyParser = require("body-parser");
 
 
-
+const fs = require('fs');
 
 ///////////////////////////////////////////////////////////////////////////////////////
 const tourGuideRoutes = require("./routes/tourGuideRoutes"); //Ahmed
@@ -44,6 +44,40 @@ app.post('/upload', upload.single('file'), (req, res) => {
 });
 
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+////products
+const productsStorage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    const dir = "products/";
+    fs.mkdir(dir, { recursive: true }, (err) => {
+      if (err) {
+        return cb(err);
+      }
+      cb(null, dir);
+    });
+  },
+  filename: (req, file, cb) => {
+    cb(null, Date.now() + path.extname(file.originalname));
+  },
+});
+const uploadProductImage = multer({ storage: productsStorage });
+
+// Route to upload an image for a specific product
+app.put("/uploadProductImage/:id", uploadProductImage.single("image"), async (req, res) => {
+  try {
+    const productId = req.params.id;
+    const imagePath = req.file ? req.file.path : null;
+    
+    if (imagePath) {
+      await productModel.findByIdAndUpdate(productId, { Picture: imagePath });
+      res.json({ message: "Image uploaded successfully", imagePath });
+    } else {
+      res.status(400).json({ message: "Image upload failed" });
+    }
+  } catch (error) {
+    res.status(500).json({ message: "Error uploading image", error });
+  }
+});
+app.use('/products', express.static(path.join(__dirname, 'products')));
 
 // MongoDB Connection
 mongoose
@@ -1550,6 +1584,7 @@ app.put("/editProductDetails/:productId", editProductDetailsPrice);
 app.get("/itineraries-filter", async (req, res) => {
   const { sortBy, budget, date, preferences, language } = req.query;
 
+  // No need to filter on the server side based on active/booked
   let filter = {};
 
   if (budget) {
@@ -1561,9 +1596,7 @@ app.get("/itineraries-filter", async (req, res) => {
     const endDate = new Date(date + "T23:59:59.999Z");
 
     if (isNaN(startDate.getTime())) {
-      return res
-        .status(400)
-        .json({ message: "Invalid date format. Use 'YYYY-MM-DD' format." });
+      return res.status(400).json({ message: "Invalid date format. Use 'YYYY-MM-DD' format." });
     }
 
     filter.date_time = {
@@ -1577,21 +1610,16 @@ app.get("/itineraries-filter", async (req, res) => {
   }
 
   if (preferences) {
-    const preferenceList = preferences
-      .split(",")
-      .map((preference) => preference.trim().toLowerCase());
+    const preferenceList = preferences.split(",").map((preference) => preference.trim().toLowerCase());
     filter.preferences = { $in: preferenceList };
   }
 
   let sortQuery = {};
   if (sortBy) {
-    filter.date_time = { $gt: new Date() };
     if (sortBy === "price") {
-      sortQuery = { price: 1, rating: -1 };
+      sortQuery = { price: 1 }; // Sort by price ascending
     } else if (sortBy === "rating") {
-      sortQuery = { rating: -1, price: 1 };
-    } else {
-      sortQuery = { price: 1, rating: -1 }; // Default to sorting by price ascending, then by rating descending
+      sortQuery = { rating: -1 }; // Sort by rating descending
     }
   }
 
@@ -1599,11 +1627,10 @@ app.get("/itineraries-filter", async (req, res) => {
     const itineraries = await ItineraryModel.find(filter).sort(sortQuery);
     res.json(itineraries);
   } catch (error) {
-    res
-      .status(500)
-      .json({ message: "Error fetching itineraries", error: error.message });
+    res.status(500).json({ message: "Error fetching itineraries", error: error.message });
   }
 });
+
 
 app.get("/activities-sort", async (req, res) => {
   const { sortBy } = req.query;
@@ -2371,6 +2398,7 @@ app.post('/tourist/purchase', async (req, res) => {
 
     // Decrease product quantity
     product.Quantity -= quantity;
+    product.Sold += quantity ;
     
     await product.save();
 
@@ -2392,6 +2420,24 @@ app.post('/tourist/purchase', async (req, res) => {
     return res.status(500).json({ message: 'Server error' });
   }
 });
+
+app.get('/tourist/attendedActivities/:id' , async (req,res) => {
+  
+  try{
+    const touristActivities = await TouristModel.findById(req.params.id)
+    .populate('attendedActivities') ;
+
+    if(!touristActivities){
+      res.status(400).json({message : "No activities found"}) ;
+    }
+
+    res.status(200).json(touristActivities.attendedActivities) ;
+  }
+  catch(error){
+    res.status(500).json({message : error.message}) ;
+  }
+
+})
 
 ////////////////////END SEIF//////////////////////////////////
 
@@ -2468,8 +2514,19 @@ app.put('/complaints/:id/status', async (req, res) => {
 // Send reply
 app.post('/complaints/:id/reply', async (req, res) => {
   const { message } = req.body;
-  // Logic to send message to the tourist
+  try{
+  const complaint = await ComplaintModel.findById(req.params.id) ;
+  if(!complaint){
+    return res.status(404).json({message : "Complaint not found"}) ;
+  }
+  complaint.Reply = message ; 
+  await complaint.save() ;
+
   res.json({ success: true, message: 'Reply sent successfully' });
+}
+catch(error){
+  res.status(500).json({message : error.message}) ;
+}
 });
 
 ///archive///
@@ -2530,6 +2587,66 @@ app.post("/tourism-governor/change-password", async (req, res) => {
     res.status(500).json({ message: "Server error", error: err.message });
   }
 });
+
+// Activate an itinerary if not booked
+const activateItinerary = async (req, res) => {
+  try {
+      const itinerary = await ItineraryModel.findById(req.params.id);
+
+      if (!itinerary) {
+          console.error("Itinerary not found with ID:", req.params.id);
+          return res.status(404).json({ message: 'Itinerary not found' });
+      }
+
+      // Check if itinerary is already booked
+      if (itinerary.booked) {
+          console.error("Cannot activate booked itinerary:", req.params.id);
+          return res.status(400).json({ message: 'Cannot activate a booked itinerary' });
+      }
+
+      // Activate the itinerary
+      itinerary.active = true;
+      await itinerary.save();
+
+      console.log("Itinerary activated successfully:", req.params.id);
+      res.status(200).json({ message: 'Itinerary activated successfully', itinerary });
+  } catch (error) {
+      console.error("Error activating itinerary:", error);
+      res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// Deactivate an itinerary
+const deactivateItinerary = async (req, res) => {
+  try {
+      const itinerary = await ItineraryModel.findById(req.params.id);
+
+      if (!itinerary) {
+          console.error("Itinerary not found with ID:", req.params.id);
+          return res.status(404).json({ message: 'Itinerary not found' });
+      }
+
+      // If booked, allow only deactivation, not reactivation
+      if (itinerary.booked && itinerary.active === false) {
+          console.error("Itinerary is already inactive and booked:", req.params.id);
+          return res.status(400).json({ message: 'Itinerary is already inactive' });
+      }
+
+      // Deactivate the itinerary
+      itinerary.active = false;
+      await itinerary.save();
+
+      console.log("Itinerary deactivated successfully:", req.params.id);
+      res.status(200).json({ message: 'Itinerary deactivated successfully', itinerary });
+  } catch (error) {
+      console.error("Error deactivating itinerary:", error);
+      res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// Set up the routes
+app.put('/itinerary/:id/activate', activateItinerary);
+app.put('/itinerary/:id/deactivate', deactivateItinerary);
 
 //rate tour guide
 app.put("/rate-tour-guide/:id", async (req, res) => {

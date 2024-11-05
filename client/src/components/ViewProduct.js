@@ -20,7 +20,7 @@ const ViewProducts = () => {
         const response = await axios.get("http://localhost:3002/products");
         if (response.data) {
           // Filter products to exclude archived ones (assuming 'isArchived' property exists)
-          const filtered = response.data.filter((product) => product.Quantity > 0 && !product.isArchived).map(product => ({
+          const filtered = response.data.filter((product) => product.Quantity >= 0 && !product.isArchived).map(product => ({
             ...product,
             selectedQuantity: 1  // Add initial quantity
           }));
@@ -208,7 +208,10 @@ const ViewProducts = () => {
         ) : (
           filteredProducts.map((product, index) => (
             <div key={product._id} style={productCardStyle}>
-              <img src={product.Picture} alt={product.Name} style={productImageStyle} />
+        {product.Picture && (
+          <img src={`http://localhost:3002/${product.Picture}`} alt={product.Name} style={productImageStyle} />
+        )}
+        
               <h3 style={productTextStyle}>{product.Name}</h3>
               <p>{product.Description || "No description available"}</p>
               <p><strong>Price:</strong> {product.convertedPrice ? product.convertedPrice.toFixed(2) : product.Price.toFixed(2)} {currency}</p>

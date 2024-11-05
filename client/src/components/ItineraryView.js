@@ -82,7 +82,56 @@ const ItineraryView = () => {
             setUpdatedData(prev => ({ ...prev, [name]: value }));
         }
     };
-
+    const [success, setSuccess] = useState(""); // State for success message
+    //const [error, setError] = useState(""); // State for error message
+    
+    const handleActivate = async (id) => {
+        const itineraryToActivate = filteredItineraries.find(itinerary => itinerary._id === id);
+    
+        if (itineraryToActivate && itineraryToActivate.booked) {
+            setError("This itinerary can't be activated because it is booked.");
+            setSuccess("");
+            return;
+        }
+    
+        try {
+            const response = await axios.put(`http://localhost:3002/itinerary/${id}/activate`);
+            if (response.status === 200) {
+                setFilteredItineraries(prev =>
+                    prev.map(itinerary => (itinerary._id === id ? { ...itinerary, active: true } : itinerary))
+                );
+                setSuccess("Itinerary activated successfully!");
+                setError("");
+            } else {
+                setError("Failed to activate itinerary.");
+            }
+        } catch (err) {
+            console.error("Error activating itinerary:", err);
+            setError("Error activating itinerary. Please try again.");
+            setSuccess("");
+        }
+    };
+    
+    const handleDeactivate = async (id) => {
+        try {
+            const response = await axios.put(`http://localhost:3002/itinerary/${id}/deactivate`);
+            if (response.status === 200) {
+                setFilteredItineraries(prev => 
+                    prev.map(itinerary => (itinerary._id === id ? { ...itinerary, active: false } : itinerary))
+                );
+                setSuccess("Itinerary deactivated successfully!");
+                setError("");
+            } else {
+                setError("Failed to deactivate itinerary.");
+            }
+        } catch (err) {
+            console.error("Error deactivating itinerary:", err);
+            setError("Error deactivating itinerary. Please try again.");
+            setSuccess("");
+        }
+    };
+    
+    
     const handleUpdateItinerary = async (id) => {
         try {
             // Fetch the activities from the database (assuming you have an endpoint for this)
@@ -124,6 +173,7 @@ const ItineraryView = () => {
 
     return (
         <div style={styles.container}>
+             
             <h1 style={styles.header}>Itinerary Search</h1>
             <div style={styles.inputContainer}>
                 <input
@@ -137,7 +187,8 @@ const ItineraryView = () => {
             </div>
 
             {error && <p style={styles.error}>{error}</p>}
-
+            {success && <div className="success-message">{success}</div>}
+            
             {filteredItineraries.length > 0 && (
                 <div style={styles.itineraryContainer}>
                     <h2 style={styles.subHeader}>Itineraries:</h2>
@@ -270,6 +321,19 @@ const ItineraryView = () => {
                                 </div>
                             ) : (
                                 <div style={styles.itineraryDetails}>
+                                    <div style={styles.buttonContainer}>
+    <button 
+        onClick={() => handleActivate(itinerary._id)} 
+        style={{ ...styles.button, backgroundColor: 'green', color: 'white', marginLeft: '10px' }}>
+        Activate
+    </button>
+    <button 
+        onClick={() => handleDeactivate(itinerary._id)} 
+        style={{ ...styles.button, backgroundColor: 'red', color: 'white', marginLeft: '10px' }}>
+        Deactivate
+    </button>
+</div>
+
                                     <p><strong>Itinerary Name:</strong> {itinerary.Itinerary_Name}</p>
                                     <p><strong>Tour Guide Name:</strong> {itinerary.tourGuideName}</p>
                                     <p><strong>Location to be Visited:</strong> {itinerary.locationToBeVisited}</p>

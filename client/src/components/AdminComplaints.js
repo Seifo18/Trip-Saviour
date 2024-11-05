@@ -92,7 +92,7 @@ function AdminComplaints() {
         <tbody>
           {filteredComplaints.map(complaint => (
             <tr key={complaint._id}>
-              <td>{complaint.TouristID?.username || "N/A"}</td>
+              <td>{complaint.TouristUsername || "N/A"}</td>
               <td>{complaint.Title}</td>
               <td>{complaint.Status}</td>
               <td>{new Date(complaint.Date).toLocaleDateString('en-GB')}</td>

@@ -45,6 +45,7 @@ import SellerChangePassword from "./components/SellerChangePassword";
 import AdminChangePassword from "./components/AdminChangePassword";
 import AdvertiserChangePassword from "./components/AdvertiserChangePassword";
 import TouristChangePassword from "./components/TouristChangePassword";
+import TouristComplaints from "./components/TouristComplaints.js";
 import TourismGovernorChangePassword from "./components/TourismGovernorChangePassword";
 import UpcomingActivities from "./components/viewUpcomingActivities";
 import UpcomingItineraries from "./components/viewUpcomingItenraries";
@@ -159,6 +160,7 @@ const App = () => {
         <Route path="/view-products" element={<ViewProduct />} />
         <Route path="/tourist-login" element={<TouristLogin />} />
         <Route path="/tourist-profile" element={<TouristProfile />} />
+        <Route path="/tourist-complaints" element={<TouristComplaints />} />
         <Route path="/read-tourist-profile" element={<ReadTouristProfile />} />
         <Route
           path="/update-tourist-profile"

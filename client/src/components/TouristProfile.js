@@ -58,6 +58,9 @@ const TouristProfile = () => {
   const handleChangePassword = () => {
     navigate("/tourist-change-password"); // Redirect to the change password page
   };
+  const handleComplaints = () => {
+    navigate("/tourist-complaints"); // Redirect to the change password page
+  };
   const handleViewPurchases = () => {
     // Navigate to the TouristPurchases page, passing the user ID from localStorage
     const user = JSON.parse(localStorage.getItem("user"));
@@ -120,6 +123,9 @@ const TouristProfile = () => {
           </button>
           <button className={`${styles.btn} ${styles.btnWarning}`} onClick={handlefileComplaint}>
             File Complaint
+          </button>
+          <button className={`${styles.btn} ${styles.btnWarning}`} onClick={handleComplaints}>
+            My Complaints
           </button>
           <button className={`${styles.btn} ${styles.btnWarning}`} onClick={handleViewPurchases}>
             My Purchases
