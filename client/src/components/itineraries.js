@@ -67,6 +67,14 @@ const Itineraries = () => {
     }
     return sortedItineraries; // Return sorted itineraries
   };
+  const filteredItineraries = itineraries.filter(itinerary => {
+    return (
+      (itinerary.active === false && itinerary.booked === true) || // Show if active is false and booked is true
+      (itinerary.active === true && itinerary.booked === true) || // Show if active is true and booked is true
+      (itinerary.active === true && itinerary.booked === false)   // Show if active is true and booked is false
+    );
+  });
+  
 
   // Styles
   const containerStyle = {
@@ -161,7 +169,7 @@ const Itineraries = () => {
   if (error) return <div style={containerStyle}>{error}</div>;
 
   // Sort itineraries based on selected sort option
-  const sortedItineraries = sortItineraries(itineraries);
+  const sortedItineraries = sortItineraries(filteredItineraries);
 
   return (
     <div style={containerStyle}>
