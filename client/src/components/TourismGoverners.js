@@ -4,11 +4,11 @@ import axios from 'axios';
 const TourismGoverner = () => {
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
-
+    const [errorMessage, setErrorMessage] = useState("");
     // Handle form submission
     const handleSubmit = async (e) => {
         e.preventDefault();
-
+        setErrorMessage('');
         // Example of sending the data to an API
         try {
             const response = await axios.post('http://localhost:3002/createTourismGoverner', {
@@ -20,7 +20,12 @@ const TourismGoverner = () => {
             setUsername('');
             setPassword('');
         } catch (error) {
-            console.error('Error creating TourismGoverner:', error);
+            // Display error message if request fails
+            if (error.response && error.response.data && error.response.data.message) {
+                setErrorMessage(error.response.data.message);
+            } else {
+                setErrorMessage("An unexpected error occurred.");
+            }
         }
     };
 
@@ -30,6 +35,12 @@ const TourismGoverner = () => {
                 <div className='col-12'>
                     <div className='card mt-3 p-3'>
                         <h2>Create New TourismGoverner</h2>
+{/* Display error message if it exists */}
+{errorMessage && (
+                            <div className="alert alert-danger" role="alert">
+                                {errorMessage}
+                            </div>
+                        )}
                         <form onSubmit={handleSubmit}>
                             <div className='form-group'>
                                 <label htmlFor='username'>Username</label>

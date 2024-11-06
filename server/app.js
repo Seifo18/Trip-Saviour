@@ -729,6 +729,10 @@ const createTourist = async (req, res) => {
     work_status,
   } = req.body;
   try {
+    const isUnique = await checkUsernameUnique(username);
+    if (!isUnique) {
+      return res.status(400).json({ message: 'Username already exists across stakeholders. Please choose a different one.' });
+  }
     const existingTourist = await TouristModel.findOne({
       $or: [{ email }, { username }],
     });
@@ -819,10 +823,25 @@ app.put("/updateTourist/:id", updateTourist);
 // =============================== Tour Guide Registration ===============================
 // =============================== Tour Guide Registration ===============================
 
+const checkUsernameUnique = async (username) => {
+  const isTourGuide = await TourGuideModel.findOne({ username });
+  const isTourist = await TouristModel.findOne({ username });
+  const isAdvertiser = await AdvertiserModel.findOne({ username });
+  const isSeller = await SellerModel.findOne({ username });
+  const isAdmin=await adminModel.findOne({  Username: username });
+  const isTourismGovernor=await tourismGovernerModel.findOne(({Username: username }));
+  return !(isTourGuide || isTourist || isAdvertiser || isSeller||isAdmin||isTourismGovernor);
+};
+
 const registerTourGuide = async (req, res) => {
   const { username, email, password } = req.body;
   const { idProof, certificates } = req.files;
+  
   try {
+    const isUnique = await checkUsernameUnique(username);
+    if (!isUnique) {
+      return res.status(400).json({ message: 'Username already exists across stakeholders. Please choose a different one.' });
+  }
     const existingUser = await TourGuideModel.findOne({
       $or: [{ username }, { email }],
     });
@@ -864,6 +883,10 @@ const registerAdvertiser = async (req, res) => {
   const taxationRegisteryCardAdvertiser = req.files.taxationRegisteryCardAdvertiser[0]?.path; 
 
   try {
+    const isUnique = await checkUsernameUnique(username);
+    if (!isUnique) {
+      return res.status(400).json({ message: 'Username already exists across stakeholders. Please choose a different one.' });
+  }
     const existingAdvertiser = await AdvertiserModel.findOne({
       $or: [{ email }, { username }],
     });
@@ -904,6 +927,10 @@ const registerSellerReg = async (req, res) => {
   
   try {
     // Check for existing seller
+    const isUnique = await checkUsernameUnique(username);
+    if (!isUnique) {
+      return res.status(400).json({ message: 'Username already exists across stakeholders. Please choose a different one.' });
+  }
     const existingSeller = await SellerModel.findOne({
       $or: [{ email }, { username }],
     });
@@ -1720,12 +1747,14 @@ const createProduct = async (req, res) => {
 
 const createAdmin = async (req, res) => {
   try {
+    
     const { Username, Password } = req.body;
 
-    // Check if the username already exists
-    const existingAdmin = await adminModel.findOne({ Username });
-    if (existingAdmin) {
-      return res.status(400).json({ message: "Username already exists" });
+    const isUnique = await checkUsernameUnique(Username);
+    if (!isUnique) {
+      return res.status(400).json({ 
+        message: 'Username already exists across stakeholders. Please choose a different one.' 
+      });
     }
 
     const newAdmin = new adminModel({ Username, Password });
@@ -1799,11 +1828,11 @@ const createTourismGoverner = async (req, res) => {
     const { Username, Password } = req.body;
 
     // Check if the username already exists
-    const existingTourismGoverner = await tourismGovernerModel.findOne({
-      Username,
-    });
-    if (existingTourismGoverner) {
-      return res.status(400).json({ message: "Username already exists" });
+    const isUnique = await checkUsernameUnique(Username);
+    if (!isUnique) {
+      return res.status(400).json({ 
+        message: 'Username already exists across stakeholders. Please choose a different one.' 
+      });
     }
 
     const newTourismGoverner = new tourismGovernerModel({ Username, Password });
