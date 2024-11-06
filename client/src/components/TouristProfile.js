@@ -109,6 +109,10 @@ const handleViewBookedActivities = () => {
 }
 };
 
+const handleRateCommentItineraries = () =>{
+  navigate("/rate-comment-itineraries-tourguide");
+}
+
   return (
     <div className={styles.container}>
       <div className={styles.imageColumn}>
@@ -171,6 +175,9 @@ const handleViewBookedActivities = () => {
           </button>
           <button className={`${styles.btn} ${styles.btnDanger}`} onClick={handleAccountDeletionRequest}>
             Request Account Deletion
+          </button>
+          <button className={`${styles.btn} ${styles.btnDanger}`} onClick={handleRateCommentItineraries}>
+            Rate & Comment on Itineraries & Tour Guides
           </button>
         </div>
         {/* Display success or failure message */}

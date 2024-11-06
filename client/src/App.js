@@ -88,7 +88,7 @@ import BookedActivities from "./components/bookedActivities.js";
 import AccountDeletionRequest from "./components/deleteAcc.js";
 import FileComplaint from "./components/FileComplaint";
 import AdminFlag from "./components/ActivityandItinerary.js";
-
+import RateCommentItinerary from "./components/RateCommentItineraryTourguide.js"
 
 
 ///////////////////////////////////////////////////////////////////////////////////////////
@@ -278,6 +278,8 @@ const App = () => {
           path="/tourist-purchases" 
           element={<TouristPurchases />}
         />
+
+        <Route path="/rate-comment-itineraries-tourguide" element={<RateCommentItinerary />} />
       </Routes>
     </Router>
   );
