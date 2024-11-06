@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom"; // Import useNavigate
+import CurrencySelector from "./CurrencySelector"; // Make sure to import the CurrencySelector component
+
 
 const ActivityF = () => {
   const [activities, setActivities] = useState([]);
@@ -9,6 +11,8 @@ const ActivityF = () => {
   const [bookedActivities, setBookedActivities] = useState([]); // Track booked activities
   const [message, setMessage] = useState(""); // Loading state
   const navigate = useNavigate(); // Initialize navigate
+  const [currency, setCurrency] = useState('USD');  const [searchTerm, setSearchTerm] = useState("");
+
 
   // Function to fetch activities
   const fetchActivities = async (sortOption) => {

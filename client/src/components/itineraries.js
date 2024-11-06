@@ -1,10 +1,14 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import CurrencySelector from "./CurrencySelector"; // Make sure to import the CurrencySelector component
+
 
 const Itineraries = () => {
   const [itineraries, setItineraries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [currency, setCurrency] = useState('USD');  const [searchTerm, setSearchTerm] = useState("");
+
 
   // Filter states
   const [budget, setBudget] = useState("");
@@ -104,6 +108,7 @@ const Itineraries = () => {
       (itinerary.active === true && itinerary.booked === false)   // Show if active is true and booked is false
     );
   });
+  
   
 
   // Styles

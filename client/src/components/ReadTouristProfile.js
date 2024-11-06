@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import backButtonImage from '../images/backbutton.png'; // Adjust path if necessary
+import Level1Badge from '../images/Level1.jpeg';
+import Level2Badge from '../images/Level2.jpeg';
+import Level3Badge from '../images/Level3.jpeg';
 
 
 const ReadTouristProfile = () => {
@@ -14,7 +17,6 @@ const ReadTouristProfile = () => {
             if (user) {
                 const { username } = user; // Get username from local storage
                 try {
-                    // Use a query string to pass parameters (like in your friend's code)
                     const response = await fetch(`http://localhost:3002/tourist/profile/${username}`, {
                         method: "GET",
                         headers: {
@@ -27,20 +29,34 @@ const ReadTouristProfile = () => {
                     }
 
                     const data = await response.json();
-                    setProfileData(data); // Directly set the profile data
+                    setProfileData(data);
                 } catch (err) {
                     console.error(err);
-                    setProfileData(null); // Reset profile data on error
+                    setProfileData(null);
                 } finally {
-                    setLoading(false); // Stop loading
+                    setLoading(false);
                 }
             } else {
-                setLoading(false); // Stop loading if user is not found
+                setLoading(false);
             }
         };
 
         fetchData();
     }, []);
+
+    // Determine the badge image based on the level
+    const getBadgeImage = () => {
+        switch (profileData?.level) {
+            case 1:
+                return Level1Badge;
+            case 2:
+                return Level2Badge;
+            case 3:
+                return Level3Badge;
+            default:
+                return null;
+        }
+    };
 
     return (
         <div 
@@ -82,6 +98,7 @@ const ReadTouristProfile = () => {
                 <p style={{ fontSize: '1.2rem', color: '#007bff' }}>Loading profile data...</p>
             ) : profileData ? (
                 <div style={{
+                    position: 'relative',
                     backgroundColor: '#ffffff',
                     borderRadius: '8px',
                     boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)',
@@ -90,6 +107,22 @@ const ReadTouristProfile = () => {
                     maxWidth: '400px',
                     textAlign: 'left',
                 }}>
+                    {/* Badge Image inside the box, positioned in the top-right corner */}
+                    {getBadgeImage() && (
+                        <img 
+                            src={getBadgeImage()} 
+                            alt={`Level ${profileData.level} Badge`} 
+                            style={{
+                                position: 'absolute',
+                                top: '15px',
+                                right: '15px',
+                                width: '50px',
+                                height: '50px',
+                                borderRadius: '50%',
+                                border: '2px solid #ddd',
+                            }} 
+                        />
+                    )}
                     <h2 style={{
                         fontSize: '1.8rem',
                         fontWeight: 'bold',
@@ -123,7 +156,6 @@ const ReadTouristProfile = () => {
                     <p style={{ fontSize: '1rem', color: '#555', margin: '5px 0' }}>
                         <strong>Loyalty Points:</strong> {profileData.loyaltyPoints}
                     </p>
-                   
                 </div>
             ) : (
                 <p style={{ fontSize: '1.2rem', color: '#dc3545' }}>No profile data found.</p>
