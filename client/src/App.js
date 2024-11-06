@@ -94,6 +94,8 @@ import RateCommentItinerary from "./components/RateCommentItineraryTourguide.js"
 ///////////////////////////////////////////////////////////////////////////////////////////
 import TouristPurchases from "./components/TouristPurchases" ;
 
+import CustomNavbar from "./components/CustomNavbar";
+
 const Navigation = () => {
   const location = useLocation();
 

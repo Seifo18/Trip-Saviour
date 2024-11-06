@@ -26,6 +26,7 @@ const TouristLogin = () => {
         if (response.data) {
             // Store user information in localStorage
             localStorage.setItem("user", JSON.stringify(response.data.tourist));
+            localStorage.setItem("username", JSON.stringify(response.data.tourist.username));
             // Redirect to Profile page
             navigate("/tourist-profile");
         } else {

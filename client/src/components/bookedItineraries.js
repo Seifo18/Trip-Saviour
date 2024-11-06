@@ -9,9 +9,29 @@ const BookedItineraries = () => {
   useEffect(() => {
     const fetchBookedItineraries = async () => {
       try {
-        const response = await axios.get(`http://localhost:3002/itineraries/booked`);
+        const user = JSON.parse(localStorage.getItem("user"));
+            const response = await axios.get("http://localhost:3002/itinerary");
+            const now = new Date();
+
+            // Filter itineraries for the logged-in user and dates in the past
+            const filteredItineraries = response.data.filter(itinerary => 
+                itinerary.bookedBy.includes(user.username)
+            );
+        console.log("user:", user.username);
+        if (!user) {
+          setError("No username found in local storage");
+          setLoading(false);
+          return;
+        }
+
+      
         console.log("API Response:", response.data); // Log the API response
-        setBookedItineraries(response.data);
+
+        // Filter itineraries to only those booked by the current user
+        
+        console.log("filtered:", filteredItineraries )
+
+        setBookedItineraries(filteredItineraries);
       } catch (error) {
         console.error("Error fetching booked itineraries:", error);
         setError("Could not fetch booked itineraries");
@@ -19,10 +39,9 @@ const BookedItineraries = () => {
         setLoading(false);
       }
     };
-  
+
     fetchBookedItineraries();
   }, []);
-  
 
   if (loading) return <div>Loading...</div>;
   if (error) return <div>{error}</div>;
