@@ -51,7 +51,9 @@ import UpcomingActivities from "./components/viewUpcomingActivities";
 import UpcomingItineraries from "./components/viewUpcomingItenraries";
 import HistoricalPlaces from "./components/viewHistoricalPlace";
 import Itineraries from "./components/itineraries";
+import Itineraries2 from "./components/itinerariesGuest.js";
 import ActivityF from "./components/ActivityF";
+import ActivityGuest from "./components/activityGuest.js";
 import HistoricalPlacess from "./components/HistoricalPlaces";
 import ArchivedProducts from "./components/ArchivedProducts";
 import TourismGovernorLogin from "./components/tourismGovernor/tourismGovernorLogin.js";
@@ -99,9 +101,9 @@ const Navigation = () => {
     if (location.pathname === "/") {
       return (
         <>
-          <Link to="/itineraries">Itineraries</Link> |{" "}
+          <Link to="/itineraries2">Itineraries</Link> |{" "}
           <Link to="/historical-places">Historical Places</Link> |{" "}
-          <Link to="/activities">Activities</Link> |{" "}
+          <Link to="/activities2">Activities</Link> |{" "}
           
         </>
       );
@@ -203,8 +205,10 @@ const App = () => {
           element={<UpcomingActivities />}
         />
         <Route path="/itineraries" element={<Itineraries />} />
+        <Route path="/itineraries2" element={<Itineraries2 />} />
         <Route path="/historical-places" element={<HistoricalPlacess />} />
         <Route path="/activities" element={<ActivityF />} />
+        <Route path="/activities2" element={<ActivityGuest />} />
         <Route path="/admin" element={<AdminPage />} />
         <Route path="/admin-nav" element={<AdminNav />} />
         <Route path="/admins" element={<Admins />} />
