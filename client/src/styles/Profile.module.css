@@ -75,14 +75,14 @@ html, body {
 .btn {
     display: inline-block;
     border-radius: 50px;
-    padding: 8px 20px; /* Reduced padding for smaller buttons */
+    padding: 4px 10px; /* Reduced padding for smaller buttons */
     font-size: 1rem; /* Slightly smaller font size */
     cursor: pointer;
     transition: background-color 0.3s, transform 0.2s, box-shadow 0.2s;
     border: none;
     font-weight: bold;
     text-align: center;
-    margin: 8px; /* Adjusted margin for better spacing */
+    margin: 5px; /* Adjusted margin for better spacing */
     width: calc(100% - 16px); /* Adjusted width for consistency */
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1); /* Subtler shadow */
     position: relative;

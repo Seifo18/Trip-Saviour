@@ -117,6 +117,13 @@ const ReadTouristProfile = () => {
                     <p style={{ fontSize: '1rem', color: '#555', margin: '5px 0' }}>
                         <strong>Wallet:</strong> {profileData.wallet}
                     </p>
+                    <p style={{ fontSize: '1rem', color: '#555', margin: '5px 0' }}>
+                        <strong>Level:</strong> {profileData.level}
+                    </p>
+                    <p style={{ fontSize: '1rem', color: '#555', margin: '5px 0' }}>
+                        <strong>Loyalty Points:</strong> {profileData.loyaltyPoints}
+                    </p>
+                   
                 </div>
             ) : (
                 <p style={{ fontSize: '1.2rem', color: '#dc3545' }}>No profile data found.</p>
