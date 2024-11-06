@@ -44,6 +44,15 @@ const TouristSchema = new mongoose.Schema({
         type: Number,  
         default: 0
        } ,
+       level: { // Tourist level for loyalty program
+        type: Number,
+        required: true,
+        default: 1 // Default to level 1
+      },
+      loyaltyPoints: { // To store accumulated loyalty points
+        type: Number,
+        default: 0
+      },
 
        purchasedItems: [{
         product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' },

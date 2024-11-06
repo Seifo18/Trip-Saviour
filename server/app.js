@@ -111,6 +111,7 @@ const tourismGovernerModel = require("./models/TourismGoverner");
 const SellerModel = require('./models/Seller.js');
 const Activity = require("./models/Activity.js"); 
 const AccountDeletionRequest = require ("./models/RequestDelete.js");
+const Tourist = require('./models/Tourist.js');
 /////MAYA's///////////
 const currencyController = require("./controllers/currencyController");
 app.get("/api/convert-currency", currencyController.convertCurrency);
@@ -2784,17 +2785,66 @@ app.post("/itineraries/book-itinerary", async (req, res) => {
   const { Itinerary_Name, username } = req.body;
 
   try {
-    const updatedItinerary = await ItineraryModel.findOneAndUpdate(
-      { Itinerary_Name, booked: false }, // Only update if `booked` is false
-      { booked: true, bookedBy: username }, // Associate booking with the tourist username
-      { new: true }
-    );
-
-    if (!updatedItinerary) {
+    // Find the itinerary to get its price
+    const itinerary = await ItineraryModel.findOne({ Itinerary_Name, booked: false });
+    if (!itinerary) {
       return res.status(404).json({ message: "Itinerary not found or already booked." });
     }
 
-    res.status(200).json({ message: "Itinerary booked successfully!", updatedItinerary });
+    // Find the tourist to get the wallet balance and current points
+    const tourist = await TouristModel.findOne({ username });
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found." });
+    }
+
+    // Check if the tourist has enough balance
+    if (tourist.wallet < itinerary.price) {
+      return res.status(400).json({ message: "Insufficient balance in wallet." });
+    }
+
+    // Deduct the price from the wallet
+    tourist.wallet -= itinerary.price;
+
+    // Calculate loyalty points based on tourist's level
+    let pointsMultiplier;
+    switch (tourist.level) {
+      case 1:
+        pointsMultiplier = 0.5;
+        break;
+      case 2:
+        pointsMultiplier = 1.0;
+        break;
+      case 3:
+        pointsMultiplier = 1.5;
+        break;
+      default:
+        pointsMultiplier = 1.0;
+    }
+
+    // Add points earned to the tourist's points
+    const loyaltyPoints = itinerary.price * pointsMultiplier;
+    tourist.loyaltyPoints += loyaltyPoints;
+
+    // Update tourist's level based on new points
+    if (tourist.loyaltyPoints > 500000) {
+      tourist.level = 3;
+    } else if (tourist.loyaltyPoints > 100000) {
+      tourist.level = 2;
+    } else {
+      tourist.level = 1;
+    }
+
+    // Save the updated tourist data
+    await tourist.save();
+
+    // Update the itinerary as booked and set `bookingOpen` to false
+    const updatedItinerary = await ItineraryModel.findOneAndUpdate(
+      { Itinerary_Name, booked: false },
+      { booked: true, bookedBy: username},
+      { new: true }
+    );
+
+    res.status(200).json({ message: "Itinerary booked successfully and loyalty points awarded!", updatedItinerary });
   } catch (error) {
     console.error("Error booking itinerary:", error);
     res.status(500).json({ message: "Error booking itinerary." });
@@ -2819,22 +2869,72 @@ app.get("/itineraries/booked", async (req, res) => {
   }
 });
 
-// Define the booking route directly on the app
+// booking activity
 app.post("/activities/book-activity", async (req, res) => {
   const { name, username } = req.body;
 
   try {
-    const updatedActivity = await Activity.findOneAndUpdate(
-      { name, bookingOpen: true }, // Only update if `bookingOpen` is true
-      { bookingOpen: false, bookedBy: username }, // Mark as booked and associate with a user
-      { new: true } // Return the updated document
-    );
-
-    if (!updatedActivity) {
+    // Find the activity by name and ensure it's open for booking
+    const activity = await Activity.findOne({ name, bookingOpen: true });
+    if (!activity) {
       return res.status(404).json({ message: "Activity not found or already booked." });
     }
 
-    res.status(200).json({ message: "Activity booked successfully!", updatedActivity });
+    // Find the tourist by username
+    const tourist = await Tourist.findOne({ username });
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found." });
+    }
+
+    // Check if the tourist has enough wallet balance
+    if (tourist.wallet < activity.price) {
+      return res.status(400).json({ message: "Insufficient wallet balance." });
+    }
+
+    // Deduct the price from the tourist's wallet
+    tourist.wallet -= activity.price;
+
+    // Calculate loyalty points based on the level
+    let pointsMultiplier;
+    switch (tourist.level) {
+      case 1:
+        pointsMultiplier = 0.5;
+        break;
+      case 2:
+        pointsMultiplier = 1.0;
+        break;
+      case 3:
+        pointsMultiplier = 1.5;
+        break;
+      default:
+        pointsMultiplier = 1.0; // Default to level 2 rate if level is out of range
+    }
+    const loyaltyPoints = activity.price * pointsMultiplier;
+    tourist.loyaltyPoints += loyaltyPoints;
+
+    // Update the level based on the new loyalty points total
+    if (tourist.loyaltyPoints <= 100000) {
+      tourist.level = 1;
+    } else if (tourist.loyaltyPoints <= 500000) {
+      tourist.level = 2;
+    } else {
+      tourist.level = 3;
+    }
+
+    // Update the activity as booked and associate it with the user
+    activity.bookingOpen = false;
+    activity.bookedBy = username;
+
+    // Save changes to both activity and tourist
+    await Promise.all([activity.save(), tourist.save()]);
+
+    res.status(200).json({
+      message: "Activity booked successfully and loyalty points awarded!",
+      updatedActivity: activity,
+      newWalletBalance: tourist.wallet,
+      newLoyaltyPoints: tourist.loyaltyPoints,
+      newLevel: tourist.level,
+    });
   } catch (error) {
     console.error("Error booking activity:", error);
     res.status(500).json({ message: "Failed to book activity." });
