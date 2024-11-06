@@ -10,6 +10,8 @@ const activitySchema = new mongoose.Schema({
   category: { type: String, required: true },
   tags: [{ type: String }],
   specialDiscounts: { type: String, required: false },
+  bookingOpen: { type: Boolean, default: true },
+  isFlagged: { type: Boolean, default: false },
   rating: { type: Number, min: 0, max: 5, default: 1 },
   AllRatings: {
     type: [Number], // Array of numbers for ratings

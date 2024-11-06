@@ -84,6 +84,8 @@ import TermsAndConditions from './components/termsAndCond.js';
 
 
 import FileComplaint from "./components/FileComplaint";
+import AdminFlag from "./components/ActivityandItinerary.js";
+
 
 
 ///////////////////////////////////////////////////////////////////////////////////////////
@@ -222,6 +224,7 @@ const App = () => {
         <Route path="/admin-changepassword" element={<AdminChangePassword />} />
         <Route path="/view-itinerary" element={<ItineraryView />} />
         <Route path="/archived-products" element={<ArchivedProducts />} />
+        <Route path="/admin-flag" element={<AdminFlag/>} />
         <Route
           path="/tourism-governor-login"
           element={<TourismGovernorLogin />}

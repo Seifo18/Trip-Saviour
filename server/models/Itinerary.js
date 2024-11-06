@@ -69,7 +69,11 @@ const ItinerarySchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    comments: {type:[String], default:[]}
+    comments: {type:[String], default:[]},
+    isFlagged: 
+    { type: Boolean, 
+      default: false 
+    },
   },
   { collection: "itinerary", timestamps: true } // Automatically add createdAt and updatedAt fields
 );

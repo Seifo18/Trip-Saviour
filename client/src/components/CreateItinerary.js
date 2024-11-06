@@ -20,6 +20,7 @@ const CreateItinerary = () => {
     dropoffLocation: "",
     booked: false,
     rating: 0,
+    isFlagged: false,
     preferences: [], // This will be filled based on selected activities
     activities: [],
   });

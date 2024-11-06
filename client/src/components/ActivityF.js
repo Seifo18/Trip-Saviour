@@ -124,7 +124,7 @@ const ActivityF = () => {
       </div>
 
       <div style={activitiesListStyle}>
-        {activities.map((activity) => (
+      {activities.filter(activity => !activity.isFlagged).map((activity)=> (
           <div
             key={activity._id}
             style={activityCardStyle}

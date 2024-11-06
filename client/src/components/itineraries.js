@@ -170,6 +170,8 @@ const Itineraries = () => {
 
   // Sort itineraries based on selected sort option
   const sortedItineraries = sortItineraries(filteredItineraries);
+  const nonFlaggedItineraries = sortedItineraries.filter(itinerary => !itinerary.isFlagged);
+
 
   return (
     <div style={containerStyle}>
@@ -236,8 +238,8 @@ const Itineraries = () => {
 
       {/* Display Filtered Itineraries */}
       <ul style={itineraryListStyle}>
-        {sortedItineraries.length > 0 ? (
-          sortedItineraries.map((itinerary) => (
+        {nonFlaggedItineraries.length > 0 ? (
+          nonFlaggedItineraries.map((itinerary) => (
             // Add language filter
             (itinerary.languageOfTour && itinerary.languageOfTour.includes(language)) && (
               <li key={itinerary._id} style={itineraryItemStyle}>

@@ -438,6 +438,7 @@ app.post("/activities", async (req, res) => {
       tags,
       specialDiscounts,
       bookingOpen,
+      isFlagged,
     });
     await newActivity.save();
     res.status(201).json({
@@ -483,6 +484,7 @@ app.put("/activities/:id", async (req, res) => {
     tags,
     specialDiscounts,
     bookingOpen,
+    isFlagged,
   } = req.body;
   try {
     const updatedActivity = await ActivityModel.findByIdAndUpdate(
@@ -496,6 +498,7 @@ app.put("/activities/:id", async (req, res) => {
         tags,
         specialDiscounts,
         bookingOpen,
+        isFlagged,
       },
       { new: true }
     );
@@ -547,6 +550,7 @@ app.post("/itinerary", async (req, res) => {
       dropoffLocation,
       booked,
       rating,
+      isFlagged,
     } = req.body;
 
     // Create a new itinerary
@@ -566,6 +570,7 @@ app.post("/itinerary", async (req, res) => {
       dropoffLocation,
       booked,
       rating,
+      isFlagged,
     });
 
     // Add itinerary to the database
@@ -620,6 +625,7 @@ app.put("/itinerary/:id", async (req, res) => {
       dropoffLocation,
       booked,
       rating,
+      isFlagged,
     } = req.body;
 
     // Find and update the itinerary
@@ -641,6 +647,7 @@ app.put("/itinerary/:id", async (req, res) => {
         dropoffLocation,
         booked,
         rating,
+        isFlagged,
       },
       { new: true }
     );

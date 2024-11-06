@@ -308,6 +308,7 @@ export default function CreateActivity() {
     specialDiscounts: "",
     bookingOpen: true,
     rating: "",
+    isFlagged: false,
   });
   const [categories, setCategories] = useState([]);
   const [tagsList, setTagsList] = useState([]); // Fetch and store the list of available tags
@@ -417,6 +418,7 @@ export default function CreateActivity() {
       specialDiscounts,
       bookingOpen,
       rating,
+      isFlagged,
     } = activityDetails;
 
     if (!advertiserUsername || !name || !date || !time || !price || !category) {
@@ -438,6 +440,7 @@ export default function CreateActivity() {
           specialDiscounts,
           bookingOpen,
           rating,
+          isFlagged,
           location: `${marker.lat}, ${marker.lng}`,
         }
       );
