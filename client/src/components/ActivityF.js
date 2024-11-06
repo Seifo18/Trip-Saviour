@@ -1,23 +1,27 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import { useNavigate } from "react-router-dom"; // Import useNavigate
 
 const ActivityF = () => {
-  const [activities, setActivities] = useState([]);  // State to store activities
-  const [sortBy, setSortBy] = useState("");  // State to store sorting option
-  const [loading, setLoading] = useState(true);  // Loading state
+  const [activities, setActivities] = useState([]);
+  const [sortBy, setSortBy] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [bookedActivities, setBookedActivities] = useState([]); // Track booked activities
+  const [message, setMessage] = useState(""); // Loading state
+  const navigate = useNavigate(); // Initialize navigate
 
   // Function to fetch activities
   const fetchActivities = async (sortOption) => {
-    setLoading(true);  // Set loading before the request
+    setLoading(true);
     try {
       const response = await axios.get(`http://localhost:3002/activities-sort`, {
-        params: { sortBy: sortOption }  // Send sortBy as query parameter
+        params: { sortBy: sortOption }
       });
-      setActivities(response.data);  // Set fetched activities
+      setActivities(response.data);
     } catch (error) {
       console.error("Error fetching activities:", error);
     } finally {
-      setLoading(false);  // Stop loading after the request
+      setLoading(false);
     }
   };
 
@@ -25,6 +29,32 @@ const ActivityF = () => {
   useEffect(() => {
     fetchActivities(sortBy);  // Fetch activities when sorting changes
   }, [sortBy]);
+
+  // Function to handle booking
+const handleBooking = async (activityName, activityPrice) => {
+  const user = JSON.parse(localStorage.getItem("user"));
+  const username = user ? user.username : null;
+  if (!username) {
+      alert("You must be logged in to book an activity.");
+      return;
+  }
+
+  try {
+      const response = await axios.post("http://localhost:3002/activities/book-activity", {
+          name: activityName,
+          username,
+      });
+      alert(response.data.message);
+      setActivities(prevActivities => 
+          prevActivities.map(activity => 
+              activity.name === activityName ? { ...activity, bookingOpen: false } : activity
+          )
+      );
+  } catch (error) {
+      console.error("Error booking activity:", error);
+      alert("Failed to book activity. Please check your wallet balance and try again.");
+  }
+};
 
   // Inline styles for a professional, modern look
   const containerStyle = {
@@ -153,6 +183,13 @@ const ActivityF = () => {
             <p style={detailStyle}>
               <strong>Special Discounts:</strong> {activity.specialDiscounts || "N/A"}
             </p>
+            <button
+            onClick={() => handleBooking(activity.name)}
+              style={{ marginTop: "10px", padding: "10px 20px", fontSize: "16px" }}
+              disabled={!activity.bookingOpen} // Disable if already booked
+            >
+              {!activity.bookingOpen ? "Booked" : "Book Now"}
+            </button>
           </div>
         ))}
       </div>

@@ -69,6 +69,7 @@ const ItinerarySchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    bookedBy: { type: String, default: null } ,
     comments: {type:[String], default:[]},
     isFlagged: 
     { type: Boolean, 

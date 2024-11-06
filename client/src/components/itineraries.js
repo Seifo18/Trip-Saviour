@@ -23,32 +23,32 @@ const Itineraries = () => {
   ];
 
   // Fetch itineraries based on filters
+  
+  const fetchItineraries = async () => {
+    setLoading(true);
+    let queryParams = [];
+
+    // Build query parameters based on user input
+    if (budget) queryParams.push(`budget=${budget}`);
+    if (date) queryParams.push(`date=${date}`);
+    if (preferences.length > 0) queryParams.push(`preferences=${preferences.join(",")}`);
+    if (language) queryParams.push(`language=${language}`);
+    if (sortBy) queryParams.push(`sortBy=${sortBy}`);
+
+    const queryString = queryParams.length > 0 ? `?${queryParams.join("&")}` : "";
+
+    try {
+      const response = await axios.get(`http://localhost:3002/itineraries-filter${queryString}`);
+      setItineraries(response.data);
+    } catch (error) {
+      setError("Error fetching itineraries.");
+    } finally {
+      setLoading(false);
+    }
+  };
   useEffect(() => {
-    const fetchItineraries = async () => {
-      setLoading(true);
-      let queryParams = [];
-
-      // Build query parameters based on user input
-      if (budget) queryParams.push(`budget=${budget}`);
-      if (date) queryParams.push(`date=${date}`);
-      if (preferences.length > 0) queryParams.push(`preferences=${preferences.join(",")}`);
-      if (language) queryParams.push(`language=${language}`);
-      if (sortBy) queryParams.push(`sortBy=${sortBy}`);
-
-      const queryString = queryParams.length > 0 ? `?${queryParams.join("&")}` : "";
-
-      try {
-        const response = await axios.get(`http://localhost:3002/itineraries-filter${queryString}`);
-        setItineraries(response.data);
-      } catch (error) {
-        setError("Error fetching itineraries.");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchItineraries();
-  }, [budget, date, preferences, language, sortBy]);
+  fetchItineraries();
+}, [budget, date, preferences, language, sortBy]);
 
   // Handle preference selection from dropdown
   const handlePreferenceChange = (e) => {
@@ -67,6 +67,36 @@ const Itineraries = () => {
     }
     return sortedItineraries; // Return sorted itineraries
   };
+
+  const [isBooking, setIsBooking] = useState(false);
+
+  const handleItineraryBooking = async (itineraryName) => {
+    const user = JSON.parse(localStorage.getItem("user")); // Get the logged-in user details
+    const username = user ? user.username : null;
+  
+    if (!username) {
+      alert("You must be logged in to book an itinerary.");
+      return;
+    }
+  
+    try {
+      const response = await axios.post("http://localhost:3002/itineraries/book-itinerary", {
+        Itinerary_Name: itineraryName,
+        username, // Include username in the request
+      });
+      
+      alert(response.data.message);
+      setItineraries(prevItineraries => 
+        prevItineraries.map(itinerary => 
+          itinerary.Itinerary_Name === itineraryName ? { ...itinerary, booked: true } : itinerary
+        )
+      );
+    } catch (error) {
+      console.error("Error booking itinerary:", error);
+      alert("Failed to book itinerary. Please try again.");
+    }
+  };
+
   const filteredItineraries = itineraries.filter(itinerary => {
     return (
       (itinerary.active === false && itinerary.booked === true) || // Show if active is false and booked is true
@@ -271,6 +301,22 @@ const Itineraries = () => {
                 <p style={itineraryDetailStyle}>
                   <strong>Rating:</strong> {itinerary.rating !== undefined ? itinerary.rating : 'N/A'}
                 </p>
+                <button
+                onClick={() => handleItineraryBooking(itinerary.Itinerary_Name)}
+                style={{
+                  marginTop: "10px",
+                  padding: "10px 20px",
+                  fontSize: "16px",
+                  backgroundColor: itinerary.booked ? "#6c757d" : "#007bff",
+                  color: "#fff",
+                  border: "none",
+                  borderRadius: "5px",
+                  cursor: itinerary.booked ? "not-allowed" : "pointer",
+                }}
+                disabled={itinerary.booked} // Disable if already booked
+              >
+                {itinerary.booked ? "Booked" : "Book Now"}
+              </button>
               </li>
             )
           ))

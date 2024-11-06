@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useState } from "react";
+import axios from "axios";
 import { useNavigate, useLocation } from "react-router-dom";
 import styles from "../styles/Profile.module.css";
 import travel1 from "../images/image_1.jpeg";
@@ -9,6 +10,7 @@ import travel4 from "../images/image_4.jpeg";
 const TouristProfile = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const [message, setMessage] = useState("");
   const {_id , username, email, nationality, mobileNumber, work_status } = location.state || {
     _id: "" ,
     username: "", // Mock data
@@ -17,7 +19,17 @@ const TouristProfile = () => {
     mobileNumber: "", // Mock data
     work_status: "", // Mock data
   };
-  
+
+     // Handle account deletion request
+     const handleAccountDeletionRequest = async () => {
+      try {
+        await axios.post("http://localhost:3002/request-account-deletion", { userId: _id });
+        setMessage("Account deletion request sent successfully."); // Set success message
+      } catch (error) {
+        console.error("Error sending deletion request:", error);
+        setMessage("Failed to send request. Please try again.");
+      }
+    };
 
   const handleRead = () => {
     navigate("/read-tourist-profile", { state: { username, email, nationality, mobileNumber, work_status } });
@@ -76,6 +88,27 @@ const TouristProfile = () => {
     navigate("/file-complaint"); // Redirect to the change password page
   };
 
+  const handleViewBookedItineraries = () => {
+    const user = JSON.parse(localStorage.getItem("user"));
+    const id = user?._id;
+
+    if (id) {
+        navigate("/booked-itineraries", { state: { id } });
+    } else {
+        alert("User ID not found.");
+    }
+};
+
+const handleViewBookedActivities = () => {
+  const user = JSON.parse(localStorage.getItem("user"));
+  const id = user?._id;
+  if (id) {
+    navigate("/booked-activities", { state: { id } });
+} else {
+    alert("User ID not found.");
+}
+};
+
   return (
     <div className={styles.container}>
       <div className={styles.imageColumn}>
@@ -112,12 +145,18 @@ const TouristProfile = () => {
           <button className={`${styles.btn} ${styles.btnInfo}`} onClick={handleViewItinerariess}>
             show Itineraries
           </button>
+          <button className={`${styles.btn} ${styles.btnProducts}`} onClick={handleViewBookedItineraries}>
+                View Booked Itineraries
+            </button>
           <button className={`${styles.btn} ${styles.btnWarning}`} onClick={handleViewHistoricalPlacess}>
             Show Historical Places
           </button>
           <button className={`${styles.btn} ${styles.btnSearch}`} onClick={handleViewActivitiess}>
             Show Activities
           </button>
+          <button className={`${styles.btn} ${styles.btnProducts}`} onClick={handleViewBookedActivities}>
+            View Booked Activities
+          </button> 
           <button className={`${styles.btn} ${styles.btnWarning}`} onClick={handleChangePassword}>
             Change Password
           </button>
@@ -130,8 +169,12 @@ const TouristProfile = () => {
           <button className={`${styles.btn} ${styles.btnWarning}`} onClick={handleViewPurchases}>
             My Purchases
           </button>
-
+          <button className={`${styles.btn} ${styles.btnDanger}`} onClick={handleAccountDeletionRequest}>
+            Request Account Deletion
+          </button>
         </div>
+        {/* Display success or failure message */}
+        {message && <p>{message}</p>}
       </div>
     </div>
   );

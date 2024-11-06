@@ -109,7 +109,8 @@ const ComplaintModel = require("./models/Complaint.js");
 const adminModel = require("./models/Admin");
 const tourismGovernerModel = require("./models/TourismGoverner");
 const SellerModel = require('./models/Seller.js');
-
+const Activity = require("./models/Activity.js"); 
+const AccountDeletionRequest = require ("./models/RequestDelete.js");
 /////MAYA's///////////
 const currencyController = require("./controllers/currencyController");
 app.get("/api/convert-currency", currencyController.convertCurrency);
@@ -2777,6 +2778,141 @@ app.put("/comment-itinerary/:id", async (req, res) => {
     res.status(500).json({ message: "Server error", error: err.message });
   }
 })
+
+// booking itineraries
+app.post("/itineraries/book-itinerary", async (req, res) => {
+  const { Itinerary_Name, username } = req.body;
+
+  try {
+    const updatedItinerary = await ItineraryModel.findOneAndUpdate(
+      { Itinerary_Name, booked: false }, // Only update if `booked` is false
+      { booked: true, bookedBy: username }, // Associate booking with the tourist username
+      { new: true }
+    );
+
+    if (!updatedItinerary) {
+      return res.status(404).json({ message: "Itinerary not found or already booked." });
+    }
+
+    res.status(200).json({ message: "Itinerary booked successfully!", updatedItinerary });
+  } catch (error) {
+    console.error("Error booking itinerary:", error);
+    res.status(500).json({ message: "Error booking itinerary." });
+  }
+});
+
+app.get("/itineraries/booked", async (req, res) => {
+  try {
+    // Fetch all itineraries that are booked
+    const bookedItineraries = await ItineraryModel.find({ booked: true });
+
+    // Check if there are any booked itineraries
+    if (bookedItineraries.length === 0) {
+      return res.status(404).json({ message: "No booked itineraries found." });
+    }
+
+    // Send the booked itineraries back as a response
+    res.json(bookedItineraries);
+  } catch (error) {
+    console.error("Error fetching booked itineraries:", error);
+    res.status(500).json({ message: "Error fetching booked itineraries" });
+  }
+});
+
+// Define the booking route directly on the app
+app.post("/activities/book-activity", async (req, res) => {
+  const { name, username } = req.body;
+
+  try {
+    const updatedActivity = await Activity.findOneAndUpdate(
+      { name, bookingOpen: true }, // Only update if `bookingOpen` is true
+      { bookingOpen: false, bookedBy: username }, // Mark as booked and associate with a user
+      { new: true } // Return the updated document
+    );
+
+    if (!updatedActivity) {
+      return res.status(404).json({ message: "Activity not found or already booked." });
+    }
+
+    res.status(200).json({ message: "Activity booked successfully!", updatedActivity });
+  } catch (error) {
+    console.error("Error booking activity:", error);
+    res.status(500).json({ message: "Failed to book activity." });
+  }
+});
+
+
+
+app.get("/activities/booked", async (req, res) => {
+  try {
+    const bookedActivities = await Activity.find({ bookingOpen: false, bookedBy: { $exists: true } });
+    if (bookedActivities.length === 0) {
+      return res.status(404).json({ message: "No booked activities found." });
+    }
+    res.json(bookedActivities);
+  } catch (error) {
+    console.error("Error fetching booked activities:", error);
+    res.status(500).json({ message: "Error fetching booked activities." });
+  }
+});
+
+
+
+app.post("/request-account-deletion", async (req, res) => {
+  const { touristId, reason } = req.body;
+
+  try {
+    // Create a new deletion request document
+    const newRequest = new DeletionRequest({
+      touristId,
+      reason,
+      status: "pending",  // Default status
+    });
+
+    await newRequest.save();  // Save the deletion request to the database
+
+    res.status(201).json({ message: "Account deletion request sent successfully." });
+  } catch (error) {
+    console.error("Error creating deletion request:", error);
+    res.status(500).json({ message: "Error processing deletion request." });
+  }
+});
+
+// Backend: Handle Account Deletion Request
+app.post('/request-account-deletion', async (req, res) => {
+  const { username } = req.body; // Assuming the request includes the username of the tourist
+
+  try {
+    // Find the tourist by username to ensure they exist
+    const tourist = await Tourist.findOne({ username });
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found." });
+    }
+
+    // Check if there's already a pending deletion request
+    const existingRequest = await AccountDeletionRequest.findOne({
+      tourist: tourist._id,
+      status: 'pending',
+    });
+
+    if (existingRequest) {
+      return res.status(400).json({ message: "There is already a pending deletion request." });
+    }
+
+    // Create a new deletion request
+    const newRequest = new AccountDeletionRequest({
+      tourist: tourist._id,
+      status: 'pending',
+      requestDate: new Date(),
+    });
+    await newRequest.save();
+
+    res.status(200).json({ message: "Account deletion request submitted successfully." });
+  } catch (error) {
+    console.error("Error creating deletion request:", error);
+    res.status(500).json({ message: "Failed to submit deletion request. Please try again later." });
+  }
+});
 
 // Start the server
 app.listen(3002, () => {

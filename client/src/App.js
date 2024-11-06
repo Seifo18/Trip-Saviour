@@ -81,8 +81,9 @@ import EditActivity from "./components/advertiser/EditActivity";
 import ActivitiesView from "./components/advertiser/advertiserGetActivity";
 import ReadActivities from "./components/advertiser/ActivitiesList";
 import TermsAndConditions from './components/termsAndCond.js';
-
-
+import BookedItineraries  from './components/bookedItineraries.js';
+import BookedActivities from "./components/bookedActivities.js";
+import AccountDeletionRequest from "./components/deleteAcc.js";
 import FileComplaint from "./components/FileComplaint";
 import AdminFlag from "./components/ActivityandItinerary.js";
 
@@ -225,6 +226,10 @@ const App = () => {
         <Route path="/view-itinerary" element={<ItineraryView />} />
         <Route path="/archived-products" element={<ArchivedProducts />} />
         <Route path="/admin-flag" element={<AdminFlag/>} />
+        <Route path="/booked-itineraries" element={<BookedItineraries />} />
+        <Route path="/activities" element={<ActivityF />} />
+        <Route path="/booked-activities" element={<BookedActivities />} />
+        <Route path="/request-account-deletion" element={<AccountDeletionRequest />} />
         <Route
           path="/tourism-governor-login"
           element={<TourismGovernorLogin />}
