@@ -10,26 +10,16 @@ const BookedItineraries = () => {
     const fetchBookedItineraries = async () => {
       try {
         const user = JSON.parse(localStorage.getItem("user"));
-            const response = await axios.get("http://localhost:3002/itinerary");
-            const now = new Date();
-
-            // Filter itineraries for the logged-in user and dates in the past
-            const filteredItineraries = response.data.filter(itinerary => 
-                itinerary.bookedBy.includes(user.username)
-            );
-        console.log("user:", user.username);
         if (!user) {
           setError("No username found in local storage");
           setLoading(false);
           return;
         }
 
-      
-        console.log("API Response:", response.data); // Log the API response
-
-        // Filter itineraries to only those booked by the current user
-        
-        console.log("filtered:", filteredItineraries )
+        const response = await axios.get("http://localhost:3002/itinerary");
+        const filteredItineraries = response.data.filter(itinerary =>
+          itinerary.bookedBy.includes(user.username)
+        );
 
         setBookedItineraries(filteredItineraries);
       } catch (error) {
@@ -42,6 +32,49 @@ const BookedItineraries = () => {
 
     fetchBookedItineraries();
   }, []);
+
+  const handleCancelBooking = async (itineraryId) => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user"));
+      if (!user) {
+        alert("User not found. Please log in again.");
+        return;
+      }
+  
+      // Find the itinerary to update bookedBy array
+      const updatedItineraries = bookedItineraries.map((itinerary) => {
+        if (itinerary._id === itineraryId) {
+          return {
+            ...itinerary,
+            bookedBy: itinerary.bookedBy.filter((username) => username !== user.username)
+          };
+        }
+        return itinerary;
+      });
+  
+      const updatedItinerary = updatedItineraries.find(itinerary => itinerary._id === itineraryId);
+  
+      // Send the updated bookedBy array and booked status to the backend
+      await axios.put(`http://localhost:3002/itinerary/${itineraryId}`, {
+        booked: false,
+        bookedBy: updatedItinerary.bookedBy
+      });
+  
+      setBookedItineraries(updatedItineraries.filter(itinerary => itinerary._id !== itineraryId));
+      alert("Booking cancelled successfully.");
+    } catch (error) {
+      console.error("Error cancelling booking:", error);
+      alert("Failed to cancel booking.");
+    }
+  };
+  
+
+  const isCancelable = (dateTime) => {
+    const currentTime = new Date();
+    const itineraryTime = new Date(dateTime);
+    const timeDifference = itineraryTime - currentTime;
+    return timeDifference >= 48 * 60 * 60 * 1000; // 48 hours in milliseconds
+  };
 
   if (loading) return <div>Loading...</div>;
   if (error) return <div>{error}</div>;
@@ -75,6 +108,16 @@ const BookedItineraries = () => {
                   <strong>Rating:</strong> {itinerary.rating} / 5
                 </p>
                 <p className="card-text">{itinerary.details || "No details available."}</p>
+                {isCancelable(itinerary.date_time) ? (
+                  <button
+                    className="btn btn-danger"
+                    onClick={() => handleCancelBooking(itinerary._id)}
+                  >
+                    Cancel Booking
+                  </button>
+                ) : (
+                  <p className="text-muted">Booking can no longer be canceled within 48 hours of the event.</p>
+                )}
               </div>
             </div>
           </div>

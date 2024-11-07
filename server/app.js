@@ -487,6 +487,7 @@ app.put("/activities/:id", async (req, res) => {
     specialDiscounts,
     bookingOpen,
     isFlagged,
+    bookedBy,
   } = req.body;
   try {
     const updatedActivity = await ActivityModel.findByIdAndUpdate(
@@ -501,6 +502,7 @@ app.put("/activities/:id", async (req, res) => {
         specialDiscounts,
         bookingOpen,
         isFlagged,
+        bookedBy,
       },
       { new: true }
     );
@@ -628,6 +630,7 @@ app.put("/itinerary/:id", async (req, res) => {
       booked,
       rating,
       isFlagged,
+      bookedBy,
     } = req.body;
 
     // Find and update the itinerary
@@ -650,6 +653,7 @@ app.put("/itinerary/:id", async (req, res) => {
         booked,
         rating,
         isFlagged,
+        bookedBy,
       },
       { new: true }
     );

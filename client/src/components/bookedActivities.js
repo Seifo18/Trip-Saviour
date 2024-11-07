@@ -35,6 +35,58 @@ const BookedActivities = () => {
     fetchBookedActivities();
   }, []);
 
+  const handleCancelBooking = async (activityId) => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user"));
+      if (!user) {
+        alert("User not found. Please log in again.");
+        return;
+      }
+
+      // Update bookedBy array for the selected activity
+      const updatedActivities = bookedActivities.map((activity) => {
+        if (activity._id === activityId) {
+          return {
+            ...activity,
+            bookedBy: activity.bookedBy.filter((username) => username !== user.username)
+          };
+        }
+        return activity;
+      });
+
+      const updatedActivity = updatedActivities.find(activity => activity._id === activityId);
+
+      // Send the updated bookedBy array and booked status to the backend
+      await axios.put(`http://localhost:3002/activities/${activityId}`, {
+        bookingOpen: true,
+        bookedBy: updatedActivity.bookedBy
+      });
+
+      // Update the UI to reflect the cancellation
+      setBookedActivities(updatedActivities.filter(activity => activity._id !== activityId));
+      alert("Booking cancelled successfully.");
+    } catch (error) {
+      console.error("Error cancelling booking:", error);
+      alert("Failed to cancel booking.");
+    }
+  };
+
+  const isCancelable = (activityDate, activityTime) => {
+    const activityDateTime = new Date(`${activityDate.substring(0, 10)}T${activityTime}:00.000Z`);
+    const currentTime = new Date();
+    const timeDifference = activityDateTime - currentTime;
+
+    const cancelable = timeDifference >= 48 * 60 * 60 * 1000;
+    console.log(`Checking if cancelable for date: ${activityDate}, time: ${activityTime}`);
+    console.log("Current Time:", currentTime);
+    console.log("Activity DateTime:", activityDateTime);
+    console.log("Time Difference:", timeDifference, "ms");
+    console.log("Is Cancelable:", cancelable);
+
+    return cancelable;
+  };
+  
+
   if (loading) return <div>Loading...</div>;
   if (error) return <div>{error}</div>;
   if (bookedActivities.length === 0) return <div>No booked activities found.</div>;
@@ -67,6 +119,16 @@ const BookedActivities = () => {
                   <strong>Rating:</strong> {activity.rating} / 5
                 </p>
                 <p className="card-text">{activity.specialDiscounts || "No special discounts available."}</p>
+                {isCancelable(activity.date, activity.time) ? (
+                  <button
+                    className="btn btn-danger"
+                    onClick={() => handleCancelBooking(activity._id)}
+                  >
+                    Cancel Booking
+                  </button>
+                ) : (
+                  <p className="text-muted">Booking can no longer be canceled within 48 hours of the event.</p>
+                )}
               </div>
             </div>
           </div>
