@@ -3013,6 +3013,53 @@ app.post('/request-account-deletion', async (req, res) => {
     res.status(500).json({ message: "Failed to submit deletion request. Please try again later." });
   }
 });
+// Redeem Points
+app.post("/tourist/redeem-points", async (req, res) => {
+  const { username } = req.body;
+
+  try {
+    // Find the tourist by username
+    const tourist = await TouristModel.findOne({ username });
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found." });
+    }
+
+    // Calculate redeemable cash and points to redeem
+    const pointsToEGPConversion = 10000;
+    const redeemableCash = Math.floor(tourist.loyaltyPoints / pointsToEGPConversion) * 100;
+    const redeemedPoints = (redeemableCash * pointsToEGPConversion) / 100;
+
+    if (redeemableCash === 0) {
+      return res.status(400).json({ message: "Insufficient points to redeem." });
+    }
+
+    // Update wallet and loyalty points
+    tourist.wallet += redeemableCash;
+    tourist.loyaltyPoints -= redeemedPoints;
+
+    // Determine new level based on remaining points
+    if (tourist.loyaltyPoints <= 100000) {
+      tourist.level = 1;
+    } else if (tourist.loyaltyPoints <= 500000) {
+      tourist.level = 2;
+    } else {
+      tourist.level = 3;
+    }
+
+    await tourist.save();
+
+    res.status(200).json({
+      message: "Points redeemed successfully!",
+      newWalletBalance: tourist.wallet,
+      remainingPoints: tourist.loyaltyPoints,
+      newlevel:tourist.level,
+    });
+  } catch (error) {
+    console.error("Error redeeming points:", error);
+    res.status(500).json({ message: "Failed to redeem points." });
+  }
+});
+
 
 // Start the server
 app.listen(3002, () => {

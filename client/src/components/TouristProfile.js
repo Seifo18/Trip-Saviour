@@ -11,6 +11,9 @@ const TouristProfile = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [message, setMessage] = useState("");
+  const [wallet, setWallet] = useState(0); // Assuming wallet state is available
+  const [loyaltyPoints, setLoyaltyPoints] = useState(0); // Assuming loyalty points are fetched initially
+  const [level, setLevel] = useState(1); // Tourist level
   const {_id , username, email, nationality, mobileNumber, work_status } = location.state || {
     _id: "" ,
     username: "", // Mock data
@@ -28,6 +31,27 @@ const TouristProfile = () => {
       } catch (error) {
         console.error("Error sending deletion request:", error);
         setMessage("Failed to send request. Please try again.");
+      }
+    };
+    const handleRedeemPoints = async () => {
+      try {
+        const user = JSON.parse(localStorage.getItem("user"));
+        const username = user?.username;
+  
+        if (!username) {
+          return alert("User not found.");
+        }
+  
+        const response = await axios.post("http://localhost:3002/tourist/redeem-points", { username });
+        
+        setMessage(response.data.message);
+        setWallet(response.data.newWalletBalance);
+        setLoyaltyPoints(response.data.remainingPoints);
+        setLevel(response.data.newlevel); // Set new level
+  
+      } catch (error) {
+        console.error("Error redeeming points:", error);
+        setMessage("Failed to redeem points. Please try again.");
       }
     };
 
@@ -179,6 +203,7 @@ const handleRateCommentItineraries = () =>{
           <button className={`${styles.btn} ${styles.btnDanger}`} onClick={handleRateCommentItineraries}>
             Rate & Comment on Itineraries & Tour Guides
           </button>
+          <button className={`${styles.btn} ${styles.btnDanger}`}  onClick={handleRedeemPoints}>Redeem Points</button>
         </div>
         {/* Display success or failure message */}
         {message && <p>{message}</p>}

@@ -75,7 +75,7 @@ html, body {
 .btn {
     display: inline-block;
     border-radius: 50px;
-    padding: 4px 10px; /* Reduced padding for smaller buttons */
+    padding: 2px 5px; /* Reduced padding for smaller buttons */
     font-size: 1rem; /* Slightly smaller font size */
     cursor: pointer;
     transition: background-color 0.3s, transform 0.2s, box-shadow 0.2s;
