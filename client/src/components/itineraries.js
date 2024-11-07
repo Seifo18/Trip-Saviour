@@ -1,14 +1,13 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import CurrencySelector from "./CurrencySelector"; // Make sure to import the CurrencySelector component
-
+import CurrencySelector from "./CurrencySelector"; // Import CurrencySelector component
 
 const Itineraries = () => {
   const [itineraries, setItineraries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [currency, setCurrency] = useState('USD');  const [searchTerm, setSearchTerm] = useState("");
-
+  const [currency, setCurrency] = useState('USD'); // Currency state
+  const [searchTerm, setSearchTerm] = useState("");
 
   // Filter states
   const [budget, setBudget] = useState("");
@@ -27,7 +26,6 @@ const Itineraries = () => {
   ];
 
   // Fetch itineraries based on filters
-  
   const fetchItineraries = async () => {
     setLoading(true);
     let queryParams = [];
@@ -43,16 +41,28 @@ const Itineraries = () => {
 
     try {
       const response = await axios.get(`http://localhost:3002/itineraries-filter${queryString}`);
-      setItineraries(response.data);
+      const itinerariesData = response.data;
+
+      // Convert prices based on the selected currency
+      const exchangeRateResponse = await axios.get(`https://api.exchangerate-api.com/v4/latest/USD`);
+      const exchangeRate = exchangeRateResponse.data.rates[currency] || 1;
+
+      const updatedItineraries = itinerariesData.map((itinerary) => ({
+        ...itinerary,
+        price: (itinerary.price * exchangeRate).toFixed(2), // Convert price to selected currency
+      }));
+
+      setItineraries(updatedItineraries);
     } catch (error) {
       setError("Error fetching itineraries.");
     } finally {
       setLoading(false);
     }
   };
+
   useEffect(() => {
-  fetchItineraries();
-}, [budget, date, preferences, language, sortBy]);
+    fetchItineraries();
+  }, [budget, date, preferences, language, sortBy, currency]); // Added currency to dependencies
 
   // Handle preference selection from dropdown
   const handlePreferenceChange = (e) => {
@@ -77,18 +87,18 @@ const Itineraries = () => {
   const handleItineraryBooking = async (itineraryName) => {
     const user = JSON.parse(localStorage.getItem("user")); // Get the logged-in user details
     const username = user ? user.username : null;
-  
+
     if (!username) {
       alert("You must be logged in to book an itinerary.");
       return;
     }
-  
+
     try {
       const response = await axios.post("http://localhost:3002/itineraries/book-itinerary", {
         Itinerary_Name: itineraryName,
         username, // Include username in the request
       });
-      
+
       alert(response.data.message);
       setItineraries(prevItineraries => 
         prevItineraries.map(itinerary => 
@@ -108,8 +118,6 @@ const Itineraries = () => {
       (itinerary.active === true && itinerary.booked === false)   // Show if active is true and booked is false
     );
   });
-  
-  
 
   // Styles
   const containerStyle = {
@@ -207,10 +215,12 @@ const Itineraries = () => {
   const sortedItineraries = sortItineraries(filteredItineraries);
   const nonFlaggedItineraries = sortedItineraries.filter(itinerary => !itinerary.isFlagged);
 
-
   return (
     <div style={containerStyle}>
       <h2 style={headerStyle}>Itineraries</h2>
+
+      {/* Currency Selector */}
+      <CurrencySelector selectedCurrency={currency} onCurrencyChange={setCurrency} />
 
       {/* Filter Section */}
       <div style={filterContainerStyle}>
@@ -236,13 +246,14 @@ const Itineraries = () => {
         <div style={filterSectionStyle}>
           <label style={labelStyle}>Preferences:</label>
           <select
-            multiple
             style={selectStyle}
+            multiple
+            value={preferences}
             onChange={handlePreferenceChange}
           >
-            {availablePreferences.map((pref) => (
-              <option key={pref} value={pref}>
-                {pref}
+            {availablePreferences.map((preference) => (
+              <option key={preference} value={preference}>
+                {preference}
               </option>
             ))}
           </select>
@@ -258,13 +269,13 @@ const Itineraries = () => {
           />
         </div>
         <div style={filterSectionStyle}>
-          <label style={labelStyle}>Sort By:</label>
+          <label style={labelStyle}>Sort by:</label>
           <select
             style={selectStyle}
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
           >
-            <option value="">Select Sorting Option</option>
+            <option value="">Select sorting option</option>
             <option value="price">Price</option>
             <option value="rating">Rating</option>
           </select>
