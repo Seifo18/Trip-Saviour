@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom"; // Import useNavigate
-import CurrencySelector from "./CurrencySelector"; // Make sure to import the CurrencySelector component
-
+import CurrencySelector from "./CurrencySelector"; // Ensure to import the CurrencySelector component
 
 const ActivityF = () => {
   const [activities, setActivities] = useState([]);
@@ -11,8 +10,8 @@ const ActivityF = () => {
   const [bookedActivities, setBookedActivities] = useState([]); // Track booked activities
   const [message, setMessage] = useState(""); // Loading state
   const navigate = useNavigate(); // Initialize navigate
-  const [currency, setCurrency] = useState('USD');  const [searchTerm, setSearchTerm] = useState("");
-
+  const [currency, setCurrency] = useState('USD'); // Default to USD
+  const [searchTerm, setSearchTerm] = useState("");
 
   // Function to fetch activities
   const fetchActivities = async (sortOption) => {
@@ -21,7 +20,19 @@ const ActivityF = () => {
       const response = await axios.get(`http://localhost:3002/activities-sort`, {
         params: { sortBy: sortOption }
       });
-      setActivities(response.data);
+      const activitiesData = response.data;
+
+      // Fetch exchange rate for currency conversion
+      const exchangeRateResponse = await axios.get(`https://api.exchangerate-api.com/v4/latest/USD`);
+      const exchangeRate = exchangeRateResponse.data.rates[currency] || 1;
+
+      // Convert prices for each activity
+      const updatedActivities = activitiesData.map((activity) => ({
+        ...activity,
+        price: (activity.price * exchangeRate).toFixed(2), // Convert price to selected currency
+      }));
+
+      setActivities(updatedActivities);
     } catch (error) {
       console.error("Error fetching activities:", error);
     } finally {
@@ -29,35 +40,35 @@ const ActivityF = () => {
     }
   };
 
-  // Fetch activities on component mount or when sortBy value changes
+  // Fetch activities on component mount or when sortBy or currency value changes
   useEffect(() => {
-    fetchActivities(sortBy);  // Fetch activities when sorting changes
-  }, [sortBy]);
+    fetchActivities(sortBy);
+  }, [sortBy, currency]);
 
   // Function to handle booking
-const handleBooking = async (activityName, activityPrice) => {
-  const user = JSON.parse(localStorage.getItem("user"));
-  const username = user ? user.username : null;
-  if (!username) {
-      alert("You must be logged in to book an activity.");
-      return;
-  }
+  const handleBooking = async (activityName, activityPrice) => {
+    const user = JSON.parse(localStorage.getItem("user"));
+    const username = user ? user.username : null;
+    if (!username) {
+        alert("You must be logged in to book an activity.");
+        return;
+    }
 
-  try {
-      const response = await axios.post("http://localhost:3002/activities/book-activity", {
-          name: activityName,
-          username,
-      });
-      alert(response.data.message);
-      setActivities(prevActivities => 
-          prevActivities.map(activity => 
-              activity.name === activityName ? { ...activity, bookingOpen: false } : activity
-          )
-      );
-  } catch (error) {
-      console.error("Error booking activity:", error);
-      alert("Failed to book activity. Please check your wallet balance and try again.");
-  }
+    try {
+        const response = await axios.post("http://localhost:3002/activities/book-activity", {
+            name: activityName,
+            username,
+        });
+        alert(response.data.message);
+        setActivities(prevActivities => 
+            prevActivities.map(activity => 
+                activity.name === activityName ? { ...activity, bookingOpen: false } : activity
+            )
+        );
+    } catch (error) {
+        console.error("Error booking activity:", error);
+        alert("Failed to book activity. Please check your wallet balance and try again.");
+    }
 };
 
   // Inline styles for a professional, modern look
@@ -93,6 +104,7 @@ const handleBooking = async (activityName, activityPrice) => {
     cursor: "pointer",
     backgroundColor: "#fff",
     boxShadow: "0 2px 8px rgba(0, 0, 0, 0.05)",
+    width: "250px", // Set a fixed width for consistency
   };
 
   const activitiesListStyle = {
@@ -141,6 +153,11 @@ const handleBooking = async (activityName, activityPrice) => {
   return (
     <div style={containerStyle}>
       <h1 style={headerStyle}>Upcoming Activities</h1>
+      
+      {/* Currency Selector */}
+      <div style={sortContainerStyle}>
+      <CurrencySelector onCurrencyChange={setCurrency} /> 
+      </div>
 
       {/* Dropdown for sorting */}
       <div style={sortContainerStyle}>
@@ -158,7 +175,7 @@ const handleBooking = async (activityName, activityPrice) => {
       </div>
 
       <div style={activitiesListStyle}>
-      {activities.filter(activity => !activity.isFlagged).map((activity)=> (
+        {activities.filter(activity => !activity.isFlagged).map((activity) => (
           <div
             key={activity._id}
             style={activityCardStyle}
@@ -188,7 +205,7 @@ const handleBooking = async (activityName, activityPrice) => {
               <strong>Special Discounts:</strong> {activity.specialDiscounts || "N/A"}
             </p>
             <button
-            onClick={() => handleBooking(activity.name)}
+              onClick={() => handleBooking(activity.name)}
               style={{ marginTop: "10px", padding: "10px 20px", fontSize: "16px" }}
               disabled={!activity.bookingOpen} // Disable if already booked
             >
