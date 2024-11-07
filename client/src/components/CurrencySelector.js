@@ -1,7 +1,7 @@
 // src/components/CurrencySelector.js
 import React, { useState } from 'react';
 
-const CurrencySelector = ({ onCurrencyChange }) => {
+const CurrencySelector = ({ onCurrencyChange , selectedCurrency }) => {
     const [currency, setCurrency] = useState('USD');
 
     const handleCurrencyChange = (event) => {
