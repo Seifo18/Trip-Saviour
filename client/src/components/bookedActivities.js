@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState, useEffect } from "react";
 import axios from "axios";
 
 const BookedActivities = () => {
@@ -8,17 +8,29 @@ const BookedActivities = () => {
 
   useEffect(() => {
     const fetchBookedActivities = async () => {
-        try{
-        const response = await axios.get(`http://localhost:3002/activities/booked`);
-        console.log("API Response:", response.data);
-        setBookedActivities(response.data);
-        } catch (error) {
-          console.error("Error fetching booked activities:", error);
-          setError("Could not fetch booked activities");
-        } finally {
+      try {
+        const user = JSON.parse(localStorage.getItem("user"));
+        if (!user) {
+          setError("No username found in local storage");
           setLoading(false);
+          return;
         }
-      };
+
+        const response = await axios.get("http://localhost:3002/activities");
+
+        // Filter activities for the logged-in user
+        const filteredActivities = response.data.filter(activity => 
+          activity.bookedBy.includes(user.username)
+        );
+
+        setBookedActivities(filteredActivities);
+      } catch (error) {
+        console.error("Error fetching booked activities:", error);
+        setError("Could not fetch booked activities");
+      } finally {
+        setLoading(false);
+      }
+    };
 
     fetchBookedActivities();
   }, []);
@@ -49,9 +61,12 @@ const BookedActivities = () => {
                   <strong>Price:</strong> ${activity.price}
                 </p>
                 <p className="card-text">
+                  <strong>Category:</strong> {activity.category}
+                </p>
+                <p className="card-text">
                   <strong>Rating:</strong> {activity.rating} / 5
                 </p>
-                <p className="card-text">{activity.details || "No details available."}</p>
+                <p className="card-text">{activity.specialDiscounts || "No special discounts available."}</p>
               </div>
             </div>
           </div>
