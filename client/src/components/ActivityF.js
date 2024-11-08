@@ -72,30 +72,34 @@ const ActivityF = () => {
   };
 
   // Function to handle booking
-  const handleBooking = async (activityName, activityPrice) => {
+  const handleBooking = async (activityName) => {
     const user = JSON.parse(localStorage.getItem("user"));
     const username = user ? user.username : null;
+
     if (!username) {
-        alert("You must be logged in to book an activity.");
-        return;
+      alert("You must be logged in to book an activity.");
+      return;
     }
 
     try {
-        const response = await axios.post("http://localhost:3002/activities/book-activity", {
-            name: activityName,
-            username,
-        });
-        alert(response.data.message);
-        setActivities(prevActivities => 
-            prevActivities.map(activity => 
-                activity.name === activityName ? { ...activity, bookingOpen: false } : activity
-            )
-        );
+      const response = await axios.post("http://localhost:3002/activities/book-activity", {
+        name: activityName,
+        username,
+      });
+
+      alert(response.data.message);
+      setActivities(prevActivities => 
+        prevActivities.map(activity => 
+          activity.name === activityName 
+            ? { ...activity, bookedBy: [...(activity.bookedBy || []), username] }
+            : activity
+        )
+      );
     } catch (error) {
-        console.error("Error booking activity:", error);
-        alert("Failed to book activity. Please check your wallet balance and try again.");
+      console.error("Error booking activity:", error);
+      alert("Failed to book activity. Please try again.");
     }
-};
+  };
 
   // Inline styles for a professional, modern look
   const containerStyle = {
@@ -199,52 +203,65 @@ const ActivityF = () => {
       </div>
 
       <div style={activitiesListStyle}>
-        {filteredActivities.filter(activity => !activity.isFlagged).map((activity) => (
-          <div
-            key={activity._id}
-            style={activityCardStyle}
-            onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.05)")}
-            onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
-          >
-            <h3 style={titleStyle}>{activity.name}</h3>
-            <p style={detailStyle}>
-              <strong>Location:</strong> {activity.location}
-            </p>
-            <p style={detailStyle}>
-              <strong>Date:</strong> {new Date(activity.date).toDateString()}
-            </p>
-            <p style={detailStyle}>
-              <strong>Time:</strong> {activity.time}
-            </p>
-            <p style={priceStyle}>
+        {filteredActivities.filter(activity => !activity.isFlagged).map((activity) => {
+          const user = JSON.parse(localStorage.getItem("user"));
+          const username = user ? user.username : null;
+          const isBookedByUser = activity.bookedBy?.includes(username);
+
+          return (
+            <div
+              key={activity._id}
+              style={activityCardStyle}
+              onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.05)")}
+              onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
+            >
+              <h3 style={titleStyle}>{activity.name}</h3>
+              <p style={detailStyle}>
+                <strong>Location:</strong> {activity.location}
+              </p>
+              <p style={detailStyle}>
+                <strong>Date:</strong> {new Date(activity.date).toDateString()}
+              </p>
+              <p style={detailStyle}>
+                <strong>Time:</strong> {activity.time}
+              </p>
+              <p style={priceStyle}>
             <strong>Price:</strong>{" "}
             {activity.convertedPrice
-    ? `${activity.convertedPrice} ${currency}`
-    : `${activity.price} USD (Conversion Failed)`}
+              ? `${activity.convertedPrice} ${currency}`
+              : `${activity.price} USD (Conversion Failed)`}
+            </p>
+              <p style={detailStyle}>
+                <strong>Rating:</strong> {activity.rating}/5
+              </p>
+              <p style={detailStyle}>
+                <strong>Category:</strong> {activity.category}
+              </p>
+              <p style={detailStyle}>
+                <strong>Special Discounts:</strong> {activity.specialDiscounts || "N/A"}
+              </p>
 
-            </p>
-            <p style={detailStyle}>
-              <strong>Rating:</strong> {activity.rating}/5
-            </p>
-            <p style={detailStyle}>
-              <strong>Category:</strong> {activity.category}
-            </p>
-            <p style={detailStyle}>
-              <strong>Special Discounts:</strong> {activity.specialDiscounts || "N/A"}
-            </p>
-
-             {/* Add the ShareLink component here for each activity */}
-             <ShareLink type="activity" id={activity._id} />
-             
-            <button
-              onClick={() => handleBooking(activity.name)}
-              style={{ marginTop: "10px", padding: "10px 20px", fontSize: "16px" }}
-              disabled={!activity.bookingOpen} // Disable if already booked
-            >
-              {!activity.bookingOpen ? "Booked" : "Book Now"}
-            </button>
-          </div>
-        ))}
+              <ShareLink type="activity" id={activity._id} />
+              
+              <button
+                onClick={() => handleBooking(activity.name)}
+                style={{
+                  marginTop: "10px",
+                  padding: "10px 20px",
+                  fontSize: "16px",
+                  backgroundColor: isBookedByUser ? "#6c757d" : "#007bff",
+                  color: "#fff",
+                  border: "none",
+                  borderRadius: "5px",
+                  cursor: isBookedByUser ? "not-allowed" : "pointer",
+                }}
+                disabled={isBookedByUser}
+              >
+                {isBookedByUser ? "Booked" : "Book Now"}
+              </button>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

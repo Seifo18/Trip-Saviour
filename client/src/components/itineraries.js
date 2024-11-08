@@ -285,11 +285,13 @@ const Itineraries = () => {
 
       {/* Display Filtered Itineraries */}
       <ul style={itineraryListStyle}>
-        {nonFlaggedItineraries.length > 0 ? (
-          nonFlaggedItineraries.map((itinerary) => (
-            // Add language filter
-            (itinerary.languageOfTour && itinerary.languageOfTour.includes(language)) && (
-              <li key={itinerary._id} style={itineraryItemStyle}>
+        {nonFlaggedItineraries.map((itinerary) => {
+          const user = JSON.parse(localStorage.getItem("user"));
+          const username = user ? user.username : null;
+          const isBookedByUser = itinerary.bookedBy.includes(username);
+
+          return (
+            <li key={itinerary._id} style={itineraryItemStyle}>
                 <h3 style={itineraryTitleStyle}>Itinerary</h3>
                 <p style={itineraryDetailStyle}>
                   <strong>Tour Guide ID:</strong> {String(itinerary.tourGuideId) || 'N/A'}
@@ -328,22 +330,19 @@ const Itineraries = () => {
                   marginTop: "10px",
                   padding: "10px 20px",
                   fontSize: "16px",
-                  backgroundColor: itinerary.booked ? "#6c757d" : "#007bff",
+                  backgroundColor: isBookedByUser ? "#6c757d" : "#007bff",
                   color: "#fff",
                   border: "none",
                   borderRadius: "5px",
-                  cursor: itinerary.booked ? "not-allowed" : "pointer",
+                  cursor: isBookedByUser ? "not-allowed" : "pointer",
                 }}
-                disabled={itinerary.booked} // Disable if already booked
+                disabled={isBookedByUser} // Disable if already booked
               >
-                {itinerary.booked ? "Booked" : "Book Now"}
+                {isBookedByUser ? "Booked" : "Book Now"}
               </button>
               </li>
-            )
-          ))
-        ) : (
-          <p>No itineraries found.</p>
-        )}
+          );
+        })}
       </ul>
     </div>
   );
