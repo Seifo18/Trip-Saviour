@@ -7,44 +7,69 @@ import ShareLink from "./ShareLink"; // Import the ShareLink component
 const ActivityF = () => {
   const [activities, setActivities] = useState([]);
   const [sortBy, setSortBy] = useState("");
+  const [filteredActivities, setFilteredActivities] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [bookedActivities, setBookedActivities] = useState([]); // Track booked activities
   const [message, setMessage] = useState(""); // Loading state
   const navigate = useNavigate(); // Initialize navigate
   const [currency, setCurrency] = useState('USD'); // Default to USD
   const [searchTerm, setSearchTerm] = useState("");
 
-  // Function to fetch activities
-  const fetchActivities = async (sortOption) => {
-    setLoading(true);
+  useEffect(() => {
+    const fetchActivities = async () => {
+      try {
+        const response = await axios.get("http://localhost:3002/activities");
+        if (response.data) {
+          const filtered = response.data.filter((activity) => activity.isArchived !== true).map((activity) => ({
+            ...activity,
+            convertedPrice: activity.price, 
+          }));
+          setActivities(filtered);
+          setFilteredActivities(filtered);
+        } else {
+          setError("No activities found.");
+        }
+      } catch (err) {
+        setError("Error fetching activities. Please try again later.");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchActivities();
+  }, []);
+
+  const handleCurrencyChange = async (selectedCurrency) => {
+    setCurrency(selectedCurrency);
+
     try {
-      const response = await axios.get(`http://localhost:3002/activities-sort`, {
-        params: { sortBy: sortOption }
-      });
-      const activitiesData = response.data;
+      const exchangeRateResponse = await axios.get("https://api.exchangerate-api.com/v4/latest/USD");
+      const exchangeRate = exchangeRateResponse.data.rates[selectedCurrency] || 1;
 
-      // Fetch exchange rate for currency conversion
-      const exchangeRateResponse = await axios.get(`https://api.exchangerate-api.com/v4/latest/USD`);
-      const exchangeRate = exchangeRateResponse.data.rates[currency] || 1;
-
-      // Convert prices for each activity
-      const updatedActivities = activitiesData.map((activity) => ({
+      const updatedActivities = activities.map((activity) => ({
         ...activity,
-        price: (activity.price * exchangeRate).toFixed(2), // Convert price to selected currency
+        convertedPrice: (activity.price * exchangeRate).toFixed(2), 
       }));
 
-      setActivities(updatedActivities);
-    } catch (error) {
-      console.error("Error fetching activities:", error);
-    } finally {
-      setLoading(false);
+      setFilteredActivities(updatedActivities);
+    } catch (err) {
+      console.error("Failed to fetch exchange rate", err);
     }
   };
 
-  // Fetch activities on component mount or when sortBy or currency value changes
-  useEffect(() => {
-    fetchActivities(sortBy);
-  }, [sortBy, currency]);
+
+  const handleSortChange = (e) => {
+    const selectedSort = e.target.value;
+    setSortBy(selectedSort);
+
+    let sortedActivities = [...filteredActivities];
+    if (selectedSort === "price") {
+      sortedActivities.sort((a, b) => a.convertedPrice - b.convertedPrice);  // Sort by price
+    } else if (selectedSort === "rating") {
+      sortedActivities.sort((a, b) => b.rating - a.rating);  // Sort by rating
+    }
+    setFilteredActivities(sortedActivities);
+  };
 
   // Function to handle booking
   const handleBooking = async (activityName, activityPrice) => {
@@ -152,13 +177,11 @@ const ActivityF = () => {
   if (!loading && activities.length === 0) return <div style={containerStyle}>No activities available at the moment.</div>;
 
   return (
-    <div style={containerStyle}>
-      <h1 style={headerStyle}>Upcoming Activities</h1>
-      
+    <div style={{ padding: "20px" }}>
+      <h2>Available Activities</h2>
+
       {/* Currency Selector */}
-      <div style={sortContainerStyle}>
-      <CurrencySelector onCurrencyChange={setCurrency} /> 
-      </div>
+      <CurrencySelector onCurrencyChange={handleCurrencyChange} />
 
       {/* Dropdown for sorting */}
       <div style={sortContainerStyle}>
@@ -166,7 +189,7 @@ const ActivityF = () => {
           <select
             style={selectStyle}
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
+            onChange={handleSortChange}
           >
             <option value="">Sort activities by</option>
             <option value="price">Price (Low to High)</option>
@@ -176,7 +199,7 @@ const ActivityF = () => {
       </div>
 
       <div style={activitiesListStyle}>
-        {activities.filter(activity => !activity.isFlagged).map((activity) => (
+        {filteredActivities.filter(activity => !activity.isFlagged).map((activity) => (
           <div
             key={activity._id}
             style={activityCardStyle}
@@ -194,7 +217,11 @@ const ActivityF = () => {
               <strong>Time:</strong> {activity.time}
             </p>
             <p style={priceStyle}>
-              <strong>Price:</strong> ${activity.price}
+            <strong>Price:</strong>{" "}
+            {activity.convertedPrice
+    ? `${activity.convertedPrice} ${currency}`
+    : `${activity.price} USD (Conversion Failed)`}
+
             </p>
             <p style={detailStyle}>
               <strong>Rating:</strong> {activity.rating}/5
