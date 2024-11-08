@@ -1,0 +1,155 @@
+import React, { useState } from "react";
+
+export default function BookTransportation() {
+  const [formData, setFormData] = useState({ city: "" });
+  const [loading, setLoading] = useState(false);
+  const [transportationOptions, setTransportationOptions] = useState([]);
+  const [bookingMessages, setBookingMessages] = useState({});
+
+  // Handle form input changes
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+  };
+
+  // Generate a unique booking ID
+  const generateBookingID = () => {
+    const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    let bookingID = "";
+    for (let i = 0; i < 7; i++) {
+      bookingID += characters.charAt(
+        Math.floor(Math.random() * characters.length)
+      );
+    }
+    return bookingID;
+  };
+
+  // Handle booking action
+  const handleBook = (transportId) => {
+    if (!bookingMessages[transportId]) {
+      const bookingID = generateBookingID();
+      setBookingMessages((prevMessages) => ({
+        ...prevMessages,
+        [transportId]: `IMPORTANT: Save your booking ID: ${bookingID}`,
+      }));
+    }
+  };
+
+  // Simulate fetching data after form submission
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setLoading(true);
+
+    // Simulate loading for 2 seconds
+    setTimeout(() => {
+      const dummyData = [
+        { id: 1, type: "Car", company: "City Rides", price: "100" },
+        { id: 2, type: "Bus", company: "Shuttle Express", price: "120" },
+        { id: 3, type: "Shuttle", company: "Quick Transport", price: "90" },
+        { id: 4, type: "Car", company: "Urban Drive", price: "133" },
+        { id: 5, type: "Bus", company: "Local Travel", price: "60" },
+        { id: 6, type: "Shuttle", company: "Airport Connect", price: "75" },
+      ];
+
+      // Update transportation options with the entered city name
+      const updatedOptions = dummyData.map((option) => ({
+        ...option,
+        city: formData.city,
+      }));
+
+      setTransportationOptions(updatedOptions);
+      setLoading(false);
+    }, 2000);
+  };
+
+  return (
+    <div style={{ maxWidth: "600px", margin: "0 auto", fontFamily: "Arial" }}>
+      <h2>Book Your Transportation</h2>
+      <form onSubmit={handleSubmit} style={{ marginBottom: "20px" }}>
+        <label>
+          City:
+          <input
+            type="text"
+            name="city"
+            value={formData.city}
+            onChange={handleChange}
+            required
+            style={{
+              margin: "0 10px",
+              padding: "8px",
+              borderRadius: "4px",
+              border: "1px solid #ccc",
+            }}
+          />
+        </label>
+        <button
+          type="submit"
+          style={{
+            padding: "8px 16px",
+            borderRadius: "4px",
+            border: "none",
+            backgroundColor: "#4CAF50",
+            color: "#fff",
+            cursor: "pointer",
+          }}
+        >
+          Search
+        </button>
+      </form>
+
+      {loading ? (
+        <p style={{ textAlign: "center" }}>Loading transportation options...</p>
+      ) : (
+        transportationOptions.length > 0 && (
+          <div>
+            <h3>Available Transportation in {formData.city}</h3>
+            <div
+              style={{ display: "flex", flexDirection: "column", gap: "10px" }}
+            >
+              {transportationOptions.map((option) => (
+                <div
+                  key={option.id}
+                  style={{
+                    border: "1px solid #ccc",
+                    borderRadius: "8px",
+                    padding: "15px",
+                    boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
+                  }}
+                >
+                  <h4>{option.type}</h4>
+                  <p>
+                    <strong>Company:</strong> {option.company}
+                  </p>
+                  <p>
+                    <strong>City:</strong> {option.city}
+                  </p>
+                  <p>
+                    <strong>Price weekly:</strong> ${option.price} USD
+                  </p>
+                  <button
+                    onClick={() => handleBook(option.id)}
+                    style={{
+                      padding: "8px 12px",
+                      borderRadius: "4px",
+                      border: "none",
+                      backgroundColor: "#008CBA",
+                      color: "#fff",
+                      cursor: "pointer",
+                    }}
+                  >
+                    Book Now
+                  </button>
+                  {bookingMessages[option.id] && (
+                    <p style={{ color: "red", fontWeight: "bold" }}>
+                      {bookingMessages[option.id]}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      )}
+    </div>
+  );
+}

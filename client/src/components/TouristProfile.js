@@ -6,6 +6,7 @@ import travel1 from "../images/image_1.jpeg";
 import travel2 from "../images/image_2.jpeg";
 import travel3 from "../images/image3.jpeg";
 import travel4 from "../images/image_4.jpeg";
+import PreferenceDropdown from "./tourist-guest/PreferenceDropdown";
 
 const TouristProfile = () => {
   const navigate = useNavigate();
@@ -14,53 +15,62 @@ const TouristProfile = () => {
   const [wallet, setWallet] = useState(0); // Assuming wallet state is available
   const [loyaltyPoints, setLoyaltyPoints] = useState(0); // Assuming loyalty points are fetched initially
   const [level, setLevel] = useState(1); // Tourist level
-  const {_id , username, email, nationality, mobileNumber, work_status } = location.state || {
-    _id: "" ,
-    username: "", // Mock data
-    email: "", // Mock data
-    nationality: "", // Mock data
-    mobileNumber: "", // Mock data
-    work_status: "", // Mock data
+  const { _id, username, email, nationality, mobileNumber, work_status } =
+    location.state || {
+      _id: "",
+      username: "", // Mock data
+      email: "", // Mock data
+      nationality: "", // Mock data
+      mobileNumber: "", // Mock data
+      work_status: "", // Mock data
+    };
+
+  // Handle account deletion request
+  const handleAccountDeletionRequest = async () => {
+    try {
+      await axios.post("http://localhost:3002/request-account-deletion", {
+        userId: _id,
+      });
+      setMessage("Account deletion request sent successfully."); // Set success message
+    } catch (error) {
+      console.error("Error sending deletion request:", error);
+      setMessage("Failed to send request. Please try again.");
+    }
+  };
+  const handleRedeemPoints = async () => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user"));
+      const username = user?.username;
+
+      if (!username) {
+        return alert("User not found.");
+      }
+
+      const response = await axios.post(
+        "http://localhost:3002/tourist/redeem-points",
+        { username }
+      );
+
+      setMessage(response.data.message);
+      setWallet(response.data.newWalletBalance);
+      setLoyaltyPoints(response.data.remainingPoints);
+      setLevel(response.data.newlevel); // Set new level
+    } catch (error) {
+      console.error("Error redeeming points:", error);
+      setMessage("Failed to redeem points. Please try again.");
+    }
   };
 
-     // Handle account deletion request
-     const handleAccountDeletionRequest = async () => {
-      try {
-        await axios.post("http://localhost:3002/request-account-deletion", { userId: _id });
-        setMessage("Account deletion request sent successfully."); // Set success message
-      } catch (error) {
-        console.error("Error sending deletion request:", error);
-        setMessage("Failed to send request. Please try again.");
-      }
-    };
-    const handleRedeemPoints = async () => {
-      try {
-        const user = JSON.parse(localStorage.getItem("user"));
-        const username = user?.username;
-  
-        if (!username) {
-          return alert("User not found.");
-        }
-  
-        const response = await axios.post("http://localhost:3002/tourist/redeem-points", { username });
-        
-        setMessage(response.data.message);
-        setWallet(response.data.newWalletBalance);
-        setLoyaltyPoints(response.data.remainingPoints);
-        setLevel(response.data.newlevel); // Set new level
-  
-      } catch (error) {
-        console.error("Error redeeming points:", error);
-        setMessage("Failed to redeem points. Please try again.");
-      }
-    };
-
   const handleRead = () => {
-    navigate("/read-tourist-profile", { state: { username, email, nationality, mobileNumber, work_status } });
+    navigate("/read-tourist-profile", {
+      state: { username, email, nationality, mobileNumber, work_status },
+    });
   };
 
   const handleUpdate = () => {
-    navigate("/update-tourist-profile", { state: { username, email, nationality, mobileNumber, work_status } });
+    navigate("/update-tourist-profile", {
+      state: { username, email, nationality, mobileNumber, work_status },
+    });
   };
 
   const handleSearch = () => {
@@ -71,14 +81,14 @@ const TouristProfile = () => {
     navigate("/view-products"); // Corrected to match the route in App.js
   };
   const handleViewActivities = () => {
-    navigate("/view-upcoming-activities")
-  }
-  const handleViewHistoricalPlaces = () =>{
-    navigate("/view-historicalPlaces") 
-  }
+    navigate("/view-upcoming-activities");
+  };
+  const handleViewHistoricalPlaces = () => {
+    navigate("/view-historicalPlaces");
+  };
   const handleViewItenraries = () => {
-    navigate("/view-upcoming-itenraries")
-  }
+    navigate("/view-upcoming-itenraries");
+  };
   // New handlers for additional buttons
   const handleViewItinerariess = () => {
     navigate("/itineraries"); // Redirect to itineraries page
@@ -103,11 +113,11 @@ const TouristProfile = () => {
     const id = user?._id; // Get the user ID
 
     if (id) {
-        navigate("/tourist-purchases", { state: { id } });
+      navigate("/tourist-purchases", { state: { id } });
     } else {
-        alert("User ID not found.");
+      alert("User ID not found.");
     }
-};
+  };
   const handlefileComplaint = () => {
     navigate("/file-complaint"); // Redirect to the change password page
   };
@@ -117,25 +127,34 @@ const TouristProfile = () => {
     const id = user?._id;
 
     if (id) {
-        navigate("/booked-itineraries", { state: { id } });
+      navigate("/booked-itineraries", { state: { id } });
     } else {
-        alert("User ID not found.");
+      alert("User ID not found.");
     }
-};
+  };
 
-const handleViewBookedActivities = () => {
-  const user = JSON.parse(localStorage.getItem("user"));
-  const id = user?._id;
-  if (id) {
-    navigate("/booked-activities", { state: { id } });
-} else {
-    alert("User ID not found.");
-}
-};
+  const handleViewBookedActivities = () => {
+    const user = JSON.parse(localStorage.getItem("user"));
+    const id = user?._id;
+    if (id) {
+      navigate("/booked-activities", { state: { id } });
+    } else {
+      alert("User ID not found.");
+    }
+  };
 
-const handleRateCommentItineraries = () =>{
-  navigate("/rate-comment-itineraries-tourguide");
-}
+  const handleRateCommentItineraries = () => {
+    navigate("/rate-comment-itineraries-tourguide");
+  };
+  const handleBookingTransportation = () => {
+    navigate("/book-transportation"); // Redirect to the change password page
+  };
+  const handleBookingFlights = () => {
+    navigate("/book-flight"); // Redirect to the change password page
+  };
+  const handleBookingHotel = () => {
+    navigate("/book-hotel"); // Redirect to the change password page
+  };
 
   return (
     <div className={styles.container}>
@@ -148,62 +167,140 @@ const handleRateCommentItineraries = () =>{
       <div className={styles.mainContent}>
         <h3 className={styles.header}>Profile Page</h3>
         <div className={styles.buttonContainer}>
-          <button className={`${styles.btn} ${styles.btnInfo}`} onClick={handleRead}>
+          <button
+            className={`${styles.btn} ${styles.btnInfo}`}
+            onClick={handleRead}
+          >
             Read Profile
           </button>
-          <button className={`${styles.btn} ${styles.btnWarning}`} onClick={handleUpdate}>
+          <button
+            className={`${styles.btn} ${styles.btnWarning}`}
+            onClick={handleUpdate}
+          >
             Update Profile
           </button>
-          <button className={`${styles.btn} ${styles.btnSearch}`} onClick={handleSearch}>
+          <button
+            className={`${styles.btn} ${styles.btnSearch}`}
+            onClick={handleSearch}
+          >
             Search for Museums/Activities
           </button>
-          <button className={`${styles.btn} ${styles.btnProducts}`} onClick={handleViewProducts}>
+          <button
+            className={`${styles.btn} ${styles.btnProducts}`}
+            onClick={handleViewProducts}
+          >
             View Products
           </button>
-          <button className={`${styles.btn} ${styles.btnProducts}`} onClick={handleViewActivities}>
-            View Activities 
+          <button
+            className={`${styles.btn} ${styles.btnProducts}`}
+            onClick={handleViewActivities}
+          >
+            View Activities
           </button>
-          <button className={`${styles.btn} ${styles.btnProducts}`} onClick={handleViewItenraries}>
-            View Itenraries 
+          <button
+            className={`${styles.btn} ${styles.btnProducts}`}
+            onClick={handleViewItenraries}
+          >
+            View Itenraries
           </button>
-          <button className={`${styles.btn} ${styles.btnProducts}`} onClick={handleViewHistoricalPlaces}>
+          <button
+            className={`${styles.btn} ${styles.btnProducts}`}
+            onClick={handleViewHistoricalPlaces}
+          >
             View HistoricalPlaces
-          </button> {/* New button added here */}
-         
-          <button className={`${styles.btn} ${styles.btnInfo}`} onClick={handleViewItinerariess}>
+          </button>{" "}
+          {/* New button added here */}
+          <button
+            className={`${styles.btn} ${styles.btnInfo}`}
+            onClick={handleViewItinerariess}
+          >
             show Itineraries
           </button>
-          <button className={`${styles.btn} ${styles.btnProducts}`} onClick={handleViewBookedItineraries}>
-                View Booked Itineraries
-            </button>
-          <button className={`${styles.btn} ${styles.btnWarning}`} onClick={handleViewHistoricalPlacess}>
+          <button
+            className={`${styles.btn} ${styles.btnProducts}`}
+            onClick={handleViewBookedItineraries}
+          >
+            View Booked Itineraries
+          </button>
+          <button
+            className={`${styles.btn} ${styles.btnWarning}`}
+            onClick={handleViewHistoricalPlacess}
+          >
             Show Historical Places
           </button>
-          <button className={`${styles.btn} ${styles.btnSearch}`} onClick={handleViewActivitiess}>
+          <button
+            className={`${styles.btn} ${styles.btnSearch}`}
+            onClick={handleViewActivitiess}
+          >
             Show Activities
           </button>
-          <button className={`${styles.btn} ${styles.btnProducts}`} onClick={handleViewBookedActivities}>
+          <button
+            className={`${styles.btn} ${styles.btnProducts}`}
+            onClick={handleViewBookedActivities}
+          >
             View Booked Activities
-          </button> 
-          <button className={`${styles.btn} ${styles.btnWarning}`} onClick={handleChangePassword}>
+          </button>
+          <button
+            className={`${styles.btn} ${styles.btnWarning}`}
+            onClick={handleChangePassword}
+          >
             Change Password
           </button>
-          <button className={`${styles.btn} ${styles.btnWarning}`} onClick={handlefileComplaint}>
+          <button
+            className={`${styles.btn} ${styles.btnWarning}`}
+            onClick={handlefileComplaint}
+          >
             File Complaint
           </button>
-          <button className={`${styles.btn} ${styles.btnWarning}`} onClick={handleComplaints}>
+          <button
+            className={`${styles.btn} ${styles.btnWarning}`}
+            onClick={handleComplaints}
+          >
             My Complaints
           </button>
-          <button className={`${styles.btn} ${styles.btnWarning}`} onClick={handleViewPurchases}>
+          <button
+            className={`${styles.btn} ${styles.btnWarning}`}
+            onClick={handleViewPurchases}
+          >
             My Purchases
           </button>
-          <button className={`${styles.btn} ${styles.btnDanger}`} onClick={handleAccountDeletionRequest}>
+          <button
+            className={`${styles.btn} ${styles.btnDanger}`}
+            onClick={handleAccountDeletionRequest}
+          >
             Request Account Deletion
           </button>
-          <button className={`${styles.btn} ${styles.btnDanger}`} onClick={handleRateCommentItineraries}>
+          <button
+            className={`${styles.btn} ${styles.btnDanger}`}
+            onClick={handleRateCommentItineraries}
+          >
             Rate & Comment on Itineraries & Tour Guides
           </button>
-          <button className={`${styles.btn} ${styles.btnDanger}`}  onClick={handleRedeemPoints}>Redeem Points</button>
+          <button
+            className={`${styles.btn} ${styles.btnDanger}`}
+            onClick={handleRedeemPoints}
+          >
+            Redeem Points
+          </button>
+          <button
+            className={`${styles.btn} ${styles.btnDanger}`}
+            onClick={handleBookingTransportation}
+          >
+            Book Transportation
+          </button>
+          <button
+            className={`${styles.btn} ${styles.btnDanger}`}
+            onClick={handleBookingFlights}
+          >
+            Book Flight
+          </button>
+          <button
+            className={`${styles.btn} ${styles.btnDanger}`}
+            onClick={handleBookingHotel}
+          >
+            Book Hotel
+          </button>
+          <PreferenceDropdown></PreferenceDropdown>
         </div>
         {/* Display success or failure message */}
         {message && <p>{message}</p>}

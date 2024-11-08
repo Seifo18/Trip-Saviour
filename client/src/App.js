@@ -82,25 +82,25 @@ import DeleteActivity from "./components/advertiser/DeleteActivity";
 import EditActivity from "./components/advertiser/EditActivity";
 import ActivitiesView from "./components/advertiser/advertiserGetActivity";
 import ReadActivities from "./components/advertiser/ActivitiesList";
-import TermsAndConditions from './components/termsAndCond.js';
-import BookedItineraries  from './components/bookedItineraries.js';
+import TermsAndConditions from "./components/termsAndCond.js";
+import BookedItineraries from "./components/bookedItineraries.js";
 import BookedActivities from "./components/bookedActivities.js";
 import AccountDeletionRequest from "./components/deleteAcc.js";
 import FileComplaint from "./components/FileComplaint";
 import AdminFlag from "./components/ActivityandItinerary.js";
-import RateCommentItinerary from "./components/RateCommentItineraryTourguide.js"
-
+import RateCommentItinerary from "./components/RateCommentItineraryTourguide.js";
 
 import ActivityDetail from "./components/ActivityDetail";
 import HistoricalPlaceDetail from "./components/HistoricalPlaceDetail";
 import ItineraryDetail from "./components/ItineraryDetail";
 
-
-
 ///////////////////////////////////////////////////////////////////////////////////////////
-import TouristPurchases from "./components/TouristPurchases" ;
+import TouristPurchases from "./components/TouristPurchases";
 
 import CustomNavbar from "./components/CustomNavbar";
+import FlightSearch from "./components/booking/fetchFlights.js";
+import HotelSearch from "./components/booking/bookHotel.js";
+import BookTransportation from "./components/tourist-guest/bookTransportation.js";
 
 const Navigation = () => {
   const location = useLocation();
@@ -112,7 +112,6 @@ const Navigation = () => {
           <Link to="/itineraries2">Itineraries</Link> |{" "}
           <Link to="/historical-places">Historical Places</Link> |{" "}
           <Link to="/activities2">Activities</Link> |{" "}
-          
         </>
       );
     }
@@ -230,22 +229,37 @@ const App = () => {
         <Route path="/admin-delete-account" element={<AdminDeleteAccount />} />
         <Route path="/admin-login" element={<AdminLogin />} />
         <Route path="/change-password" element={<ChangePassword />} />
-        <Route path="/sellerchange-password" element={<SellerChangePassword />} />
-        <Route path="/advertiserchange-password" element={<AdvertiserChangePassword />} />
-        <Route path="/tourist-change-password" element={<TouristChangePassword />} />
-        <Route path="/tourismGovernor/changePassword" element={<TourismGovernorChangePassword />} />
+        <Route
+          path="/sellerchange-password"
+          element={<SellerChangePassword />}
+        />
+        <Route
+          path="/advertiserchange-password"
+          element={<AdvertiserChangePassword />}
+        />
+        <Route
+          path="/tourist-change-password"
+          element={<TouristChangePassword />}
+        />
+        <Route
+          path="/tourismGovernor/changePassword"
+          element={<TourismGovernorChangePassword />}
+        />
         <Route path="/admin-changepassword" element={<AdminChangePassword />} />
         <Route path="/view-itinerary" element={<ItineraryView />} />
         <Route path="/archived-products" element={<ArchivedProducts />} />
-        <Route path="/admin-flag" element={<AdminFlag/>} />
+        <Route path="/admin-flag" element={<AdminFlag />} />
         <Route path="/booked-itineraries" element={<BookedItineraries />} />
         <Route path="/activities" element={<ActivityF />} />
         <Route path="/booked-activities" element={<BookedActivities />} />
-        <Route path="/request-account-deletion" element={<AccountDeletionRequest />} />
+        <Route
+          path="/request-account-deletion"
+          element={<AccountDeletionRequest />}
+        />
         <Route
           path="/tourism-governor-login"
-          element={<TourismGovernorLogin />}
-        />
+          element={<TourismGovernorLogin />}
+        />
         <Route ////////////////////////////////////////////////////////////////
           path="/search-historical-places"
           element={<HistoricalPlacesSearch />} //ahmed
@@ -280,17 +294,22 @@ const App = () => {
           path="/read-activities" //ahmed
           element={<ReadActivities />}
         />
-
-<Route path="/file-complaint" element={<FileComplaint />} /> {/* New route for filing complaints */}
-         <Route
-          path="/tourist-purchases" 
-          element={<TouristPurchases />}
-        />
+        <Route path="/file-complaint" element={<FileComplaint />} />{" "}
+        {/* New route for filing complaints */}
+        <Route path="/tourist-purchases" element={<TouristPurchases />} />
         <Route path="/share/activity/:id" element={<ActivityDetail />} />
-        <Route path="/share/historicalPlace/:id" element={<HistoricalPlaceDetail />} />
+        <Route
+          path="/share/historicalPlace/:id"
+          element={<HistoricalPlaceDetail />}
+        />
         <Route path="/share/itinerary/:id" element={<ItineraryDetail />} />
-
-        <Route path="/rate-comment-itineraries-tourguide" element={<RateCommentItinerary />} />
+        <Route
+          path="/rate-comment-itineraries-tourguide"
+          element={<RateCommentItinerary />}
+        />
+        <Route path="/book-flight" element={<FlightSearch />} />
+        <Route path="/book-hotel" element={<HotelSearch />} />
+        <Route path="/book-transportation" element={<BookTransportation />} />
       </Routes>
     </Router>
   );
