@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom"; // Import useNavigate
 import CurrencySelector from "./CurrencySelector"; // Ensure to import the CurrencySelector component
+import ShareLink from "./ShareLink"; // Import the ShareLink component
 
 const ActivityF = () => {
   const [activities, setActivities] = useState([]);
@@ -204,6 +205,10 @@ const ActivityF = () => {
             <p style={detailStyle}>
               <strong>Special Discounts:</strong> {activity.specialDiscounts || "N/A"}
             </p>
+
+             {/* Add the ShareLink component here for each activity */}
+             <ShareLink type="activity" id={activity._id} />
+             
             <button
               onClick={() => handleBooking(activity.name)}
               style={{ marginTop: "10px", padding: "10px 20px", fontSize: "16px" }}

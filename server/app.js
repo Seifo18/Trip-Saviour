@@ -7,7 +7,7 @@ const formidable = require('formidable');
 const path = require('path');
 const bodyParser = require("body-parser");
 
-
+require('dotenv').config();
 const fs = require('fs');
 
 ///////////////////////////////////////////////////////////////////////////////////////
@@ -112,12 +112,64 @@ const SellerModel = require('./models/Seller.js');
 const Activity = require("./models/Activity.js"); 
 const AccountDeletionRequest = require ("./models/RequestDelete.js");
 const Tourist = require('./models/Tourist.js');
+
+
 /////MAYA's///////////
 const currencyController = require("./controllers/currencyController");
 app.get("/api/convert-currency", currencyController.convertCurrency);
 
 const complaintController = require("./controllers/complaintController");
 app.post('/api/file-complaint', complaintController.fileComplaint);
+
+const shareController = require('./controllers/shareController');
+app.get('/api/share/:type/:id', shareController.generateShareLink);
+app.post('/api/share/email', shareController.sendShareEmail);
+
+
+const Itinerary = require('./models/Itinerary');
+// In your backend routes file (e.g., `itineraries.js` or `app.js`)
+app.get('/itineraries/:id', async (req, res) => {
+  try {
+    const itinerary = await Itinerary.findById(req.params.id);
+    if (!itinerary) {
+      return res.status(404).json({ message: 'Itinerary not found' });
+    }
+    res.json(itinerary);
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to retrieve itinerary' });
+  }
+});
+
+
+
+const HistoricalPlace = require('./models/HistoricalPlace');
+// In your backend routes file (e.g., `historicalPlaces.js` or `app.js`)
+app.get('/historical-places/:id', async (req, res) => {
+  try {
+    const historicalPlace = await HistoricalPlace.findById(req.params.id);
+    if (!historicalPlace) {
+      return res.status(404).json({ message: 'Historical place not found' });
+    }
+    res.json(historicalPlace);
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to retrieve historical place' });
+  }
+});
+
+
+//const Activity = require('./models/Activity'); // Adjust this path as needed
+// Get an activity by ID
+app.get('/activities/:id', async (req, res) => {
+  try {
+    const activity = await Activity.findById(req.params.id);
+    if (!activity) {
+      return res.status(404).json({ message: 'Activity not found' });
+    }
+    res.json(activity);
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to retrieve activity' });
+  }
+});
 
 
 // ================== Ahmed Routes =========================//

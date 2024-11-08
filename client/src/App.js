@@ -91,6 +91,12 @@ import AdminFlag from "./components/ActivityandItinerary.js";
 import RateCommentItinerary from "./components/RateCommentItineraryTourguide.js"
 
 
+import ActivityDetail from "./components/ActivityDetail";
+import HistoricalPlaceDetail from "./components/HistoricalPlaceDetail";
+import ItineraryDetail from "./components/ItineraryDetail";
+
+
+
 ///////////////////////////////////////////////////////////////////////////////////////////
 import TouristPurchases from "./components/TouristPurchases" ;
 
@@ -280,6 +286,9 @@ const App = () => {
           path="/tourist-purchases" 
           element={<TouristPurchases />}
         />
+        <Route path="/share/activity/:id" element={<ActivityDetail />} />
+        <Route path="/share/historicalPlace/:id" element={<HistoricalPlaceDetail />} />
+        <Route path="/share/itinerary/:id" element={<ItineraryDetail />} />
 
         <Route path="/rate-comment-itineraries-tourguide" element={<RateCommentItinerary />} />
       </Routes>

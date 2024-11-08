@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import CurrencySelector from "./CurrencySelector"; // Import CurrencySelector component
+import ShareLink from "./ShareLink"; // Import the ShareLink component
 
 const Itineraries = () => {
   const [itineraries, setItineraries] = useState([]);
@@ -317,6 +318,10 @@ const Itineraries = () => {
                 <p style={itineraryDetailStyle}>
                   <strong>Rating:</strong> {itinerary.rating !== undefined ? itinerary.rating : 'N/A'}
                 </p>
+
+                {/* Add the ShareLink component here for each itinerary */}
+              <ShareLink type="itinerary" id={itinerary._id} />
+              
                 <button
                 onClick={() => handleItineraryBooking(itinerary.Itinerary_Name)}
                 style={{

@@ -1,6 +1,11 @@
 // src/historicalPlaces.js
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import ShareLink from "./ShareLink"; // Import the ShareLink component
+
+
+
+
 
 const HistoricalPlacess = () => {
   const [historicalPlaces, setHistoricalPlaces] = useState([]);
@@ -113,6 +118,8 @@ const HistoricalPlacess = () => {
             <p><strong>Category:</strong> {place.category}</p>
             <p><strong>Pictures:</strong> {place.pictures.join(", ")}</p>
             <p><strong>Date:</strong> {place.date_time ? new Date(place.date_time).toLocaleDateString() : 'N/A'}</p>
+             {/* Add ShareLink component here for each historical place */}
+             <ShareLink type="historicalPlace" id={place._id} />
           </li>
         ))}
       </ul>
