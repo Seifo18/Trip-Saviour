@@ -7,12 +7,12 @@ const ViewProducts = () => {
   const [filteredProducts, setFilteredProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [currency, setCurrency] = useState('USD');  const [searchTerm, setSearchTerm] = useState("");
+  const [currency, setCurrency] = useState('USD');  // Default to USD
+  const [searchTerm, setSearchTerm] = useState("");
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
-
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -41,18 +41,13 @@ const ViewProducts = () => {
   const handleCurrencyChange = async (selectedCurrency) => {
     setCurrency(selectedCurrency);
 
-    const updatedProducts = await Promise.all(
-      products.map(async (product) => {
-        const response = await axios.get(`http://localhost:3002/api/convert-currency`, {
-          params: {
-            baseCurrency: 'EGP', // Default base currency
-            targetCurrency: selectedCurrency,
-            amount: product.Price,
-          },
-        });
-        return { ...product, convertedPrice: response.data.convertedAmount };
-      })
-    );
+    const exchangeRateResponse = await axios.get(`https://api.exchangerate-api.com/v4/latest/USD`);
+    const exchangeRate = exchangeRateResponse.data.rates[selectedCurrency] || 1;
+
+    const updatedProducts = products.map((product) => ({
+      ...product,
+      convertedPrice: (product.Price * exchangeRate).toFixed(2)  // Convert price to selected currency
+    }));
 
     setFilteredProducts(updatedProducts);
   };
@@ -208,13 +203,18 @@ const ViewProducts = () => {
         ) : (
           filteredProducts.map((product, index) => (
             <div key={product._id} style={productCardStyle}>
-        {product.Picture && (
-          <img src={`http://localhost:3002/${product.Picture}`} alt={product.Name} style={productImageStyle} />
-        )}
-        
+              {product.Picture && (
+                <img src={`http://localhost:3002/${product.Picture}`} alt={product.Name} style={productImageStyle} />
+              )}
+              
               <h3 style={productTextStyle}>{product.Name}</h3>
               <p>{product.Description || "No description available"}</p>
-              <p><strong>Price:</strong> {product.convertedPrice ? product.convertedPrice.toFixed(2) : product.Price.toFixed(2)} {currency}</p>
+              <p>
+                <strong>Price:</strong> 
+                {product.convertedPrice ? 
+                    `${product.convertedPrice} ${currency}` : 
+                    `${product.Price} EGP (Conversion Failed)`}
+              </p>
               <p><strong>Seller ID:</strong> {product.sellerId || "Unknown"}</p>
               <p><strong>Ratings:</strong> {product.Ratings ? `${product.Ratings} / 5` : "No ratings"}</p>
               <p><strong>Reviews:</strong> {product.Reviews || "No reviews"}</p>
@@ -237,7 +237,9 @@ const ViewProducts = () => {
           <div style={overlayStyle} onClick={() => setShowModal(false)}></div>
           <div style={modalStyle}>
             <h3>Confirm Purchase</h3>
-            <p>Are you sure you want to purchase {selectedProduct.Name}?</p>
+            <p>
+              Are you sure you want to purchase {selectedProduct?.Name} (x{selectedProduct?.selectedQuantity})?
+            </p>
             <button onClick={handleConfirmPurchase}>Confirm</button>
             <button onClick={() => setShowModal(false)}>Cancel</button>
           </div>
