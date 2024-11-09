@@ -53,7 +53,13 @@ const TouristSchema = new mongoose.Schema({
         type: Number,
         default: 0
       },
-
+        ratedProducts: [
+            {
+                product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' },
+                rating: { type: Number }
+            }
+        ],
+     
        purchasedItems: [{
         product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' },
         quantity: { type: Number, default: 1 } // Track quantity of each purchased item
@@ -67,9 +73,9 @@ const TouristSchema = new mongoose.Schema({
   bookedActivities: [{
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Activity'  // Reference to the Activity model
-}],
+}]
 
-    attendedActivities: [{type : mongoose.Schema.Types.ObjectId,ref:'Activity'}] 
+   
       
 }, {collection:'Tourists'});
 

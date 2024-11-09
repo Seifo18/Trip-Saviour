@@ -96,7 +96,7 @@ const ActivityF = () => {
         )
       );
     } catch (error) {
-      console.error("Error booking activity:", error);
+      console.error("Error booking activity:", error.message);
       alert("Failed to book activity. Please try again.");
     }
   };

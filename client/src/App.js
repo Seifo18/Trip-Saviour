@@ -93,6 +93,7 @@ import AccountDeletionRequest from './components/deleteAcc.js';
 import ActivityDetail from "./components/ActivityDetail";
 import HistoricalPlaceDetail from "./components/HistoricalPlaceDetail";
 import ItineraryDetail from "./components/ItineraryDetail";
+import AttendedActivities from "./components/TouristAttendedActivities.js"
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 import TouristPurchases from "./components/TouristPurchases";
@@ -312,6 +313,8 @@ const App = () => {
         <Route path="/book-flight" element={<FlightSearch />} />
         <Route path="/book-hotel" element={<HotelSearch />} />
         <Route path="/book-transportation" element={<BookTransportation />} />
+        <Route path="/attended-activites" element={<AttendedActivities />} />
+        
       </Routes>
     </Router>
   );

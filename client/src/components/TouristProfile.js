@@ -149,6 +149,17 @@ const TouristProfile = () => {
     navigate("/book-hotel"); // Redirect to the change password page
   };
 
+const handleAttendedActivities = () => {
+  const user = JSON.parse(localStorage.getItem("user"));
+  const id = user?._id; // Get the user ID
+
+  if (id) {
+      navigate("/attended-activites", { state: { id } });
+  } else {
+      alert("User ID not found.");
+  }
+}
+
   return (
     <div className={styles.container}>
       <div className={styles.imageColumn}>
@@ -295,6 +306,11 @@ const TouristProfile = () => {
           </button>
           <PreferenceDropdown></PreferenceDropdown>
         </div>
+        
+          <button className={`${styles.btn} ${styles.btnWarning}`} onClick={handleAttendedActivities}>
+            Attended Activities
+          </button>
+
         {/* Display success or failure message */}
         {message && <p>{message}</p>}
       </div>

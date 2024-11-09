@@ -2515,23 +2515,108 @@ app.post('/tourist/purchase', async (req, res) => {
   }
 });
 
-app.get('/tourist/attendedActivities/:id' , async (req,res) => {
-  
-  try{
-    const touristActivities = await TouristModel.findById(req.params.id)
-    .populate('attendedActivities') ;
 
-    if(!touristActivities){
-      res.status(400).json({message : "No activities found"}) ;
+app.get('/tourist/attendedActivities/:id', async (req, res) => {
+  try {
+    // Retrieve the tourist's activities and populate the bookedActivities field
+    const tourist = await TouristModel.findById(req.params.id).populate('bookedActivities');
+    
+    // Debugging statements
+    console.log("Tourist:", tourist);
+    if (tourist) {
+      console.log("bookedActivities:", tourist.bookedActivities);
     }
 
-    res.status(200).json(touristActivities.attendedActivities) ;
+    if (!tourist) {
+      return res.status(400).json({ message: "Tourist not found" });
+    }
+    
+    if (!tourist.bookedActivities || tourist.bookedActivities.length === 0) {
+      return res.status(400).json({ message: "No booked activities found" });
+    }
+
+    // Get the current date (midnight to make date-only comparison easier)
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    // Filter bookedActivities to find those where the date has passed
+    const attendedActivities = tourist.bookedActivities.filter(activity => {
+      const activityDate = new Date(activity.date); // assuming activity has a date field
+      activityDate.setHours(0, 0, 0, 0);
+      return activityDate < today; // check if the activity date is in the past
+    });
+
+    // Update the tourist's attendedActivities in the database
+    tourist.attendedActivities = attendedActivities;
+    await tourist.save();
+
+    // Send the attended activities as a response
+    res.status(200).json(attendedActivities);
+  } catch (error) {
+    console.error("Error:", error);
+    res.status(500).json({ message: error.message });
   }
-  catch(error){
-    res.status(500).json({message : error.message}) ;
+});
+
+
+
+
+
+app.post('/tourists/rateActivityAttended/:touristId', async (req, res) => {
+
+  const { activityId , rating } = req.body ;
+
+  if (typeof rating !== 'number' || rating < 1 || rating > 5) {
+    return res.status(400).json({ message: "Invalid rating value. Rating must be a number between 1 and 5." });
+  }
+    try {
+      // Find the activity and update its ratings
+      const activity = await ActivityModel.findById(activityId);
+      if (!activity) {
+          return res.status(404).json({ message: "Activity not found" });
+      }
+
+      // Push the new rating to the AllRating array
+      activity.AllRatings.push(rating);
+
+      // Update the average rating
+      const totalRatings = activity.AllRatings.reduce((acc, curr) => acc + curr, 0);
+      activity.rating = totalRatings / activity.AllRatings.length; // Calculate new average
+
+      // Save the updated activity
+      await activity.save();
+
+      return res.status(200).json(activity); // Respond with the updated activity
+  } catch (error) {
+      console.error(error);
+      return res.status(500).json({ message: 'Server error' });
+  }
   }
 
-})
+) ;
+
+app.post('/tourists/commentActivity/:touristId', async (req, res) => {
+  const { activityId, comment } = req.body; // Get product ID and rating from the request body
+
+  try {
+      // Find the product and update its ratings
+      const activity = await ActivityModel.findById(activityId);
+      if (!activity) {
+          return res.status(404).json({ message: "Activity not found" });
+      }
+
+      // Push the new rating to the AllRating array
+      activity.comments.push(comment);
+
+      // Save the updated product
+      await activity.save();
+
+      return res.status(200).json(activity); // Respond with the updated product
+  } catch (error) {
+      console.error(error);
+      return res.status(500).json({ message: 'Server error' });
+  }
+});
 
 ////////////////////END SEIF//////////////////////////////////
 
@@ -2977,8 +3062,8 @@ app.post("/activities/book-activity", async (req, res) => {
     }
 
     // Update the activity as booked and associate it with the user
-    activity.bookingOpen = false;
-    activity.bookedBy = username;
+    tourist.bookedActivities.push(activity) ;
+    activity.bookedBy.push(username);
 
     // Save changes to both activity and tourist
     await Promise.all([activity.save(), tourist.save()]);
