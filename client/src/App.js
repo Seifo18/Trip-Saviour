@@ -85,11 +85,11 @@ import ReadActivities from "./components/advertiser/ActivitiesList";
 import TermsAndConditions from "./components/termsAndCond.js";
 import BookedItineraries from "./components/bookedItineraries.js";
 import BookedActivities from "./components/bookedActivities.js";
-import AccountDeletionRequest from "./components/deleteAcc.js";
+//import AccountDeletionRequest from "./components/deleteAcc.js";
 import FileComplaint from "./components/FileComplaint";
 import AdminFlag from "./components/ActivityandItinerary.js";
 import RateCommentItinerary from "./components/RateCommentItineraryTourguide.js";
-
+import AccountDeletionRequest from './components/deleteAcc.js';
 import ActivityDetail from "./components/ActivityDetail";
 import HistoricalPlaceDetail from "./components/HistoricalPlaceDetail";
 import ItineraryDetail from "./components/ItineraryDetail";
@@ -252,6 +252,8 @@ const App = () => {
         <Route path="/booked-itineraries" element={<BookedItineraries />} />
         <Route path="/activities" element={<ActivityF />} />
         <Route path="/booked-activities" element={<BookedActivities />} />
+        <Route path="/users/request-deletion" element={<AccountDeletionRequest />} />
+        <Route path="/delete-reqs" element={<AccountDeletionRequest />} />
         <Route
           path="/request-account-deletion"
           element={<AccountDeletionRequest />}

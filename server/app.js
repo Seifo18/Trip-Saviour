@@ -2925,7 +2925,6 @@ app.get("/itineraries/booked", async (req, res) => {
   }
 });
 
-// booking activity
 app.post("/activities/book-activity", async (req, res) => {
   const { name, username } = req.body;
 
@@ -3014,107 +3013,77 @@ app.get("/activities/booked", async (req, res) => {
 
 
 
-app.post("/request-account-deletion", async (req, res) => {
-  const { touristId, reason } = req.body;
-
-  try {
-    // Create a new deletion request document
-    const newRequest = new DeletionRequest({
-      touristId,
-      reason,
-      status: "pending",  // Default status
-    });
-
-    await newRequest.save();  // Save the deletion request to the database
-
-    res.status(201).json({ message: "Account deletion request sent successfully." });
-  } catch (error) {
-    console.error("Error creating deletion request:", error);
-    res.status(500).json({ message: "Error processing deletion request." });
-  }
-});
-
-// Backend: Handle Account Deletion Request
+//  Account Deletion Request
 app.post('/request-account-deletion', async (req, res) => {
-  const { username } = req.body; // Assuming the request includes the username of the tourist
-
   try {
-    // Find the tourist by username to ensure they exist
-    const tourist = await Tourist.findOne({ username });
-    if (!tourist) {
-      return res.status(404).json({ message: "Tourist not found." });
+    const { TouristUsername, status, requestDate } = req.body; // Destructure username from request body
+    if (!TouristUsername || typeof TouristUsername !== 'string') {
+      return res.status(400).json({ message: "Invalid or missing TouristUsername." });
     }
-
-    // Check if there's already a pending deletion request
-    const existingRequest = await AccountDeletionRequest.findOne({
-      tourist: tourist._id,
-      status: 'pending',
-    });
-
-    if (existingRequest) {
-      return res.status(400).json({ message: "There is already a pending deletion request." });
+      const newRequest = new AccountDeletionRequest({ 
+        TouristUsername, // Store the username in the complaint
+        status: status || 'pending',
+        requestDate: requestDate || new Date(),
+      });
+      await newRequest.save();
+      res.status(200).json({ 
+        message: "Account deletion request submitted successfully.",
+        request: newRequest 
+      });
+    } catch (error) {
+      console.error("Error creating deletion request:", error);
+      res.status(500).json({ message: "Failed to submit deletion request. Please try again later." });
     }
+  });
 
-    // Create a new deletion request
-    const newRequest = new AccountDeletionRequest({
-      tourist: tourist._id,
-      status: 'pending',
-      requestDate: new Date(),
-    });
-    await newRequest.save();
-
-    res.status(200).json({ message: "Account deletion request submitted successfully." });
-  } catch (error) {
-    console.error("Error creating deletion request:", error);
-    res.status(500).json({ message: "Failed to submit deletion request. Please try again later." });
-  }
-});
-// Redeem Points
-app.post("/tourist/redeem-points", async (req, res) => {
-  const { username } = req.body;
-
-  try {
-    // Find the tourist by username
-    const tourist = await TouristModel.findOne({ username });
-    if (!tourist) {
-      return res.status(404).json({ message: "Tourist not found." });
+  app.get('/Requests', async (req, res) => {
+    try {
+      const requests = await AccountDeletionRequest.find(); // Retrieve all requests
+      res.status(200).json(requests);
+    } catch (error) {
+      console.error("Error fetching requests:", error);
+      res.status(500).json({ message: "Failed to fetch requests." });
     }
+  });
+  
 
-    // Calculate redeemable cash and points to redeem
-    const pointsToEGPConversion = 10000;
-    const redeemableCash = Math.floor(tourist.loyaltyPoints / pointsToEGPConversion) * 100;
-    const redeemedPoints = (redeemableCash * pointsToEGPConversion) / 100;
-
-    if (redeemableCash === 0) {
-      return res.status(400).json({ message: "Insufficient points to redeem." });
+  app.put('/Requests/status', async (req, res) => {
+    const { TouristUsername, status } = req.body; // Expect 'TouristUsername'
+  
+    // Validation
+    if (!TouristUsername || typeof TouristUsername !== 'string') {
+      return res.status(400).json({ message: "Invalid or missing TouristUsername." });
     }
-
-    // Update wallet and loyalty points
-    tourist.wallet += redeemableCash;
-    tourist.loyaltyPoints -= redeemedPoints;
-
-    // Determine new level based on remaining points
-    if (tourist.loyaltyPoints <= 100000) {
-      tourist.level = 1;
-    } else if (tourist.loyaltyPoints <= 500000) {
-      tourist.level = 2;
-    } else {
-      tourist.level = 3;
+  
+    if (!['pending', 'accepted', 'rejected'].includes(status)) {
+      return res.status(400).json({ message: "Invalid status value." });
     }
+  
+    try {
+      const request = await AccountDeletionRequest.findOneAndUpdate(
+        {
+          TouristUsername: { $regex: new RegExp(`^${TouristUsername}$`, 'i') }, // Case-insensitive match
+          status: 'pending',
+        },
+        { status, responseDate: new Date() },
+        { new: true }
+      );
+  
+      if (!request) {
+        return res.status(404).json({ message: "Request not found or already processed." });
+      }
+  
+      res.status(200).json({
+        message: "Request status updated successfully.",
+        request,
+      });
+  
+    } catch (error) {
+      console.error("Error updating request status:", error);
+      res.status(500).json({ message: "Failed to update the request status." });
+    }
+  });
 
-    await tourist.save();
-
-    res.status(200).json({
-      message: "Points redeemed successfully!",
-      newWalletBalance: tourist.wallet,
-      remainingPoints: tourist.loyaltyPoints,
-      newlevel:tourist.level,
-    });
-  } catch (error) {
-    console.error("Error redeeming points:", error);
-    res.status(500).json({ message: "Failed to redeem points." });
-  }
-});
 
 
 // Start the server

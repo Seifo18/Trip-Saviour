@@ -1,6 +1,6 @@
 // src/components/AdminDeleteAccount.js
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import axios from "axios";
 
 const AdminDeleteAccount = () => {
@@ -9,6 +9,22 @@ const AdminDeleteAccount = () => {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [requests, setRequests] = useState([]);
+
+  // Fetch deletion requests on component mount
+  useEffect(() => {
+    const fetchRequests = async () => {
+      try {
+        const response = await axios.get("http://localhost:3002/Requests");
+        setRequests(response.data); // Assume response.data is an array of requests
+      } catch (err) {
+        console.error("Error fetching requests:", err);
+        setError("Failed to fetch account deletion requests.");
+      }
+    };
+
+    fetchRequests();
+  }, []);
 
   // Handle form submission
   const handleSubmit = async (e) => {
@@ -59,9 +75,33 @@ const AdminDeleteAccount = () => {
     }
   };
 
+  // Handle request status update (accept/reject)
+  const handleUpdateRequestStatus = async (requestId, status) => {
+    try {
+      const response = await axios.put("http://localhost:3002/Requests/status", {
+        requestId,
+        status,
+      });
+
+      if (response.status === 200) {
+        setMessage(`Request ${status} successfully.`);
+        setRequests(
+          requests.map((req) =>
+            req._id === requestId ? { ...req, status } : req
+          )
+        );
+      }
+    } catch (err) {
+      console.error("Error updating request status:", err);
+      setError("Failed to update request status.");
+    }
+  };
+
+
   return (
     <div style={styles.container}>
       <h2>Admin: Delete User Account</h2>
+      {/* Account Deletion Form */}
       <form onSubmit={handleSubmit} style={styles.form}>
         <div style={styles.formGroup}>
           <label htmlFor="username" style={styles.label}>
@@ -105,6 +145,40 @@ const AdminDeleteAccount = () => {
       {/* Display success or error messages */}
       {message && <p style={styles.success}>{message}</p>}
       {error && <p style={styles.error}>{error}</p>}
+       {/* View and Process Deletion Requests Section */}
+       <div style={styles.section}>
+        <h3>Account Deletion Requests</h3>
+        {requests.length > 0 ? (
+          <ul style={styles.list}>
+            {requests.map((request) => (
+              <li key={request._id} style={styles.listItem}>
+                <strong>Username:</strong> {request.Username} <br />
+                <strong>Status:</strong> {request.status} <br />
+                <strong>Request Date:</strong>{" "}
+                {new Date(request.requestDate).toLocaleString()} <br />
+                <button
+                  style={styles.acceptButton}
+                  onClick={() =>
+                    handleUpdateRequestStatus(request._id, "accepted")
+                  }
+                >
+                  Accept
+                </button>
+                <button
+                  style={styles.rejectButton}
+                  onClick={() =>
+                    handleUpdateRequestStatus(request._id, "rejected")
+                  }
+                >
+                  Reject
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>No account deletion requests available.</p>
+        )}
+      </div>
     </div>
   );
 };
@@ -113,7 +187,7 @@ const AdminDeleteAccount = () => {
 const styles = {
   container: {
     padding: "20px",
-    maxWidth: "500px",
+    maxWidth: "700px",
     margin: "40px auto",
     border: "1px solid #ccc",
     borderRadius: "8px",
@@ -162,6 +236,36 @@ const styles = {
     marginTop: "20px",
     color: "red",
     fontWeight: "bold",
+  },
+  section: {
+    marginTop: "30px",
+  },
+  list: {
+    listStyle: "none",
+    padding: "0",
+  },
+  listItem: {
+    marginBottom: "20px",
+    padding: "10px",
+    border: "1px solid #ccc",
+    borderRadius: "4px",
+  },
+  acceptButton: {
+    padding: "5px 10px",
+    marginRight: "10px",
+    backgroundColor: "#5cb85c",
+    color: "white",
+    border: "none",
+    borderRadius: "4px",
+    cursor: "pointer",
+  },
+  rejectButton: {
+    padding: "5px 10px",
+    backgroundColor: "#d9534f",
+    color: "white",
+    border: "none",
+    borderRadius: "4px",
+    cursor: "pointer",
   },
 };
 

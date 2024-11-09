@@ -96,6 +96,10 @@ const Profile = () => {
     localStorage.removeItem(`profileImage_${profileData.username}`); // Remove the user's specific image from localStorage
   };
 
+  const handleAccountDeletionRequest = async () => {
+    navigate("/delete-reqs");
+    };
+
   const openImageModal = () => {
     setShowImageModal(true);
   };
@@ -205,6 +209,19 @@ const Profile = () => {
         >
           Change Password
         </span>
+      </li>
+      <li style={{ margin: "10px 0" }}>
+        <span
+          style={{
+            display: "block",
+            padding: "10px",
+            cursor: "pointer",
+          }}
+          onClick={handleAccountDeletionRequest}
+        >
+          Request Account Deletion
+        </span>
+        
       </li>
     </ul>
   )}

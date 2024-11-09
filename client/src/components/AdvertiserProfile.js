@@ -113,6 +113,11 @@ const AdvertiserProfile = () => {
     }
   };
 
+  const handleAccountDeletionRequest = async () => {
+    navigate("/delete-reqs");
+    };
+
+
   // Function to handle modal toggle
   const toggleModal = () => setShowModal((prev) => !prev);
 
@@ -166,6 +171,9 @@ const AdvertiserProfile = () => {
           </button>
           <button style={buttonStyle("#dc3545")} onClick={() => navigate("/advertiserchange-password")}>
            Change Password
+          </button>
+          <button style={buttonStyle("#6c757d")} onClick={handleAccountDeletionRequest}>
+          Request Account Deletion
           </button>
         </nav>
 

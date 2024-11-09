@@ -25,18 +25,11 @@ const TouristProfile = () => {
       work_status: "", // Mock data
     };
 
-  // Handle account deletion request
-  const handleAccountDeletionRequest = async () => {
-    try {
-      await axios.post("http://localhost:3002/request-account-deletion", {
-        userId: _id,
-      });
-      setMessage("Account deletion request sent successfully."); // Set success message
-    } catch (error) {
-      console.error("Error sending deletion request:", error);
-      setMessage("Failed to send request. Please try again.");
-    }
+ // Handle account deletion request
+ const handleAccountDeletionRequest = async () => {
+  navigate("/delete-reqs");
   };
+  
   const handleRedeemPoints = async () => {
     try {
       const user = JSON.parse(localStorage.getItem("user"));

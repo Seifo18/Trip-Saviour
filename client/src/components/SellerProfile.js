@@ -96,6 +96,11 @@ const SellerProfile = () => {
     localStorage.removeItem(`sellerProfileImage_${username}`);
   };
 
+  // Handle account deletion request
+  const handleAccountDeletionRequest = async () => {
+    navigate("/delete-reqs");
+    };
+
   const openImageModal = () => {
     setShowImageModal(true);
   };
@@ -143,6 +148,12 @@ const SellerProfile = () => {
             onClick={() => navigate("/sellerchange-password")}
           >
             Change Password
+          </button>
+          <button
+            style={{ width: "100%", padding: "10px", border: "none", borderRadius: "5px", color: "white", background: "#007bff", cursor: "pointer" }}
+            onClick={handleAccountDeletionRequest}
+          >
+            Request Account Deletion
           </button>
         </nav>
 

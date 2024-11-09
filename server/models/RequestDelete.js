@@ -2,9 +2,8 @@ const mongoose = require('mongoose');
 const Schema = mongoose.Schema;
 
 const accountDeletionRequestSchema = new Schema({
-  tourist: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Tourists', // Reference to the Tourist schema
+  TouristUsername: {
+    type: String, 
     required: true,
   },
   status: {
