@@ -277,6 +277,9 @@ const Itineraries = () => {
             onChange={(e) => setSortBy(e.target.value)}
           >
             <option value="">Select sorting option</option>
+           
+            
+            
             <option value="price">Price</option>
             <option value="rating">Rating</option>
           </select>
@@ -309,7 +312,7 @@ const Itineraries = () => {
                   <strong>Location to be Visited:</strong> {itinerary.locationToBeVisited || 'N/A'}
                 </p>
                 <p style={itineraryPriceStyle}>
-                  <strong>Price:</strong> ${itinerary.price || 'N/A'}
+                  <strong>Price:</strong> {itinerary.price || 'N/A'}  {currency}
                 </p>
                 <p style={itineraryDetailStyle}>
                   <strong>Date & Time:</strong> {itinerary.date_time ? new Date(itinerary.date_time).toLocaleString() : 'N/A'}
