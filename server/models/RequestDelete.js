@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const Schema = mongoose.Schema;
 
 const accountDeletionRequestSchema = new Schema({
-  TouristUsername: {
+  Username: {
     type: String, 
     required: true,
   },

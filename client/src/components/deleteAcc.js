@@ -5,17 +5,17 @@ const AccountDeletionRequest = () => {
   
   console.log("User data from localStorage:", localStorage.getItem("user"));
   const user = JSON.parse(localStorage.getItem("user")); // Retrieve user data from localStorage
-  const TouristUsername = user?.username || "";
+  const Username = user?.username || "";
 
   const handleDeletionRequest = async (e) => {
     e.preventDefault();
-    if (!TouristUsername) {
+    if (!Username) {
       alert("User is not logged in or username is missing.");
       return;
     }
     try {
       const response = await axios.post("http://localhost:3002/request-account-deletion", {
-        TouristUsername,
+        Username,
         status: "pending", // Default values
         requestDate: new Date(),
       });

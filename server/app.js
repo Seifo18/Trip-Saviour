@@ -3101,12 +3101,12 @@ app.get("/activities/booked", async (req, res) => {
 //  Account Deletion Request
 app.post('/request-account-deletion', async (req, res) => {
   try {
-    const { TouristUsername, status, requestDate } = req.body; // Destructure username from request body
-    if (!TouristUsername || typeof TouristUsername !== 'string') {
-      return res.status(400).json({ message: "Invalid or missing TouristUsername." });
+    const { Username, status, requestDate } = req.body; // Destructure username from request body
+    if (!Username || typeof Username !== 'string') {
+      return res.status(400).json({ message: "Invalid or missing Username." });
     }
       const newRequest = new AccountDeletionRequest({ 
-        TouristUsername, // Store the username in the complaint
+        Username, // Store the username in the complaint
         status: status || 'pending',
         requestDate: requestDate || new Date(),
       });
@@ -3133,11 +3133,11 @@ app.post('/request-account-deletion', async (req, res) => {
   
 
   app.put('/Requests/status', async (req, res) => {
-    const { TouristUsername, status } = req.body; // Expect 'TouristUsername'
+    const { Username, status } = req.body; // Expect 'Username'
   
     // Validation
-    if (!TouristUsername || typeof TouristUsername !== 'string') {
-      return res.status(400).json({ message: "Invalid or missing TouristUsername." });
+    if (!Username || typeof Username !== 'string') {
+      return res.status(400).json({ message: "Invalid or missing Username." });
     }
   
     if (!['pending', 'accepted', 'rejected'].includes(status)) {
@@ -3147,7 +3147,7 @@ app.post('/request-account-deletion', async (req, res) => {
     try {
       const request = await AccountDeletionRequest.findOneAndUpdate(
         {
-          TouristUsername: { $regex: new RegExp(`^${TouristUsername}$`, 'i') }, // Case-insensitive match
+          Username: { $regex: new RegExp(`^${Username}$`, 'i') }, // Case-insensitive match
           status: 'pending',
         },
         { status, responseDate: new Date() },
