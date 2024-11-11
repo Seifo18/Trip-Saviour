@@ -156,22 +156,6 @@ const AdminDeleteAccount = () => {
                 <strong>Status:</strong> {request.status} <br />
                 <strong>Request Date:</strong>{" "}
                 {new Date(request.requestDate).toLocaleString()} <br />
-                <button
-                  style={styles.acceptButton}
-                  onClick={() =>
-                    handleUpdateRequestStatus(request._id, "accepted")
-                  }
-                >
-                  Accept
-                </button>
-                <button
-                  style={styles.rejectButton}
-                  onClick={() =>
-                    handleUpdateRequestStatus(request._id, "rejected")
-                  }
-                >
-                  Reject
-                </button>
               </li>
             ))}
           </ul>
