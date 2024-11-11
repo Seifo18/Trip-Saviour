@@ -21,12 +21,13 @@ const SellerProfile = () => {
   const [editedData, setEditedData] = useState({});
   const [showImageModal, setShowImageModal] = useState(false);
   const [showEnlargedImage, setShowEnlargedImage] = useState(false);
+  const [showModal, setShowModal] = useState(false); // Modal visibility state
 
   useEffect(() => {
     const fetchData = async () => {
       const user = JSON.parse(localStorage.getItem("user"));
       if (user) {
-        const { username, email } = user;
+        const { id, username, email } = user; // Ensure `id` is fetched if available
         try {
           const response = await fetch(`http://localhost:3002/sellers/login?username=${username}&email=${email}`);
           if (!response.ok) throw new Error("Failed to fetch profile data");
@@ -38,8 +39,8 @@ const SellerProfile = () => {
           setProfileData(null);
         }
       }
-      
-      // Retrieve the profile image specific to this seller
+  
+      // Use a unique key for the profile image, such as `sellerProfileImage_${id}`
       const storedImage = localStorage.getItem(`sellerProfileImage_${username}`);
       if (storedImage) {
         setProfileImage(storedImage);
@@ -48,6 +49,7 @@ const SellerProfile = () => {
     };
     fetchData();
   }, []);
+  
 
   const handleEditToggle = () => {
     setEditMode(!editMode);
@@ -81,21 +83,29 @@ const SellerProfile = () => {
       const reader = new FileReader();
       reader.onloadend = () => {
         setProfileImage(reader.result);
-        // Store the profile image with a unique key for the seller
-        localStorage.setItem(`sellerProfileImage_${username}`, reader.result);
+        // Store the profile image uniquely tied to the advertiser’s username
+        const user = JSON.parse(localStorage.getItem("user")); // Get current user
+        if (user) {
+          const { username } = user;
+          localStorage.setItem(`sellerProfileImage_${username}`, reader.result);
+        }
+        setShowModal(false);
       };
       reader.readAsDataURL(file);
-      closeImageModal(); // Close the modal after uploading
     }
   };
+  
 
   const handleImageDelete = (e) => {
     e.stopPropagation(); // Prevent triggering the image modal
     setProfileImage(defaultProfileImage);
-    // Remove the seller's unique profile image from localStorage
-    localStorage.removeItem(`sellerProfileImage_${username}`);
+    const user = JSON.parse(localStorage.getItem("user")); // Get current user
+    if (user) {
+      const { username } = user;
+      // Remove the advertiser’s unique profile image from localStorage
+      localStorage.removeItem(`sellerProfileImage_${username}`);
+    }
   };
-
   // Handle account deletion request
   const handleAccountDeletionRequest = async () => {
     navigate("/delete-reqs");
@@ -112,6 +122,7 @@ const SellerProfile = () => {
   const toggleEnlargedImage = () => {
     setShowEnlargedImage((prev) => !prev);
   };
+
 
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>

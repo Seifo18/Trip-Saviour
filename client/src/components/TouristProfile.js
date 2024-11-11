@@ -39,20 +39,20 @@ const TouristProfile = () => {
         return alert("User not found.");
       }
 
-      const response = await axios.post(
-        "http://localhost:3002/tourist/redeem-points",
-        { username }
-      );
-
+      const response = await axios.post("http://localhost:3002/tourist/redeem-points", { username });
+      
       setMessage(response.data.message);
       setWallet(response.data.newWalletBalance);
       setLoyaltyPoints(response.data.remainingPoints);
       setLevel(response.data.newlevel); // Set new level
+
     } catch (error) {
       console.error("Error redeeming points:", error);
       setMessage("Failed to redeem points. Please try again.");
-    }
-  };
+      }
+    };
+
+  
 
   const handleRead = () => {
     navigate("/read-tourist-profile", {
@@ -139,6 +139,8 @@ const TouristProfile = () => {
   const handleRateCommentItineraries = () => {
     navigate("/rate-comment-itineraries-tourguide");
   };
+
+  
   const handleBookingTransportation = () => {
     navigate("/book-transportation"); // Redirect to the change password page
   };

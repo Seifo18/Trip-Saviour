@@ -658,25 +658,6 @@ export default function CreateActivity() {
           />
         </div>
 
-        {/* Rating */}
-        <div style={styles.formGroup}>
-          <label htmlFor="rating" style={styles.label}>
-            Rating:
-          </label>
-          <input
-            type="number"
-            id="rating"
-            name="rating"
-            value={activityDetails.rating}
-            onChange={handleInputChange}
-            placeholder="Enter rating (0-5)"
-            style={styles.input}
-            min="0"
-            max="5"
-            step="0.1"
-          />
-        </div>
-
         {/* Submit Button */}
         <button type="submit" style={styles.button}>
           Create Activity

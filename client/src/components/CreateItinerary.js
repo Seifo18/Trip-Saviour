@@ -434,35 +434,7 @@ const CreateItinerary = () => {
           />
         </div>
 
-        <div>
-  <label htmlFor="booked">Booked:</label>
-  <select
-    id="booked"
-    name="booked"
-    value={itineraryData.booked}
-    onChange={handleBookingChange}
-  >
-    <option value={false}>No</option>
-    <option value={true}>Yes</option>
-  </select>
-</div>
         
-
-<div className={styles.ratingContainer}>
-  <h4>Rate your itinerary:</h4>
-  {[...Array(5)].map((_, index) => (
-    <span
-      key={index}
-      className={`${styles.star} ${index < itineraryData.rating ? styles.filled : ""}`}
-      onClick={() => handleStarClick(index)}
-      onKeyDown={(e) => e.key === "Enter" && handleStarClick(index)} // Allow keyboard accessibility
-      role="button"
-      tabIndex={0}
-    >
-      ★
-    </span>
-  ))}
-</div>
 
         <button type="submit" className={styles.submitButton}>Create Itinerary</button>
       </form>

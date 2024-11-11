@@ -295,7 +295,7 @@ const Itineraries = () => {
 
           return (
             <li key={itinerary._id} style={itineraryItemStyle}>
-                <h3 style={itineraryTitleStyle}>Itinerary</h3>
+                <h3 style={itineraryTitleStyle}>{itinerary.Itinerary_Name || 'N/A'}</h3>
                 <p style={itineraryDetailStyle}>
                   <strong>Tour Guide ID:</strong> {String(itinerary.tourGuideId) || 'N/A'}
                 </p>

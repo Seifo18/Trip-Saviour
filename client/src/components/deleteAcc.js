@@ -18,6 +18,7 @@ const AccountDeletionRequest = () => {
         Username,
         status: "pending", // Default values
         requestDate: new Date(),
+        
       });
       alert(response.data.message);
           

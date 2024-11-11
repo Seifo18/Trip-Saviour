@@ -1040,25 +1040,6 @@ export default function EditActivity() {
               />
             </div>
 
-            {/* Rating */}
-            <div style={styles.formGroup}>
-              <label htmlFor="rating" style={styles.label}>
-                Rating:
-              </label>
-              <input
-                type="number"
-                id="rating"
-                name="rating"
-                value={activityDetails.rating}
-                onChange={handleInputChange}
-                style={styles.input}
-                placeholder="Enter rating (optional)"
-                step="0.1"
-                min="0"
-                max="5"
-              />
-            </div>
-
             {/* Submit */}
             <div style={styles.formGroup}>
               <button type="submit" style={styles.button}>

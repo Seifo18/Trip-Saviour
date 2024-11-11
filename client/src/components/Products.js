@@ -88,32 +88,6 @@ return (
                                                     />
                                             </div>
                                             <div className='form-group'>
-                                                    <label htmlFor='Ratings'>Ratings</label>
-                                                    <input
-                                                            type='text'
-                                                            className='form-control'
-                                                            id='Ratings'
-                                                            name='Ratings'
-                                                            placeholder='Enter product ratings'
-                                                            value={newProduct.Ratings}
-                                                            onChange={handleInputChange}
-                                                            required
-                                                    />
-                                            </div>
-                                            <div className='form-group'>
-                                                    <label htmlFor='Reviews'>Reviews</label>
-                                                    <input
-                                                            type='text'
-                                                            className='form-control'
-                                                            id='Reviews'
-                                                            name='Reviews'
-                                                            placeholder='Enter product reviews'
-                                                            value={newProduct.Reviews}
-                                                            onChange={handleInputChange}
-                                                            required
-                                                    />
-                                            </div>
-                                            <div className='form-group'>
                                                     <label htmlFor='Price'>Price</label>
                                                     <input
                                                             type='number'
@@ -135,19 +109,6 @@ return (
                                                             name='Quantity'
                                                             placeholder='Enter product quantity'
                                                             value={newProduct.Quantity}
-                                                            onChange={handleInputChange}
-                                                            required
-                                                    />
-                                            </div>
-                                            <div className='form-group'>
-                                                    <label htmlFor='Picture'>Picture URL</label>
-                                                    <input
-                                                            type='text'
-                                                            className='form-control'
-                                                            id='Picture'
-                                                            name='Picture'
-                                                            placeholder='Enter picture URL'
-                                                            value={newProduct.Picture}
                                                             onChange={handleInputChange}
                                                             required
                                                     />

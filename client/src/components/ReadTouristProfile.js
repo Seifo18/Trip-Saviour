@@ -142,7 +142,7 @@ const ReadTouristProfile = () => {
                         <strong>Nationality:</strong> {profileData.nationality}
                     </p>
                     <p style={{ fontSize: '1rem', color: '#555', margin: '5px 0' }}>
-                        <strong>Date of Birth:</strong> {profileData.date_of_birth}
+                        <strong>Date of Birth:</strong> {new Date(profileData.date_of_birth).toLocaleDateString('en-GB')}
                     </p>
                     <p style={{ fontSize: '1rem', color: '#555', margin: '5px 0' }}>
                         <strong>Work Status:</strong> {profileData.work_status}

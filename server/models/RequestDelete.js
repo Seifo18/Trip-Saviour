@@ -6,6 +6,9 @@ const accountDeletionRequestSchema = new Schema({
     type: String, 
     required: true,
   },
+  role: {
+    type: String, 
+  },
   status: {
     type: String,
     enum: ['pending', 'accepted', 'rejected'],
