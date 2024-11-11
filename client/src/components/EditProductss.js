@@ -224,7 +224,6 @@ const EditProducts = () => {
             <p>{product.Description || "No description available"}</p>
             <p><strong>Price:</strong> ${product.Price || "N/A"}</p>
             <p><strong>Details:</strong> {product.Details || "No details"}</p>
-            <p><strong>Seller ID:</strong> {product.sellerId || "Unknown"}</p>
             <p><strong>Ratings:</strong> {product.Ratings ? `${product.Ratings} / 5` : "No ratings"}</p>
             <p><strong>Quantity:</strong> {product.Quantity > 0 ? product.Quantity : "Out of stock"}</p>
             <p><strong>Sold:</strong> {product.Sold || "0"}</p>

@@ -215,7 +215,6 @@ const ViewProducts = () => {
                     `${product.convertedPrice} ${currency}` : 
                     `${product.Price} EGP (Conversion Failed)`}
               </p>
-              <p><strong>Seller ID:</strong> {product.sellerId || "Unknown"}</p>
               <p><strong>Ratings:</strong> {product.Ratings ? `${product.Ratings} / 5` : "No ratings"}</p>
               <p><strong>Reviews:</strong> {product.Reviews || "No reviews"}</p>
               <p><strong>Quantity:</strong> {product.Quantity > 0 ? product.Quantity : "Out of stock"}</p>

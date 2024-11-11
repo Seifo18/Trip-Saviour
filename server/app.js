@@ -3169,6 +3169,49 @@ app.post('/request-account-deletion', async (req, res) => {
     }
   });
 
+  app.get('/search-username', async (req, res) => {
+    try {
+      const { username } = req.query; // Use req.query for URL parameters
+  
+      // Check each model for a matching username
+      const tourist = await TouristModel.findOne({ username: username });
+      if (tourist) {
+        return res.json({ username: tourist.username, role: "Tourist" });
+      }
+  
+      const admin = await adminModel.findOne({ username: username });
+      if (admin) {
+        return res.json({ username: admin.username, role: "Admin" });
+      }
+  
+      const seller = await SellerModel.findOne({ username: username });
+      if (seller) {
+        return res.json({ username: seller.username, role: "Seller" });
+      }
+  
+      const tourismGoverner = await tourismGovernerModel.findOne({ username: username });
+      if (tourismGoverner) {
+        return res.json({ username: tourismGoverner.username, role: "TourismGovernor" });
+      }
+  
+      const advertiser = await AdvertiserModel.findOne({ username: username });
+      if (advertiser) {
+        return res.json({ username: advertiser.username, role: "Advertiser" });
+      }
+  
+      const tourGuide = await TourGuideModel.findOne({ username: username });
+      if (tourGuide) {
+        return res.json({ username: tourGuide.username, role: "Tourguide" });
+      }
+  
+      // If no user was found in any model, return a not found message
+      res.status(404).json({ message: 'No username found' });
+    } catch (error) {
+      res.status(500).json({ message: 'Server error', error: error.message });
+    }
+  });
+  
+  
 
 
 // Start the server

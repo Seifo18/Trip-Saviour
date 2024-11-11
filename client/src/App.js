@@ -94,6 +94,7 @@ import ActivityDetail from "./components/ActivityDetail";
 import HistoricalPlaceDetail from "./components/HistoricalPlaceDetail";
 import ItineraryDetail from "./components/ItineraryDetail";
 import AttendedActivities from "./components/TouristAttendedActivities.js"
+import LoginFinal from "./components/LoginFinal.js";
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 import TouristPurchases from "./components/TouristPurchases";
@@ -314,6 +315,7 @@ const App = () => {
         <Route path="/book-hotel" element={<HotelSearch />} />
         <Route path="/book-transportation" element={<BookTransportation />} />
         <Route path="/attended-activites" element={<AttendedActivities />} />
+        <Route path="/login-final" element={<LoginFinal />} />
         
       </Routes>
     </Router>
