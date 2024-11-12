@@ -27,7 +27,7 @@ const SellerProfile = () => {
     const fetchData = async () => {
       const user = JSON.parse(localStorage.getItem("user"));
       if (user) {
-        const { id, username, email } = user; // Ensure `id` is fetched if available
+        const { username, email } = user;
         try {
           const response = await fetch(`http://localhost:3002/sellers/login?username=${username}&email=${email}`);
           if (!response.ok) throw new Error("Failed to fetch profile data");
@@ -38,18 +38,16 @@ const SellerProfile = () => {
           console.error(err);
           setProfileData(null);
         }
-      }
-  
-      // Use a unique key for the profile image, such as `sellerProfileImage_${id}`
-      const storedImage = localStorage.getItem(`sellerProfileImage_${username}`);
-      if (storedImage) {
-        setProfileImage(storedImage);
+        
+        // Load the distinct profile image for the logged-in seller
+        const storedImage = localStorage.getItem(`sellerProfileImage_${username}`);
+        setProfileImage(storedImage || defaultProfileImage);
       }
       setLoading(false);
     };
     fetchData();
   }, []);
-  
+
 
   const handleEditToggle = () => {
     setEditMode(!editMode);
@@ -83,13 +81,12 @@ const SellerProfile = () => {
       const reader = new FileReader();
       reader.onloadend = () => {
         setProfileImage(reader.result);
-        // Store the profile image uniquely tied to the advertiser’s username
-        const user = JSON.parse(localStorage.getItem("user")); // Get current user
+        const user = JSON.parse(localStorage.getItem("user"));
         if (user) {
           const { username } = user;
           localStorage.setItem(`sellerProfileImage_${username}`, reader.result);
         }
-        setShowModal(false);
+        setShowImageModal(false);
       };
       reader.readAsDataURL(file);
     }
@@ -97,12 +94,11 @@ const SellerProfile = () => {
   
 
   const handleImageDelete = (e) => {
-    e.stopPropagation(); // Prevent triggering the image modal
+    e.stopPropagation();
     setProfileImage(defaultProfileImage);
-    const user = JSON.parse(localStorage.getItem("user")); // Get current user
+    const user = JSON.parse(localStorage.getItem("user"));
     if (user) {
       const { username } = user;
-      // Remove the advertiser’s unique profile image from localStorage
       localStorage.removeItem(`sellerProfileImage_${username}`);
     }
   };
