@@ -19,7 +19,7 @@ const CreateAdvertiserProfile = () => {
   const navigate = useNavigate(); // Initialize useNavigate for navigation
 
   // Function to handle input changes
-  const handleChange = (e) => {
+  const handleChange = (e) => { 
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value }); // Update form data on input change
   };

@@ -4,9 +4,6 @@ import axios from "axios";
 import ShareLink from "./ShareLink"; // Import the ShareLink component
 
 
-
-
-
 const HistoricalPlacess = () => {
   const [historicalPlaces, setHistoricalPlaces] = useState([]);
   const [loading, setLoading] = useState(true);

@@ -8,6 +8,7 @@ import {
   Link,
   useLocation,
 } from "react-router-dom";
+import SideBarAdmin from "./components/Navigation/SideBarAdmin.js";
 import Login from "./components/Login";
 import Profile from "./components/Profile";
 import CreateProfile from "./components/CreateProfile";
@@ -104,16 +105,17 @@ import FlightSearch from "./components/booking/fetchFlights.js";
 import HotelSearch from "./components/booking/bookHotel.js";
 import BookTransportation from "./components/tourist-guest/bookTransportation.js";
 
-const Navigation = () => {
+const Navigation = () => { 
   const location = useLocation();
 
   const renderAdditionalLinks = () => {
     if (location.pathname === "/") {
       return (
         <>
-          <Link to="/itineraries2">Itineraries</Link> |{" "}
+          {/* <Link to="/itineraries2">Itineraries</Link> |{" "}
           <Link to="/historical-places">Historical Places</Link> |{" "}
-          <Link to="/activities2">Activities</Link> |{" "}
+          <Link to="/activities2">Activities</Link> |{" "} */}
+          <CustomNavbar />
         </>
       );
     }
@@ -122,7 +124,7 @@ const Navigation = () => {
 
   return (
     <nav>
-      <Link to="/">Home</Link>
+      {/* <Link to="/">Home</Link> */}
       {renderAdditionalLinks()}
     </nav>
   );
@@ -134,6 +136,7 @@ const App = () => {
       <Navigation /> {/* Navigation is now inside Router */}
       <Routes>
         <Route path="/" element={<LandingPage />} />
+        <Route path="/admin-sidebar" element={<SideBarAdmin />} />
         <Route path="/login" element={<Login />} />
         <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
         <Route path="/profile" element={<Profile />} />
@@ -197,10 +200,6 @@ const App = () => {
         <Route
           path="/update-advertiser-profile"
           element={<UpdateAdvertiserProfile />}
-        />
-        <Route
-          path="/view-upcoming-activities"
-          element={<UpcomingActivities />}
         />
         <Route
           path="/view-upcoming-itenraries"

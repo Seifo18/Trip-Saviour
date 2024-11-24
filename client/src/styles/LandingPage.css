@@ -1,0 +1,66 @@
+.img-bg-plane{
+    background-size: cover;
+    width: auto;
+    background-position: center;
+    height: 80vh;
+}
+
+.img-container-rosemary {
+    background-size: cover; /* Ensures the image covers the entire container */
+    background-position: center; /* Centers the image within the container */
+    background-repeat: no-repeat; /* Prevents the image from repeating */
+    width: 100%; /* Ensures the container takes up the full width */
+    height: 630px; /* Ensures the container takes up the full height */
+    margin-top: 100px;
+}
+
+.container-first{
+    margin-top: 170px;
+}
+.card-info{
+    width: 55%;
+}
+
+.btn-more{
+    color: #5ddec2;
+    background-color: white;
+    border: #5ddec2 solid;
+}
+
+.btn-more:hover{
+    border: #5ddec2 solid;
+    color: #5ddec2;
+    box-shadow: #5ddec2 0px 0px 10px;
+}
+
+.btn-login{
+    color: white;
+    background-color: #5ddec2;
+    border: #5ddec2 solid;
+}
+
+.btn-login:hover{
+    border: #5ddec2 solid;
+    color: white;
+    box-shadow: #5ddec2 0px 0px 10px;
+}
+
+.img-square{
+    object-fit: cover;
+    height: 400px;
+    width: 400px;
+    border-radius: 5px;
+}
+
+.img-collage{
+   height: fit-content;
+   max-width: 100%;
+  max-height: 100%;
+}
+
+.actv-div{
+    background-repeat: no-repeat;
+    background-size: 59%;
+    background-position-x: -5%;
+    background-position-y: -7%;
+}
