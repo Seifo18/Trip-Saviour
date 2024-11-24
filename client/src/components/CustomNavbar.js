@@ -16,13 +16,13 @@ return (
                                     <a className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3" style={{color: '#9095A1'}}>Home</a>
                             </li>
                             <li className="nav-item">
-                                    <a className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3" style={{color: '#9095A1'}} >Itineraries</a>
+                            <a className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3" href="#intro-section" style={{color: '#9095A1'}}>Itineraries</a>
                             </li>
                             <li className="nav-item">
-                                    <a className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3" style={{color: '#9095A1'}} >Activities</a>
+                                    <a className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"  href="#activities-section" style={{color: '#9095A1'}} >Activities</a>
                             </li>
                             <li className="nav-item">
-                                    <a className="nav-link navbar-link me-lg-3 ms-lg-0 ms-3" style={{color: '#9095A1'}} >Historical Places</a>
+                                    <a className="nav-link navbar-link me-lg-3 ms-lg-0 ms-3"  href="#historical-section" style={{color: '#9095A1'}} >Historical Places</a>
                             </li>
                     </ul>
                     <div className="d-flex ms-auto">

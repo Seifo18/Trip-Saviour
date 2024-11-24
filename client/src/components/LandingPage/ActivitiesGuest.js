@@ -4,7 +4,7 @@ import line from '../../images/airplane-line.jpg';
 
 function ActivitiesGuest() {
     return (
-        <div className="container my-5">
+        <div id="activities-section" className="container my-5">
             <div className="row text-center">
                 <div className="col-6 actv-div text-start align-content-center" style={{backgroundImage: `url(${line})`}}>
                     <h1 className="mb-5">Wide Range of Activities</h1>

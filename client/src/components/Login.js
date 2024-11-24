@@ -48,7 +48,7 @@ const Login = () => {
     <div
       className="login-container"
       style={{
-        backgroundImage: `url(${tripSaviourImage})`,
+       // backgroundImage: `url(${tripSaviourImage})`,
         backgroundSize: "cover",
         backgroundPosition: "center",
       }}

@@ -28,7 +28,7 @@ const Intro = () => {
   };
 
   return (
-    <div className='container-fluid img-bg-plane d-flex justify-content-center align-items-center' style={{ backgroundImage: `url(${backgroundImage})`}}>
+    <div  id="intro-section" className='container-fluid img-bg-plane d-flex justify-content-center align-items-center' style={{ backgroundImage: `url(${backgroundImage})`}}>
         <div className="row filter-div text-center mt-5 py-5">
             <h1 className="text-white fw-bold fs-2">Discover Our Itineraries</h1>
             <form action="">

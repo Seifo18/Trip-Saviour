@@ -33,7 +33,7 @@ function HistoricalGuest() {
 
  
     return (
-        <div className="container my-5">
+        <div id="historical-section" className="container my-5">
             <div className="row text-center">
                 <h1 className="mb-lg-5 mb-3">Historical Places</h1>    
                 {historicalPlaces.slice(0, 3).map((place, index) => (
