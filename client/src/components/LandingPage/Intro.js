@@ -28,7 +28,23 @@ const Intro = () => {
   };
 
   return (
-    <div className='container-fluid img-bg-plane' style={{ backgroundImage: `url(${backgroundImage})`}}>
+    <div className='container-fluid img-bg-plane d-flex justify-content-center align-items-center' style={{ backgroundImage: `url(${backgroundImage})`}}>
+        <div className="row filter-div text-center mt-5 py-5">
+            <h1 className="text-white fw-bold fs-2">Discover Our Itineraries</h1>
+            <form action="">
+              <div className="d-flex justify-content-center">
+                <select className="select-zone rounded-2 p-2" name="zone1" id="">
+                    <option value="" disabled selected>Select Preference</option>
+                    <option value=""></option>
+                </select>
+                <select className="select-zone rounded-2 p-2 mx-2  mt-md-0 mt-2" name="zone1" id="">
+                    <option value="" disabled selected>Select Date</option>
+                    <option value=""></option>
+                </select><br className="d-md-none d-block"/>
+                </div>
+                <button className="btn-login btn-view rounded-2 py-1 px-3 mt-md-3 mt-2" type="submit">View Selection</button>
+            </form>
+        </div>
     </div>
 
 

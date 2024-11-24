@@ -64,3 +64,25 @@
     background-position-x: -5%;
     background-position-y: -7%;
 }
+
+.select-zone{
+    background-color: white;
+    border-color: black;
+    color: black;
+    appearance: none;
+    width: 30%;
+  }
+
+  .btn-view{
+    color: white;
+    background-color: #5ddec2;
+    border: #5ddec2 solid;
+    
+  }
+
+  .filter-div{
+    background-color: rgb(255, 255, 255, 0.3);
+    border-radius: 10px;
+    width: 85%;
+    padding: 0px;
+  }
