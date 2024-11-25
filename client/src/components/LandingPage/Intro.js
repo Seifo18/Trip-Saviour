@@ -1,14 +1,22 @@
 // src/components/LandingPage.js
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import backgroundImage from '../../images/airplane.jpg'; // Ensure this path is correct
 import "../../styles/LandingPage.css";
-
+import CustomNavbar from "../CustomNavbar";
+import Registration from '../Registration'; // Import the Registration component
 const Intro = () => {
   const navigate = useNavigate();
 
+ 
+  const [showSignup, setShowSignup] = useState(false);
+
   const handleSignup = () => {
-    navigate('/register');
+    setShowSignup(true);
+  };
+
+  const closeSignup = () => {
+    setShowSignup(false);
   };
 
   const handleLogin = () => {
@@ -28,30 +36,58 @@ const Intro = () => {
   };
 
   return (
-    <div  id="intro-section" className='container-fluid img-bg-plane d-flex justify-content-center align-items-center' style={{ backgroundImage: `url(${backgroundImage})`}}>
+    <div>
+      {/* Pass handleSignup to CustomNavbar */}
+      <CustomNavbar handleSignup={handleSignup} />
+      <div
+        id="intro-section"
+        className="container-fluid img-bg-plane d-flex justify-content-center align-items-center"
+        style={{ backgroundImage: `url(${backgroundImage})` }}
+      >
         <div className="row filter-div text-center mt-5 py-5">
-            <h1 className="text-white fw-bold fs-2">Discover Our Itineraries</h1>
-            <form action="">
-              <div className="d-flex justify-content-center">
-                <select className="select-zone rounded-2 p-2" name="zone1" id="">
-                    <option value="" disabled selected>Select Preference</option>
-                    <option value=""></option>
-                </select>
-                <select className="select-zone rounded-2 p-2 mx-2  mt-md-0 mt-2" name="zone1" id="">
-                    <option value="" disabled selected>Select Date</option>
-                    <option value=""></option>
-                </select><br className="d-md-none d-block"/>
-                </div>
-                <button className="btn-login btn-view rounded-2 py-1 px-3 mt-md-3 mt-2" type="submit">View Selection</button>
-            </form>
+          <h1 className="text-white fw-bold fs-2">Discover Our Itineraries</h1>
+          <form>
+            <div className="d-flex justify-content-center">
+              <select
+                className="select-zone rounded-2 p-2"
+                name="zone1"
+                id=""
+              >
+                <option value="" disabled selected>
+                  Select Preference
+                </option>
+                <option value=""></option>
+              </select>
+              <select
+                className="select-zone rounded-2 p-2 mx-2  mt-md-0 mt-2"
+                name="zone1"
+                id=""
+              >
+                <option value="" disabled selected>
+                  Select Date
+                </option>
+                <option value=""></option>
+              </select>
+            </div>
+            <button
+              className="btn-login btn-view rounded-2 py-1 px-3 mt-md-3 mt-2"
+              type="submit"
+            >
+              View Selection
+            </button>
+          </form>
         </div>
+        {showSignup && (
+          <div className="modal-overlay">
+            <div className="modal-content">
+              <Registration closeSignup={closeSignup} /> {/* Embed Registration form */}
+            </div>
+          </div>
+        )}
+      </div>
     </div>
-
-
-    
   );
 };
-
 const styles = {
   container: {
     position: 'relative',

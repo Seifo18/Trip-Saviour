@@ -1,7 +1,7 @@
 import React from "react";
 import logo from "../images/logo.jpg";
 
-function CustomNavbar() {
+function CustomNavbar({ handleSignup }) {
 return (
     <nav className="container-fluid navbar navbar-expand-lg navbar-light bg-white">
             <a className="navbar-brand ms- fs-3" href="/" style={{color: '#9095A1'}}>
@@ -27,7 +27,7 @@ return (
                     </ul>
                     <div className="d-flex ms-auto">
                             <button className="btn-navbar btn-more rounded-2 me-3 px-4 py-2 mt-2 mt-lg-0">Login</button>
-                            <button className="btn-navbar btn-login rounded-2 me-3 px-4 py-2 mt-2 mt-lg-0">Sign Up</button>
+                            <button className="btn-navbar btn-login rounded-2 me-3 px-4 py-2 mt-2 mt-lg-0" onClick={handleSignup}>Sign Up</button>
                     </div>
             </div>
     </nav>

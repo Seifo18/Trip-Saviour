@@ -100,7 +100,7 @@ import LoginFinal from "./components/LoginFinal.js";
 ///////////////////////////////////////////////////////////////////////////////////////////
 import TouristPurchases from "./components/TouristPurchases";
 
-import CustomNavbar from "./components/CustomNavbar";
+//import CustomNavbar from "./components/CustomNavbar";
 import FlightSearch from "./components/booking/fetchFlights.js";
 import HotelSearch from "./components/booking/bookHotel.js";
 import BookTransportation from "./components/tourist-guest/bookTransportation.js";
@@ -115,7 +115,7 @@ const Navigation = () => {
           {/* <Link to="/itineraries2">Itineraries</Link> |{" "}
           <Link to="/historical-places">Historical Places</Link> |{" "}
           <Link to="/activities2">Activities</Link> |{" "} */}
-          <CustomNavbar />
+        
         </>
       );
     }
