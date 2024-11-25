@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import backgroundImage from '../../images/airplane.jpg'; // Ensure this path is correct
-import "../../styles/LandingPage.css";
+import "./LandingPage.css";
 import CustomNavbar from "../CustomNavbar";
 import Registration from '../Registration'; // Import the Registration component
 const Intro = () => {
@@ -44,7 +44,7 @@ const Intro = () => {
         className="container-fluid img-bg-plane d-flex justify-content-center align-items-center"
         style={{ backgroundImage: `url(${backgroundImage})` }}
       >
-        <div className="row filter-div text-center mt-5 py-5">
+       { !showSignup && ( <div className="row filter-div text-center mt-5 py-5">
           <h1 className="text-white fw-bold fs-2">Discover Our Itineraries</h1>
           <form>
             <div className="d-flex justify-content-center">
@@ -77,9 +77,14 @@ const Intro = () => {
             </button>
           </form>
         </div>
+       )}
         {showSignup && (
           <div className="modal-overlay">
             <div className="modal-content">
+            <div class="close" onClick={closeSignup}>
+         	<div class="line one"></div>
+         	<div class="line two"></div>
+        </div>
               <Registration closeSignup={closeSignup} /> {/* Embed Registration form */}
             </div>
           </div>

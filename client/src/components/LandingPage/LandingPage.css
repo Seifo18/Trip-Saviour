@@ -87,3 +87,11 @@
     padding: 0px;
   }
   
+  .btn-go{
+    color: white;
+    background-color: #5ddec2;
+    border: #5ddec2 solid;
+    border-radius: 0.5vw;
+    width: 30%;
+    margin: auto;
+  }

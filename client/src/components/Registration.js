@@ -1,8 +1,10 @@
 // src/components/Registration.js
 import React, { useState } from 'react';
+import './LandingPage/csstest.css'
 
 const Registration = () => {
   const [role, setRole] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
     username: '',
     email: '',
@@ -33,8 +35,14 @@ const Registration = () => {
 
   const handleRoleChange = (e) => {
     setRole(e.target.value);
-    setShowFields(false);
+    setShowFields(true);
   };
+
+  // Set default role to 'tourist' and show fields initially
+  useState(() => {
+    setRole('tourist');
+    setShowFields(true);
+  }, []);
   const handleFileChange = (e) => {
     const { name, files } = e.target;
     setFiles((prevFiles) => ({
@@ -139,62 +147,82 @@ const Registration = () => {
 
   return (
     <div style={styles.container}>
-      <h1 style={styles.header}>Register</h1>
+      <h1 className='title text-start mb-4' style={styles.header}>Register</h1>
       <div style={styles.formContainer}>
-        <label htmlFor="role" style={styles.label}>Register as:</label>
-        <select id="role" value={role} onChange={handleRoleChange} style={styles.select}>
-          <option value="">Select a role</option>
+        {/* <label htmlFor="role" style={styles.label}>Register as:</label> */}
+        <select id="role" value={role} onBeforeInput={handleRoleChange} onChange={handleRoleChange} style={styles.select}>
+          {/* <option value="">Select a role</option> */}
           <option value="tourist">Tourist</option>
           <option value="tourGuide">Tour Guide</option>
           <option value="seller">Seller</option>
           <option value="advertiser">Advertiser</option>
         </select>
-        <button onClick={handleGoClick} style={styles.button}>Go</button>
+        {/* <button className='btn-go rounded-2 py-1 px-3 mt-2' onClick={handleGoClick} >Go</button> */}
 
         {showFields && (
-          <form onSubmit={handleSubmit} style={styles.form}>
+          <form className='form' onSubmit={handleSubmit} style={styles.form}>
             <div style={styles.inputGroup}>
-              <label htmlFor="username" style={styles.label}>Username:</label>
+              <label>
               <input
                 type="text"
                 id="username"
                 name="username"
+                className='input'
+                placeholder=''
                 value={formData.username}
                 onChange={handleChange}
                 required
                 style={styles.input}
               />
+              <span className='span'>Username</span>
+              </label>
             </div>
 
             <div style={styles.inputGroup}>
-              <label htmlFor="email" style={styles.label}>Email:</label>
+              <label>
               <input
                 type="email"
                 id="email"
                 name="email"
+                className='input'
+                placeholder=''
                 value={formData.email}
                 onChange={handleChange}
                 required
                 style={styles.input}
               />
+              <span className='span'>Email</span>
+              </label>
             </div>
 
             <div style={styles.inputGroup}>
-              <label htmlFor="password" style={styles.label}>Password:</label>
+              <label>
               <input
-                type="password"
+                type={showPassword ? "text" : "password"}
                 id="password"
                 name="password"
+                className='input'
+                placeholder=''
                 value={formData.password}
                 onChange={handleChange}
                 required
                 style={styles.input}
               />
+                <span className='span'>Password</span>
+              <span
+                className="toggle-password"
+                onClick={() => setShowPassword(!showPassword)}
+                role="button"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                {showPassword ? "👁️" : "🙈"}
+              </span>
+                </label>
             </div>
             {role === 'tourGuide' && (
               <>
                 <div style={styles.inputGroup}>
-                  <label htmlFor="idProof" style={styles.label}>Upload ID Proof:</label>
+                  <label htmlFor="idProof" style={styles.label}>Upload ID</label>
                   <input
                     type="file"
                     id="idProof"
@@ -206,7 +234,7 @@ const Registration = () => {
                   />
                 </div>
                 <div style={styles.inputGroup}>
-                  <label htmlFor="certificates" style={styles.label}>Upload Certificates:</label>
+                  <label htmlFor="certificates" style={styles.label}>Upload Certificates</label>
                   <input
                     type="file"
                     id="certificates"
@@ -222,7 +250,7 @@ const Registration = () => {
             {role === 'seller' && (
   <>
     <div style={styles.inputGroup}>
-      <label htmlFor="idSellerProof" style={styles.label}>Upload ID Seller Proof:</label>
+      <label htmlFor="idSellerProof" style={styles.label}>Upload ID</label>
       <input
         type="file"
         id="idSellerProof"
@@ -250,7 +278,7 @@ const Registration = () => {
             {role === 'advertiser' && (
   <>
     <div style={styles.inputGroup}>
-      <label htmlFor="idAdvertiserProof" style={styles.label}>Upload ID Advertiser Proof:</label>
+      <label htmlFor="idAdvertiserProof" style={styles.label}>Upload ID</label>
       <input
   type="file"
   id="idAdvertiserProof"
@@ -262,7 +290,7 @@ const Registration = () => {
 />
     </div>
     <div style={styles.inputGroup}>
-      <label htmlFor="taxationRegisteryCardAdvertiser" style={styles.label}>Upload Taxation Registry Card:</label>
+      <label htmlFor="taxationRegisteryCardAdvertiser" style={styles.label}>Upload Taxation Registry Card</label>
       <input
   type="file"
   id="taxationRegisteryCardAdvertiser"
@@ -280,53 +308,71 @@ const Registration = () => {
   
             {role === 'tourist' && (
               <>
+              <div className='d-flex justify-content-between'>
                 <div style={styles.inputGroup}>
-                  <label htmlFor="mobileNumber" style={styles.label}>Mobile Number:</label>
+                  <label>
                   <input
                     type="text"
                     id="mobileNumber"
                     name="mobileNumber"
+                    placeholder=''
+                    className='input w-100'
                     value={formData.mobileNumber}
                     onChange={handleChange}
                     required
                     style={styles.input}
                   />
+                  <span className='span'>Mobile Number</span>
+                  </label>
                 </div>
                 <div style={styles.inputGroup}>
-                  <label htmlFor="nationality" style={styles.label}>Nationality:</label>
+                  <label>
                   <input
                     type="text"
                     id="nationality"
                     name="nationality"
+                    placeholder=''
+                    className='input'
                     value={formData.nationality}
                     onChange={handleChange}
                     required
                     style={styles.input}
                   />
+                  <span className='span'>Nationality</span>
+                  </label>
+                </div>
                 </div>
                 <div style={styles.inputGroup}>
-                  <label htmlFor="date_of_birth" style={styles.label}>Date of Birth:</label>
+                  <label>
                   <input
                     type="date"
                     id="date_of_birth"
                     name="date_of_birth"
+                    placeholder=''
+                    className='input'
                     value={formData.date_of_birth}
                     onChange={handleChange}
                     required
-                    style={styles.input}
+                    style={{...styles.input,color:'#777'}}
                   />
+                  <span className='span'>Date of Birth</span>
+                  </label>
                 </div>
                 <div style={styles.inputGroup}>
-                  <label htmlFor="work_status" style={styles.label}>Work Status:</label>
+                  <label>
                   <input
                     type="text"
                     id="work_status"
                     name="work_status"
+                    placeholder=''
+                    className='input'
                     value={formData.work_status}
                     onChange={handleChange}
                     required
                     style={styles.input}
                   />
+                  <span className='span'>Work Status</span>
+                  </label>
                 </div>
               </>
             )}
@@ -341,10 +387,11 @@ const Registration = () => {
 
 const styles = {
   container: {
-    maxWidth: '600px',
+    width: '35vw',
     margin: '0 auto',
     padding: '20px',
-    backgroundColor: '#f9f9f9',
+    backgroundColor: '#f9f9f988',
+    border: '1px solid #fff',
     borderRadius: '10px',
     boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
   },
@@ -359,12 +406,14 @@ const styles = {
   label: {
     marginBottom: '5px',
     fontWeight: 'bold',
+    color: '#444',
+
   },
   select: {
     marginBottom: '15px',
     padding: '10px',
     borderRadius: '5px',
-    border: '1px solid #ccc',
+    border: '1px dashed #ccc',
   },
   button: {
     padding: '10px 20px',
@@ -390,12 +439,12 @@ const styles = {
   input: {
     padding: '10px',
     borderRadius: '5px',
-    border: '1px solid #ccc',
+    border: '1px dashed #ccc',
     width: '100%',
   },
   submitButton: {
     padding: '10px 20px',
-    backgroundColor: '#28a745',
+    backgroundColor: '#5ddec2',
     color: '#fff',
     border: 'none',
     borderRadius: '5px',

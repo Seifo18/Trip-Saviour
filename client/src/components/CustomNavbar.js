@@ -5,7 +5,7 @@ function CustomNavbar({ handleSignup }) {
 return (
     <nav className="container-fluid navbar navbar-expand-lg navbar-light bg-white">
             <a className="navbar-brand ms- fs-3" href="/" style={{color: '#9095A1'}}>
-                    <img alt="Logo" className="logo"/>
+                    <img  alt="Logo" className="logo"/>
             </a>
             <button className="navbar-toggler me-3" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span className="navbar-toggler-icon"></span>

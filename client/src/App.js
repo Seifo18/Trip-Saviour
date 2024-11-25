@@ -10,6 +10,7 @@ import {
 } from "react-router-dom";
 import SideBarAdmin from "./components/Navigation/SideBarAdmin.js";
 import Login from "./components/Login";
+import Loginalt from "./components/LandingPage/Login-alt.js";
 import Profile from "./components/Profile";
 import CreateProfile from "./components/CreateProfile";
 import ProfileCreationSuccess from "./components/ProfileCreationSuccess";
@@ -96,6 +97,7 @@ import HistoricalPlaceDetail from "./components/HistoricalPlaceDetail";
 import ItineraryDetail from "./components/ItineraryDetail";
 import AttendedActivities from "./components/TouristAttendedActivities.js"
 import LoginFinal from "./components/LoginFinal.js";
+import ItinerariesGuest2 from "./components/ItinerariesGuest2.js";
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 import TouristPurchases from "./components/TouristPurchases";
@@ -155,6 +157,10 @@ const App = () => {
         />
         <Route path="/create-itinerary" element={<CreateItinerary />} />
         <Route path="/read-itinerary" element={<ReadItinerary />} />
+        <Route path="/itineraries-guest" element={<ItinerariesGuest2 />} />
+
+        
+
         <Route path="/register" element={<Registration />} />{" "}
         {/* Add this line for the registration route */}
         <Route path="/select-role" element={<SelectRole />} />
@@ -206,6 +212,9 @@ const App = () => {
           element={<UpcomingItineraries />}
         />
         <Route path="/view-products" element={<ViewProduct />} />
+
+        <Route path="/login-alt" element={<Loginalt />} />
+
         <Route path="/view-historicalPlaces" element={<HistoricalPlaces />} />
         <Route path="/edit-products" element={<EditProductss />} />
         <Route
