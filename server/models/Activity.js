@@ -18,7 +18,8 @@ const activitySchema = new mongoose.Schema({
     type: [Number], // Array of numbers for ratings
     default: [], // Default to an empty array
   },
-  comments : {type : [String] , default : [] } 
+  comments : {type : [String] , default : [] } ,
+  pictures: [{ type: String }]
 });
 
 const Activity = mongoose.model("Activity", activitySchema);

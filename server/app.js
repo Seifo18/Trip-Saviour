@@ -1504,7 +1504,7 @@ app.get("/getUpcomingActivities", async (req, res) => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    const activities = await activityModel.find({
+    const activities = await ActivityModel.find({
       date: { $gt: today },
     });
 

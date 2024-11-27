@@ -1,276 +1,3 @@
-// import React, { useState, useEffect, useCallback } from "react";
-// import { GoogleMap, useLoadScript, Marker } from "@react-google-maps/api";
-// import axios from "axios";
-// import { useNavigate } from "react-router-dom";
-
-// const libraries = ["places"];
-// const mapContainerStyle = {
-//   width: "100vw",
-//   height: "400px",
-// };
-// const center = {
-//   lat: 37.7749, // Default latitude (San Francisco example)
-//   lng: -122.4194, // Default longitude
-// };
-// const options = {
-//   disableDefaultUI: true,
-//   zoomControl: true,
-// };
-
-// export default function CreateActivity() {
-//   const { isLoaded, loadError } = useLoadScript({
-//     googleMapsApiKey: "AIzaSyAZ_foEGeTZijojjEF1999g6l9GPufNjSM", // Replace with your Google Maps API key
-//     libraries,
-//   });
-
-//   const [marker, setMarker] = useState(null);
-//   const [activityDetails, setActivityDetails] = useState({
-//     name: "",
-//     date: "",
-//     time: "",
-//     price: "",
-//     category: "",
-//     tags: [], // Initialize tags as an empty array
-//     specialDiscounts: "",
-//     bookingOpen: true,
-//     rating: "",
-//   });
-//   const [categories, setCategories] = useState([]);
-//   const [tagsList, setTagsList] = useState([]);
-//   const [successMessage, setSuccessMessage] = useState("");
-//   const navigate = useNavigate();
-
-//   useEffect(() => {
-//     const fetchCategories = async () => {
-//       try {
-//         const response = await axios.get("http://localhost:3002/categories");
-//         setCategories(response.data);
-//       } catch (error) {
-//         console.error("Error fetching categories:", error);
-//       }
-//     };
-
-//     const fetchTags = async () => {
-//       try {
-//         const response = await axios.get("http://localhost:3002/tags");
-//         setTagsList(response.data);
-//       } catch (error) {
-//         console.error("Error fetching tags:", error);
-//       }
-//     };
-
-//     fetchCategories();
-//     fetchTags();
-//   }, []);
-
-//   const onMapClick = useCallback((event) => {
-//     setMarker({
-//       lat: event.latLng.lat(),
-//       lng: event.latLng.lng(),
-//     });
-//   }, []);
-
-//   const handleChange = (e) => {
-//     const { name, value } = e.target;
-
-//     // Check if the name corresponds to one of the tag fields
-//     if (name.startsWith("tag")) {
-//       const index = parseInt(name.charAt(3), 10); // Get index from name (tag0, tag1, tag2)
-//       const newTags = [...activityDetails.tags];
-
-//       // Set the selected tag at the corresponding index
-//       if (value) {
-//         newTags[index] = value;
-//       } else {
-//         newTags[index] = ""; // Clear the tag if "Select Tag" is chosen
-//       }
-//       setActivityDetails({ ...activityDetails, tags: newTags });
-//     } else {
-//       setActivityDetails({ ...activityDetails, [name]: value });
-//     }
-//   };
-
-//   const handleSubmit = async (e) => {
-//     e.preventDefault();
-//     if (!marker) {
-//       alert("Please select a location on the map.");
-//       return;
-//     }
-
-//     try {
-//       const response = await axios.post("http://localhost:3002/activities", {
-//         ...activityDetails,
-//         location: `${marker.lat}, ${marker.lng}`,
-//       });
-
-//       if (response.status === 201) {
-//         setSuccessMessage(
-//           `Activity created successfully! Activity ID: ${response.data.activity._id}. Please save this for future actions like viewing, editing and deletion.`
-//         );
-//         setActivityDetails({
-//           name: "",
-//           date: "",
-//           time: "",
-//           price: "",
-//           category: "",
-//           tags: [], // Reset tags to an empty array after submission
-//           specialDiscounts: "",
-//           bookingOpen: true,
-//           rating: "",
-//         });
-//       }
-//     } catch (error) {
-//       console.error("Error creating activity:", error);
-//     }
-//   };
-
-//   if (loadError) return <div>Error loading maps</div>;
-//   if (!isLoaded) return <div>Loading Maps...</div>;
-
-//   return (
-//     <div>
-//       <h1>Create New Activity</h1>
-//       {successMessage && <p style={{ color: "green" }}>{successMessage}</p>}
-//       <GoogleMap
-//         mapContainerStyle={mapContainerStyle}
-//         zoom={8}
-//         center={center}
-//         options={options}
-//         onClick={onMapClick}
-//       >
-//         {marker && <Marker position={{ lat: marker.lat, lng: marker.lng }} />}
-//       </GoogleMap>
-//       <form onSubmit={handleSubmit}>
-//         <div>
-//           <label>Activity Name:</label>
-//           <input
-//             type="text"
-//             name="name"
-//             value={activityDetails.name}
-//             onChange={handleChange}
-//             required
-//           />
-//         </div>
-//         <div>
-//           <label>Date:</label>
-//           <input
-//             type="date"
-//             name="date"
-//             value={activityDetails.date}
-//             onChange={handleChange}
-//             required
-//           />
-//         </div>
-//         <div>
-//           <label>Time:</label>
-//           <input
-//             type="time"
-//             name="time"
-//             value={activityDetails.time}
-//             onChange={handleChange}
-//             required
-//           />
-//         </div>
-//         <div>
-//           <label>Price:</label>
-//           <input
-//             type="text"
-//             name="price"
-//             value={activityDetails.price}
-//             onChange={handleChange}
-//             required
-//           />
-//         </div>
-//         <div>
-//           <label>Category:</label>
-//           <select
-//             name="category"
-//             value={activityDetails.category}
-//             onChange={handleChange}
-//             required
-//           >
-//             <option value="">Select category</option>
-//             {categories.map((category) => (
-//               <option key={category._id} value={category.Name}>
-//                 {category.Name}
-//               </option>
-//             ))}
-//           </select>
-//         </div>
-
-//         {/* Tags selection */}
-//         <div>
-//           <label>Tag 1:</label>
-//           <select name="tag0" onChange={handleChange} required>
-//             <option value="">Select Tag</option>
-//             {tagsList.map((tag) => (
-//               <option key={tag._id} value={tag.name}>
-//                 {tag.name}
-//               </option>
-//             ))}
-//           </select>
-//         </div>
-//         <div>
-//           <label>Tag 2:</label>
-//           <select name="tag1" onChange={handleChange}>
-//             <option value="">Select Tag</option>
-//             {tagsList.map((tag) => (
-//               <option key={tag._id} value={tag.name}>
-//                 {tag.name}
-//               </option>
-//             ))}
-//           </select>
-//         </div>
-//         <div>
-//           <label>Tag 3:</label>
-//           <select name="tag2" onChange={handleChange}>
-//             <option value="">Select Tag</option>
-//             {tagsList.map((tag) => (
-//               <option key={tag._id} value={tag.name}>
-//                 {tag.name}
-//               </option>
-//             ))}
-//           </select>
-//         </div>
-
-//         <div>
-//           <label>Special Discounts:</label>
-//           <input
-//             type="text"
-//             name="specialDiscounts"
-//             value={activityDetails.specialDiscounts}
-//             onChange={handleChange}
-//           />
-//         </div>
-//         <div>
-//           <label>Rating:</label>
-//           <input
-//             type="number"
-//             name="rating"
-//             value={activityDetails.rating}
-//             onChange={handleChange}
-//           />
-//         </div>
-//         <div>
-//           <label>Location (click on map):</label>
-//           <input
-//             type="text"
-//             value={
-//               marker
-//                 ? `${marker.lat}, ${marker.lng}`
-//                 : "Click on the map to set location"
-//             }
-//             readOnly
-//           />
-//         </div>
-//         <button type="submit">Create Activity</button>
-//       </form>
-//       <button onClick={() => navigate("/dashboard")}>Back to Dashboard</button>
-//     </div>
-//   );
-// }
-// src/components/CreateActivity.js
-
 import React, { useState, useEffect, useCallback } from "react";
 import { GoogleMap, useLoadScript, Marker } from "@react-google-maps/api";
 import axios from "axios";
@@ -309,12 +36,25 @@ export default function CreateActivity() {
     bookingOpen: true,
     rating: "",
     isFlagged: false,
+    pictures: [],
   });
   const [categories, setCategories] = useState([]);
   const [tagsList, setTagsList] = useState([]); // Fetch and store the list of available tags
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const navigate = useNavigate();
+  const [pictureUrl, setPictureUrl] = useState("");
+
+  const handleAddPictureUrl = () => {
+    if (pictureUrl) {
+      const urlArray = pictureUrl.split(",").map((url) => url.trim()); // Split by commas and remove extra spaces
+      setActivityDetails({
+        ...activityDetails,
+        pictures: [...activityDetails.pictures, ...urlArray], // Add the URLs to the pictures array
+      });
+      setPictureUrl(""); // Clear input field after adding
+    }
+  };
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -419,6 +159,7 @@ export default function CreateActivity() {
       bookingOpen,
       rating,
       isFlagged,
+      pictures,
     } = activityDetails;
 
     if (!advertiserUsername || !name || !date || !time || !price || !category) {
@@ -442,12 +183,13 @@ export default function CreateActivity() {
           rating,
           isFlagged,
           location: `${marker.lat}, ${marker.lng}`,
+          pictures,
         }
       );
 
       if (response.status === 201) {
         setSuccessMessage(
-          `Activity created successfully! Activity ID: ${response.data.activity._id}. Please save this for future actions like viewing, editing, and deletion.`
+          `Activity created successfully!`
         );
         // Reset form
         setActivityDetails({
@@ -461,6 +203,7 @@ export default function CreateActivity() {
           specialDiscounts: "",
           bookingOpen: true,
           rating: "",
+          pictures:[]
         });
         setMarker(null);
       }
@@ -656,6 +399,18 @@ export default function CreateActivity() {
             onChange={handleInputChange}
             style={styles.checkbox}
           />
+        </div>
+        <div>
+          <label>Add Picture URLs (comma-separated): </label>
+          <input
+            type="text"
+            value={pictureUrl}
+            onChange={(e) => setPictureUrl(e.target.value)}
+            placeholder="Enter picture URLs"
+          />
+          <button type="button" onClick={handleAddPictureUrl}>
+            Add URLs
+          </button>
         </div>
 
         {/* Submit Button */}

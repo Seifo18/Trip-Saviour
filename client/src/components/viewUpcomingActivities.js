@@ -104,24 +104,25 @@ const UpcomingActivities = () => {
             <div>
                 {error && <p style={{ color: 'red' }}>{error}</p>}
 
-                {activities.length > 0 ? (
-                    <ul>
-                        {activities.map((activity) => (
-                            <li key={activity._id}>
-                                <h4>{activity.name}</h4>
-                                <p>Date: {new Date(activity.date).toLocaleDateString()}</p>
-                                <p>Time: {activity.time}</p>
-                                <p>Location: {activity.location}</p>
-                                <p>Price: {activity.price}</p>
-                                <p>Category: {activity.category}</p>
-                                <p>Rating: {activity.rating}</p>
-                                {activity.specialDiscounts && <p>Discounts: {activity.specialDiscounts}</p>}
-                            </li>
-                        ))}
-                    </ul>
-                ) : (
-                    <p>No upcoming activities available.</p>
-                )}
+                            {activities.length > 0 ? (
+                <ul>
+                    {activities.map((activity) => (
+                        <li key={activity._id}>
+                            <h4>{activity.name}</h4>
+                            <p>Date: {new Date(activity.date).toLocaleDateString()}</p>
+                            <p>Time: {activity.time}</p>
+                            <p>Location: {activity.location}</p>
+                            <p>Price: {activity.price}</p>
+                            <p>Category: {activity.category}</p>
+                            <p>Rating: {activity.rating}</p>
+                            {activity.specialDiscounts && <p>Discounts: {activity.specialDiscounts}</p>}
+                        </li>
+                    ))}
+                </ul>
+            ) : (
+                <p>No upcoming activities available.</p>
+            )}
+
             </div>
         </div>
     );

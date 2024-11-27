@@ -1,34 +1,126 @@
 import React, { useEffect, useState } from "react";
+import Slider from "rc-slider";
+import "rc-slider/assets/index.css";
 import axios from "axios";
 import { useNavigate } from "react-router-dom"; // Import useNavigate
+import { Swiper, SwiperSlide } from "swiper/react";
+import "swiper/css"; // Core Swiper CSS
+import "swiper/css/navigation"; // Navigation buttons
+import "swiper/css/pagination"; // Pagination dots
+import { Navigation, Pagination } from "swiper/modules";
+import "../styles/HistoricalGuest.css";
+import CustomNavbar from "./CustomNavbar";
+import backButtonImage from '../images/backbutton.png';
+
 
 const ActivityGuest = () => {
   const [activities, setActivities] = useState([]);
   const [sortBy, setSortBy] = useState("");
   const [loading, setLoading] = useState(true);
-  //const [bookedActivities, setBookedActivities] = useState([]); // Track booked activities
   const [message, setMessage] = useState(""); // Loading state
   const navigate = useNavigate(); // Initialize navigate
 
-  // Function to fetch activities
-  const fetchActivities = async (sortOption) => {
-    setLoading(true);
-    try {
-      const response = await axios.get(`http://localhost:3002/activities-sort`, {
-        params: { sortBy: sortOption }
-      });
-      setActivities(response.data);
-    } catch (error) {
-      console.error("Error fetching activities:", error);
-    } finally {
-      setLoading(false);
-    }
+  const [error, setError] = useState('');
+  const [categories, setCategories] = useState([]); // State to hold categories
+  const [category, setCategory] = useState('');
+  const [startPrice, setStartPrice] = useState(0);
+  const [endPrice, setEndPrice] = useState(100000);
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [rating, setRating] = useState('');
+
+  const [showFilters, setShowFilters] = useState(false);
+
+
+  const handleSliderChange = (values) => {
+    setStartPrice(values[0]);
+    setEndPrice(values[1]);
   };
 
+  const fetchActivities = async () => {
+    setLoading(true);
+    try {
+        const response = await axios.get('http://localhost:3002/getUpcomingActivities');
+        setActivities(response.data);
+        const uniqueCategories = [...new Set(activities.map(activity => activity.category))];
+        setCategories(uniqueCategories);
+        setError('');
+    } catch (err) {
+        setError(err.response ? err.response.data.message : 'Failed to load activities. Please try again.');
+        setActivities([]);
+    }finally {
+           setLoading(false);
+         }
+};
+  //Function to fetch activities
+
+
+//this method is not needed anymore VVVVV
+
   // Fetch activities on component mount or when sortBy value changes
-  useEffect(() => {
-    fetchActivities(sortBy);  // Fetch activities when sorting changes
-  }, [sortBy]);
+// useEffect(() => {
+//   const fetchActivitiesSort = async (sortOption) => {
+//     setLoading(true);
+//     try {
+//       const response = await axios.get(`http://localhost:3002/activities-sort`, {
+//         params: { sortBy: sortOption }
+//       });
+//       setActivities(response.data);
+//     } catch (error) {
+//       console.error("Error fetching activities:", error);
+//     } finally {
+//       setLoading(false);
+//     }
+//   };
+
+//   fetchActivitiesSort(sortBy);  // Fetch activities when sorting changes
+//   fetchActivities();
+// }, [sortBy]);
+
+useEffect(() => {
+  const fetchActivitiesSort = (sortOption) => {
+    setActivities((prevActivities) => {
+      const sortedActivities = [...prevActivities];
+      if (sortOption === "price") {
+        sortedActivities.sort((a, b) => a.price - b.price); // Sort by price
+      } else if (sortOption === "rating") {
+        sortedActivities.sort((a, b) => b.rating - a.rating); // Sort by rating
+      }
+      return sortedActivities;
+    });
+  };
+
+  fetchActivitiesSort(sortBy);
+}, [sortBy]);
+
+useEffect(() => {
+  fetchActivities(); // Fetch activities once on component mount
+}, []);
+
+
+
+const handleFilter = async (event) => {
+  event.preventDefault();
+  const filterData = {
+      category,
+      startPrice,
+      endPrice,
+      startDate,
+      endDate,
+      rating,
+  };
+  console.log("Filter Data:", filterData);
+
+  try {
+      const response = await axios.get("http://localhost:3002/filterActivity", {
+          params: { startPrice, endPrice, startDate, endDate, category, rating }
+      });
+      console.log(response.data);
+      setActivities(response.data);
+  } catch (error) {
+      console.error("Error fetching data:", error);
+  }
+};
 
   // Function to handle booking
 /*const handleBooking = async (activityName, activityPrice) => {
@@ -91,52 +183,231 @@ const ActivityGuest = () => {
     boxShadow: "0 2px 8px rgba(0, 0, 0, 0.05)",
   };
 
-  const activitiesListStyle = {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
-    gap: "20px",
-  };
-
-  const activityCardStyle = {
-    backgroundColor: "#ffffff",
-    borderRadius: "8px",
-    padding: "20px",
-    boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
-    transition: "transform 0.3s",
-    textAlign: "center",
-  };
-
-  const activityCardHoverStyle = {
-    ...activityCardStyle,
-    transform: "scale(1.05)",
-  };
-
-  const titleStyle = {
-    fontSize: "1.8rem",
-    fontWeight: "600",
-    color: "#007bff",
-    marginBottom: "15px",
-  };
-
-  const detailStyle = {
-    fontSize: "1rem",
-    color: "#495057",
-    margin: "10px 0",
-  };
-
-  const priceStyle = {
-    fontSize: "1.2rem",
-    fontWeight: "bold",
-    color: "#28a745",
-    marginTop: "10px",
-  };
+  const swiperStyle = {
+    maxWidth: "100%", 
+    borderRadius: "8px"
+  }
 
   if (loading) return <div style={containerStyle}>Loading activities...</div>;
   if (!loading && activities.length === 0) return <div style={containerStyle}>No activities available at the moment.</div>;
 
   return (
+    <div className="container-fluid w-100">
+      <CustomNavbar />
+    <div className="container pt-4">
+
+    
+    <div className="d-flex justify-content-between">
+  <div>
+        <button 
+          onClick={() => window.history.back()} 
+          className=""
+          style={{
+            background: 'none',
+            border: 'none',
+            cursor: 'pointer',
+            position: 'absolute',
+         
+            padding: 0,
+          }}
+        >
+          <img 
+            src={backButtonImage} 
+            alt="Back to previous page" 
+            style={{
+              width: '85px',
+              height: '85px',
+            }}
+            onClick={() => window.location.href = '/'}
+          />
+        </button>
+        </div>
+
+        <div className="d-flex align-items-center">
+  {/* Filter menu */}
+  {showFilters && (
+    <div className="ms-3 justify-content-start">
+      {<form 
+  onSubmit={handleFilter} 
+  className="container"
+  style={{
+    position: "relative",
+    minWidth: "600px", // Set the desired width
+    padding: "20px",
+    backgroundColor: "#ffffff",
+    borderRadius: "8px",
+  }}
+>
+  <div>
+    <div className="position-relative">
+      <div className="z-3 card p-3 position-absolute"
+      style ={{
+        marginLeft: "300px",
+      }}>
+        <label>Category:</label>
+        <select 
+          value={category} 
+          onChange={(e) => setCategory(e.target.value)} 
+          style={{
+            width: "100%", // Make the dropdown take the full width
+            padding: "10px",
+            borderRadius: "4px",
+            border: "1px solid #ced4da",
+            marginBottom: "15px",
+          }}
+        >
+          <option value="">Select a category</option>
+          {categories.map((cat, index) => (
+            <option key={index} value={cat}>
+              {cat}
+            </option>
+          ))}
+        </select>
+
+        <label>Budget:</label>
+        <div className="col-12 w-full max-w-md mx-auto p-4">
+          <h2 className="text-xl font-semibold mb-4">Budget Range</h2>
+          <Slider
+            range
+            min={0}
+            max={100000}
+            step={100}
+            value={[startPrice, endPrice]}
+            onChange={handleSliderChange}
+            trackStyle={[{ backgroundColor: '#007bff' }]}
+            railStyle={{ backgroundColor: '#e0e0e0' }}
+            handleStyle={[
+              {
+                backgroundColor: '#007bff',
+                border: 'none',
+                boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+                height: 20,
+                width: 20,
+                marginTop: -8,
+              },
+              {
+                backgroundColor: '#007bff',
+                border: 'none',
+                boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+                height: 20,
+                width: 20,
+                marginTop: -8,
+              },
+            ]}
+          />
+          <div className="flex justify-between mt-3 text-sm text-gray-600">
+            <span>Min: ${startPrice}</span>
+            <span>Max: ${endPrice}</span>
+          </div>
+        </div>
+
+        <label>Min. Date:</label>
+        <input
+          type="date"
+          value={startDate}
+          onChange={(e) => setStartDate(e.target.value)}
+          style={{
+            width: "100%", 
+            padding: "10px",
+            marginBottom: "15px",
+            borderRadius: "4px",
+            border: "1px solid #ced4da",
+          }}
+        />
+
+        <label>Max. Date:</label>
+        <input
+          type="date"
+          value={endDate}
+          onChange={(e) => setEndDate(e.target.value)}
+          style={{
+            width: "100%", 
+            padding: "10px",
+            marginBottom: "15px",
+            borderRadius: "4px",
+            border: "1px solid #ced4da",
+          }}
+        />
+
+        <label>Rating:</label>
+        <div className="flex items-center gap-3">
+          <div className="flex-grow max-w-[200px]">
+            <Slider
+              min={0}
+              max={5}
+              step={0.1}
+              value={rating}
+              onChange={(value) => setRating(value)}
+              trackStyle={{ backgroundColor: '#007bff' }}
+              railStyle={{ backgroundColor: '#e0e0e0' }}
+              handleStyle={{
+                backgroundColor: '#007bff',
+                border: 'none',
+                boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+                height: 16,
+                width: 16,
+                marginTop: -7,
+              }}
+            />
+          </div>
+          <span className="font-medium text-gray-700">{Number(rating).toFixed(1)}</span>
+        </div>
+
+        <button 
+          type="submit"
+          style={{
+            width: "100%", // Full-width button
+            padding: "10px",
+            backgroundColor: "#007bff",
+            color: "#fff",
+            border: "none",
+            borderRadius: "4px",
+            marginTop: "20px",
+            cursor: "pointer",
+            fontSize: "16px",
+          }}
+        >
+          Filter
+        </button>
+      </div>
+    </div>
+  </div>
+</form>
+
+/* {tags.map((tag) => (
+        <div className="d-flex me-3" key={tag}>
+          <input
+            type="checkbox"
+            value={tag}
+            checked={selectedTags.includes(tag)}
+            onChange={() => handleCheckboxChange(tag)}
+            className="form-check-input"
+          />
+          <label className="ms-2">{tag}</label>
+        </div>
+      ))} */}
+    </div>
+  )}
+
+  {/* Button */}
+  <button
+    title="filter"
+    className="filter ms-0"
+    onClick={() => setShowFilters(!showFilters)}
+    style={{ position: 'relative', zIndex: 2}}
+  >
+    <svg fill="#000000" width="800px" height="800px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19,2H5A3,3,0,0,0,2,5V6.17a3,3,0,0,0,.25,1.2l0,.06a2.81,2.81,0,0,0,.59.86L9,14.41V21a1,1,0,0,0,.47.85A1,1,0,0,0,10,22a1,1,0,0,0,.45-.11l4-2A1,1,0,0,0,15,19V14.41l6.12-6.12a2.81,2.81,0,0,0,.59-.86l0-.06A3,3,0,0,0,22,6.17V5A3,3,0,0,0,19,2ZM13.29,13.29A1,1,0,0,0,13,14v4.38l-2,1V14a1,1,0,0,0-.29-.71L5.41,8H18.59ZM20,6H4V5A1,1,0,0,1,5,4H19a1,1,0,0,1,1,1Z"/></svg>
+  </button>
+</div>
+
+      </div>
+
+        
+        
     <div style={containerStyle}>
       <h1 style={headerStyle}>Upcoming Activities</h1>
+      
+
 
       {/* Dropdown for sorting */}
       <div style={sortContainerStyle}>
@@ -153,41 +424,145 @@ const ActivityGuest = () => {
         </label>
       </div>
 
-      <div style={activitiesListStyle}>
-      {activities.filter(activity => !activity.isFlagged).map((activity)=> (
-          <div
-            key={activity._id}
-            style={activityCardStyle}
-            onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.05)")}
-            onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
-          >
-            <h3 style={titleStyle}>{activity.name}</h3>
-            <p style={detailStyle}>
-              <strong>Location:</strong> {activity.location}
-            </p>
-            <p style={detailStyle}>
-              <strong>Date:</strong> {new Date(activity.date).toDateString()}
-            </p>
-            <p style={detailStyle}>
-              <strong>Time:</strong> {activity.time}
-            </p>
-            <p style={priceStyle}>
-              <strong>Price:</strong> ${activity.price}
-            </p>
-            <p style={detailStyle}>
-              <strong>Rating:</strong> {activity.rating}/5
-            </p>
-            <p style={detailStyle}>
-              <strong>Category:</strong> {activity.category}
-            </p>
-            <p style={detailStyle}>
-              <strong>Special Discounts:</strong> {activity.specialDiscounts || "N/A"}
-            </p>
-            
+      {activities.filter(activity => !activity.isFlagged).map((activity, index) => (
+  <div className="row my-5" key={activity._id}>
+    {/* Alternate the order based on the index */}
+    {index % 2 === 0 ? (
+      <div className="card d-flex flex-row">
+        {/* Text First, Image Second */}
+        <div className="col-md-6 col-12 order-md-1 order-2 p-4">
+          <div className="ms-md-5 ps-lg-5 text-md-start text-center">
+            <h1 className="mb-4">{activity.name}</h1>
+            <hr
+              className="d-md-block d-none"
+              style={{ width: "40%", color: "rgb(5, 5, 112)" }}
+            />
+
+            <div className="d-flex">
+              <p className="fw-bold me-1">Location:</p>
+              <p>{activity.location}</p>
+            </div>
+            <div className="d-flex">
+              <p className="fw-bold me-1">Date:</p>
+              <p>
+                {activity.date
+                  ? new Date(activity.date).toLocaleDateString()
+                  : "N/A"}
+              </p>
+            </div>
+            <div className="d-flex">
+              <p className="fw-bold me-1">Price:</p>
+              <p>${activity.price}</p>
+            </div>
+            <div className="d-flex">
+              <p className="fw-bold me-1">Category:</p>
+              <p>{activity.category}</p>
+            </div>
+            <div className="d-flex">
+              <p className="fw-bold me-1">Rating:</p>
+              <p>{activity.rating}</p>
+            </div>
+            <div className="d-flex">
+              <p className="fw-bold me-1">Special Discounts:</p>
+              <p>{activity.specialDiscounts || "N/A"}</p>
+            </div>
           </div>
-        ))}
+        </div>
+        <div className="col-md-6 col-12 order-md-2 order-1 text-center align-content-center mb-md-0 mb-4">
+        {activity.pictures.length > 0 && (
+              <Swiper
+                modules={[Navigation, Pagination]}
+                navigation
+                pagination={{ clickable: true }}
+                spaceBetween={10}
+                slidesPerView={1}
+                style={swiperStyle}
+              >
+                {activity.pictures.map((picture, index) => (
+                  <SwiperSlide key={index}>
+                    <img
+                      className="img-square"
+                      src={picture}
+                      alt={`Activity ${activity.name} ${index + 1}`}
+                      style={{ width: "100%", height: "200px", objectFit: "cover", borderRadius: "8px" }}
+                    />
+                  </SwiperSlide>
+                ))}
+              </Swiper>
+            )}
+        </div>
+        <hr />
       </div>
-    </div>
+    ) : (
+      <div className="card d-flex flex-row p-4">
+        {/* Image First, Text Second */}
+        <div className="col-md-6 col-12 order-md-1 order-1 text-center align-content-center mb-md-0 mb-4">
+                  {activity.pictures.length > 0 && (
+            <Swiper
+              modules={[Navigation, Pagination]}
+              navigation
+              pagination={{ clickable: true }}
+              spaceBetween={10}
+              slidesPerView={1}
+              style={swiperStyle}
+            >
+              {activity.pictures.map((picture, index) => (
+                <SwiperSlide key={index}>
+                  <img
+                    src={picture}
+                    alt={`Activity ${activity.name} ${index + 1}`}
+                    style={{ width: "100%", height: "200px", objectFit: "cover", borderRadius: "8px" }}
+                  />
+                </SwiperSlide>
+              ))}
+            </Swiper>
+          )}
+        </div>
+        <div className="col-md-6 col-12 order-md-2 order-2">
+          <div className="ms-md-5 ps-lg-5 text-md-start text-center">
+            <h1 className="mb-4">{activity.name}</h1>
+            <hr
+              className="d-md-block d-none"
+              style={{ width: "40%", color: "rgb(5, 5, 112)" }}
+            />
+            <div className="d-flex">
+              <p className="fw-bold me-1">Location:</p>
+              <p>{activity.location}</p>
+            </div>
+            <div className="d-flex">
+              <p className="fw-bold me-1">Date:</p>
+              <p>
+                {activity.date
+                  ? new Date(activity.date).toLocaleDateString()
+                  : "N/A"}
+              </p>
+            </div>
+            <div className="d-flex">
+              <p className="fw-bold me-1">Price:</p>
+              <p>${activity.price}</p>
+            </div>
+            <div className="d-flex">
+              <p className="fw-bold me-1">Category:</p>
+              <p>{activity.category}</p>
+            </div>
+            <div className="d-flex">
+              <p className="fw-bold me-1">Rating:</p>
+              <p>{activity.rating}</p>
+            </div>
+            <div className="d-flex">
+              <p className="fw-bold me-1">Special Discounts:</p>
+              <p>{activity.specialDiscounts || "N/A"}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    )}
+  </div>
+))}
+
+      </div>
+      </div>
+      </div>
   );
 };
 
