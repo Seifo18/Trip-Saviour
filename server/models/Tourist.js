@@ -69,11 +69,19 @@ const TouristSchema = new mongoose.Schema({
     bookedItineraries: [{
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Itinerary'  // Reference to the Itinerary model
-  }],
-  bookedActivities: [{
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Activity'  // Reference to the Activity model
-}]
+     }],
+    bookedActivities: [{
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Activity'  // Reference to the Activity model
+    }], 
+    wishlist: [{
+         type: mongoose.Schema.Types.ObjectId, ref: 'Product' 
+    }],
+
+    cart: [{
+      product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' },
+      quantity: { type: Number, default: 1 } // Track quantity of each cart item
+    }],
 
    
       

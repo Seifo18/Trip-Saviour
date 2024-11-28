@@ -162,6 +162,28 @@ const handleAttendedActivities = () => {
   }
 }
 
+const handleCart = () => {
+  const user = JSON.parse(localStorage.getItem("user"));
+  const id = user?._id; // Get the user ID
+
+  if (id) {
+      navigate("/cart", { state: { id } });
+  } else {
+      alert("User ID not found.");
+  }
+}
+
+const handleWishlist = () => {
+  const user = JSON.parse(localStorage.getItem("user"));
+  const id = user?._id; // Get the user ID
+
+  if (id) {
+      navigate("/wishlist", { state: { id } });
+  } else {
+      alert("User ID not found.");
+  }
+}
+
   return (
     <div className={styles.container}>
       <div className={styles.imageColumn}>
@@ -312,6 +334,15 @@ const handleAttendedActivities = () => {
           <button className={`${styles.btn} ${styles.btnWarning}`} onClick={handleAttendedActivities}>
             Attended Activities
           </button>
+
+          <button className={`${styles.btn} ${styles.btnWarning}`} onClick={handleCart}>
+            Cart
+          </button>
+
+          <button className={`${styles.btn} ${styles.btnWarning}`} onClick={handleWishlist}>
+            WishList
+          </button>
+
 
         {/* Display success or failure message */}
         {message && <p>{message}</p>}

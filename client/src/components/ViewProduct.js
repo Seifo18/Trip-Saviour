@@ -113,6 +113,48 @@ const ViewProducts = () => {
     }
   };
 
+  const handleAddToWishlist = async (productId) => {
+    const userData = localStorage.getItem("user");
+    let touristId;
+    if (userData) {
+      const parsedUserData = JSON.parse(userData);
+      touristId = parsedUserData._id;
+    } else {
+      alert("User not found. Please log in again.");
+      return;
+    }
+
+    try {
+      await axios.put(`http://localhost:3002/tourists/addProductToWishlist/${touristId}`, { productId });
+      alert("Product added to wishlist successfully!");
+    } catch (err) {
+      console.error("Error adding product to wishlist:", err);
+      const errorMessage = err.response?.data?.message || 'An unexpected error occurred';
+    alert(errorMessage);
+    }
+  };
+
+  const handleAddToCart = async (productId, quantity) => {
+    const userData = localStorage.getItem("user");
+    let touristId;
+    if (userData) {
+      const parsedUserData = JSON.parse(userData);
+      touristId = parsedUserData._id;
+    } else {
+      alert("User not found. Please log in again.");
+      return;
+    }
+
+    try {
+      await axios.put(`http://localhost:3002/tourists/addToCart/${touristId}`, { productId, quantity });
+      alert("Product added to cart successfully!");
+    } catch (err) {
+      console.error("Error adding product to cart:", err);
+      const errorMessage = err.response?.data?.message || 'An unexpected error occurred';
+    alert(errorMessage);
+    }
+  };
+
   const incrementQuantity = (index) => {
     setFilteredProducts((prevProducts) => {
       const updatedProducts = [...prevProducts];
@@ -224,6 +266,9 @@ const ViewProducts = () => {
                 <span style={{ margin: "0 10px" }}>{product.selectedQuantity}</span>
                 <button onClick={() => incrementQuantity(index)}>+</button>
               </div>
+
+              <button onClick={() => handleAddToWishlist(product._id)}>Add to Wishlist</button>
+              <button onClick={() => handleAddToCart(product._id, product.selectedQuantity)}>Add to Cart</button>
 
               <button onClick={() => handlePurchaseClick(product)}>Purchase</button>
             </div>

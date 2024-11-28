@@ -3257,8 +3257,368 @@ app.post("/tourist/redeem-points", async (req, res) => {
       res.status(500).json({ message: 'Server error', error: error.message });
     }
   });
+
+  //////////////////////////////// Seif 3 //////////////////////////////////////
   
-  
+  app.get('/tourists/wishlist/:id' , async (req,res) => {
+
+    const touristId = req.params.id ;
+
+    try{
+
+      const tourist = await TouristModel.findById(touristId).populate('wishlist') ;
+
+      if(!tourist){
+        return res.status(404).json({error : 'Tourist not found'}) ;
+      }
+
+      return res.status(200).json({wishlist : tourist.wishlist}) ;
+    }catch (error) {
+      res.status(500).json({ message: 'Server error', error: error.message });
+    }
+
+});
+  // Adding a product to the wishlist
+app.put('/tourists/addProductToWishlist/:id', async (req, res) => {
+    try {
+        const touristId = req.params.id; // ID of the tourist
+        const productId = req.body.productId; // ID of the product to be added
+
+        // Ensure productId is provided
+        if (!productId) {
+            return res.status(400).json({ message: 'Product ID is required' });
+        }
+
+        // Find the tourist by ID
+        const tourist = await TouristModel.findById(touristId);
+
+        const wishlistIds = tourist.wishlist.map(item => String(item));
+
+        console.log(wishlistIds.includes(String(productId))) ;
+         // Check if product is already in wishlist
+        if (wishlistIds.includes(String(productId))) {
+            return res.status(400).json({ message: 'Product is already in the wishlist' });
+        }
+
+        // Add the product to the wishlist
+        tourist.wishlist.push(productId);
+
+        // Save the updated tourist document
+        await tourist.save();
+
+        // Populate the wishlist to return detailed product information
+        const updatedTourist = await TouristModel.findById(touristId).populate('wishlist');
+
+        res.status(200).json({
+            message: 'Product added to wishlist successfully',
+            wishlist: updatedTourist.wishlist, // Populated wishlist
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Server error' , error : error.message });
+    }
+});
+
+app.delete('/tourists/removeFromWishlist/:id', async (req, res) => {
+  try {
+      const touristId = req.params.id; // ID of the tourist
+      const productId = req.body.productId; // ID of the product to be removed
+
+      // Ensure productId is provided
+      if (!productId) {
+          return res.status(400).json({ message: 'Product ID is required' });
+      }
+
+      // Find the tourist by ID
+      const tourist = await TouristModel.findById(touristId);
+
+      if (!tourist) {
+          return res.status(404).json({ message: 'Tourist not found' });
+      }
+
+      // Check if the product exists in the wishlist
+      const productIndex = tourist.wishlist.indexOf(productId);
+      if (productIndex === -1) {
+          return res.status(400).json({ message: 'Product not found in wishlist' });
+      }
+
+      // Remove the product from the wishlist
+      tourist.wishlist.splice(productIndex, 1);
+
+      // Save the updated tourist document
+      await tourist.save();
+
+      // Populate the wishlist to return updated product details
+      const updatedTourist = await TouristModel.findById(touristId).populate('wishlist');
+
+      res.status(200).json({
+          message: 'Product removed from wishlist successfully',
+          wishList: updatedTourist.wishlist, // Populated updated wishlist
+      });
+  } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: 'Server error' });
+  }
+});
+
+app.get('/tourists/cart/:id' , async (req,res) => {
+
+  const touristId = req.params.id ;
+  try{
+
+    const tourist = await TouristModel.findById(touristId).populate('cart.product') ;
+
+    if(!tourist){
+      return res.status(404).json({error : 'Tourist not found'}) ;
+    }
+
+    return res.status(200).json({cart : tourist.cart}) ;
+  }catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+});
+
+app.put('/tourists/addToCart/:id', async (req, res) => {
+  try {
+      const touristId = req.params.id; // ID of the tourist
+      const productId = req.body.productId; // ID of the product to be added
+      const quantity = req.body.quantity; // Quantity to add
+
+      // Ensure productId is provided
+      if (!productId) {
+          return res.status(400).json({ message: 'Product ID is required' });
+      }
+
+      const product = await productModel.findById(productId);
+
+      if (!product) {
+          return res.status(404).json({ message: 'Product not found' });
+      }
+
+      if (quantity > product.Quantity) {
+          return res.status(400).json({ message: 'Not enough products in stock' });
+      }
+
+      // Find the tourist by ID
+      const tourist = await TouristModel.findById(touristId);
+
+      if (!tourist) {
+          return res.status(404).json({ message: 'Tourist not found' });
+      }
+
+
+      const cartItemIndex = tourist.cart.findIndex(
+        (item) => item.product._id.toString() === productId // Access the _id field of the product
+       );
+
+       console.log(cartItemIndex) ;
+
+      if (cartItemIndex > -1) {
+          // If product is already in the cart, update the quantity
+          const currentQuantity = tourist.cart[cartItemIndex].quantity;
+
+          if (currentQuantity + quantity > product.Quantity) {
+              return res.status(400).json({ message: 'Not enough products in stock' });
+          }
+
+          tourist.cart[cartItemIndex].quantity += quantity;
+      } else {
+          // If product is not in the cart, add it
+          tourist.cart.push({ product: productId, quantity });
+      }
+
+      // Save the updated tourist document
+      await tourist.save();
+
+      // Populate cart details for the response
+      const updatedTourist = await TouristModel.findById(touristId).populate('cart.product');
+
+      res.status(200).json({
+          message: 'Product added to cart successfully',
+          cart: updatedTourist.cart,
+      });
+  } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: 'Server error' });
+  }
+});
+
+app.delete('/tourists/removeFromCart/:id', async (req, res) => {
+  try {
+      const touristId = req.params.id; // ID of the tourist
+      const productId = req.body.productId; // ID of the product to be removed
+
+      // Ensure productId is provided
+      if (!productId) {
+          return res.status(400).json({ message: 'Product ID is required' });
+      }
+
+      // Find the tourist by ID
+      const tourist = await TouristModel.findById(touristId);
+
+      if (!tourist) {
+          return res.status(404).json({ message: 'Tourist not found' });
+      }
+
+      // Check if the product exists in the wishlist
+      const productIndex = tourist.cart.findIndex(
+        (item) => item.product._id.toString() === productId // Access the _id field of the product
+       );
+
+      if (productIndex === -1) {
+          return res.status(400).json({ message: 'Product not found in cart' });
+      }
+
+      // Remove the product from the wishlist
+      tourist.cart.splice(productIndex, 1);
+
+      // Save the updated tourist document
+      await tourist.save();
+
+      // Populate the wishlist to return updated product details
+      const updatedTourist = await TouristModel.findById(touristId).populate('cart.product');
+
+      res.status(200).json({
+          message: 'Product removed from cart successfully',
+          cart: updatedTourist.cart, // Populated updated cart
+      });
+  } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: 'Server error' });
+  }
+});
+
+app.put('/tourists/addToCartFromWishlist/:id', async (req, res) => {
+  try {
+      const touristId = req.params.id; // ID of the tourist
+      const productId = req.body.productId; // ID of the product to move to the cart
+      const quantity = req.body.quantity || 1; // Quantity to move (default is 1)
+
+      // Ensure productId is provided
+      if (!productId) {
+          return res.status(400).json({ message: 'Product ID is required' });
+      }
+
+      // Find the tourist by ID
+      const tourist = await TouristModel.findById(touristId);
+
+      if (!tourist) {
+          return res.status(404).json({ message: 'Tourist not found' });
+      }
+
+      // Find the product in the wishlist
+
+      const wishlistIndex = tourist.wishlist.findIndex(
+        (item) => item.toString() === productId // Access the _id field of the product
+       );
+
+       console.log(wishlistIndex) ;
+
+      if (wishlistIndex === -1) {
+          return res.status(400).json({ message: 'Product not found in wishlist' });
+      }
+
+      // Remove the product from the wishlist
+      const [wishlistItem] = tourist.wishlist.splice(wishlistIndex, 1);
+
+      // Add the product to the cart
+      const cartIndex = tourist.cart.findIndex(
+          (item) => item.product._id.toString() === productId
+      );
+
+      if (cartIndex === -1) {
+          // Add the product if it doesn't exist in the cart
+          tourist.cart.push({
+              product: productId,
+              quantity: wishlistItem.quantity || quantity,
+          });
+      } else {
+          // Update the quantity if the product already exists in the cart
+          tourist.cart[cartIndex].quantity += wishlistItem.quantity || quantity;
+      }
+
+      // Save the updated tourist document
+      await tourist.save();
+
+      // Populate both wishlist and cart to return updated details
+      const updatedTourist = await TouristModel.findById(touristId)
+          .populate('wishlist')
+          .populate('cart.product');
+
+      res.status(200).json({
+          message: 'Product moved to cart successfully',
+          wishList: updatedTourist.wishlist,
+          cart: updatedTourist.cart,
+      });
+  } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: 'Server error' });
+  }
+});
+
+app.put('/tourists/changeAmountInCart/:id', async (req, res) => {
+  try {
+    const touristId = req.params.id; // ID of the tourist
+    const productId = req.body.productId; // ID of the product
+    const quantity = req.body.quantity; // New quantity
+
+    // Validate input
+    if (!productId) {
+      return res.status(400).json({ message: 'Product ID is required' });
+    }
+
+    if (quantity < 0) {
+      return res.status(400).json({ message: 'Quantity cannot be negative' });
+    }
+
+    // Find the product to validate availability
+    const product = await productModel.findById(productId);
+    if (!product) {
+      return res.status(404).json({ message: 'Product not found' });
+    }
+
+    if (quantity > product.Quantity) {
+      return res.status(400).json({ message: 'Not enough products in stock' });
+    }
+
+    // Find the tourist
+    const tourist = await TouristModel.findById(touristId);
+    if (!tourist) {
+      return res.status(404).json({ message: 'Tourist not found' });
+    }
+
+    // Find the product in the tourist's cart
+    const cartIndex = tourist.cart.findIndex(
+      (item) => item.product.toString() === productId
+    );
+
+    if (cartIndex === -1) {
+      return res.status(400).json({ message: 'Product not found in cart' });
+    }
+
+    // Update the quantity or remove the product if quantity is 0
+    if (quantity === 0) {
+      tourist.cart.splice(cartIndex, 1); // Remove product from cart
+    } else {
+      tourist.cart[cartIndex].quantity = quantity; // Update quantity
+    }
+
+    // Save the updated tourist document
+    await tourist.save();
+
+    // Populate the cart to return updated details
+    const updatedTourist = await TouristModel.findById(touristId).populate('cart.product');
+
+    res.status(200).json({
+      message: 'Cart updated successfully',
+      cart: updatedTourist.cart,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
 
 
 // Start the server

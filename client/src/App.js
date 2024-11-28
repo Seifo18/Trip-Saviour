@@ -107,6 +107,9 @@ import FlightSearch from "./components/booking/fetchFlights.js";
 import HotelSearch from "./components/booking/bookHotel.js";
 import BookTransportation from "./components/tourist-guest/bookTransportation.js";
 
+import Cart from "./components/TouristCart.js" ;
+import Wishlist from "./components/TouristWishList.js" ;
+
 const Navigation = () => { 
   const location = useLocation();
 
@@ -324,6 +327,9 @@ const App = () => {
         <Route path="/book-transportation" element={<BookTransportation />} />
         <Route path="/attended-activites" element={<AttendedActivities />} />
         <Route path="/login-final" element={<LoginFinal />} />
+
+        <Route path="/cart" element={<Cart />} />
+        <Route path="/wishlist" element={<Wishlist />} />
         
       </Routes>
     </Router>
