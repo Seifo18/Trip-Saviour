@@ -1326,30 +1326,75 @@ app.get("/search", async (req, res) => {
     // Searching by category
     if (category) {
       category = category.trim();
-      searchResults.historicalPlaces = await placeModel.find({
+      const categoryResults = await placeModel.find({
         category: { $regex: category, $options: "i" },
       });
-      searchResults.activities = await ActivityModel.find({
+      searchResults.historicalPlaces = [
+        ...searchResults.historicalPlaces,
+        ...categoryResults,
+      ];
+
+      const activityResults = await ActivityModel.find({
         category: { $regex: category, $options: "i" },
       });
-      searchResults.itineraries = await ItineraryModel.find({
+      searchResults.activities = [
+        ...searchResults.activities,
+        ...activityResults,
+      ];
+
+      const itineraryResults = await ItineraryModel.find({
         preferences: { $regex: category, $options: "i" },
       });
+      searchResults.itineraries = [
+        ...searchResults.itineraries,
+        ...itineraryResults,
+      ];
     }
 
     // Searching by tag
     if (tag) {
       tag = tag.trim();
-      searchResults.historicalPlaces = await placeModel.find({
+      const tagResults = await placeModel.find({
         tags: { $regex: tag, $options: "i" },
       });
-      searchResults.activities = await ActivityModel.find({
+      searchResults.historicalPlaces = [
+        ...searchResults.historicalPlaces,
+        ...tagResults,
+      ];
+
+      const activityTagResults = await ActivityModel.find({
         tags: { $regex: tag, $options: "i" },
       });
-      searchResults.itineraries = await ItineraryModel.find({
+      searchResults.activities = [
+        ...searchResults.activities,
+        ...activityTagResults,
+      ];
+
+      const itineraryTagResults = await ItineraryModel.find({
         activities: { $regex: tag, $options: "i" },
       });
+      searchResults.itineraries = [
+        ...searchResults.itineraries,
+        ...itineraryTagResults,
+      ];
     }
+
+    // Remove duplicates by ID (optional)
+    searchResults.historicalPlaces = Array.from(
+      new Set(searchResults.historicalPlaces.map((a) => a._id))
+    ).map((id) =>
+      searchResults.historicalPlaces.find((a) => a._id === id)
+    );
+
+    searchResults.activities = Array.from(
+      new Set(searchResults.activities.map((a) => a._id))
+    ).map((id) => searchResults.activities.find((a) => a._id === id));
+
+    searchResults.itineraries = Array.from(
+      new Set(searchResults.itineraries.map((a) => a._id))
+    ).map((id) =>
+      searchResults.itineraries.find((a) => a._id === id)
+    );
 
     res.status(200).json(searchResults);
   } catch (err) {
@@ -1357,52 +1402,6 @@ app.get("/search", async (req, res) => {
   }
 });
 
-// POST route for advertiser profile creation
-app.post("/advertisers", async (req, res) => {
-  const {
-    username,
-    email,
-    password,
-    companyName,
-    website,
-    hotline,
-    companyProfile,
-  } = req.body;
-
-  try {
-    // Find advertiser by username and email first
-    const existingAdvertiser = await AdvertiserModel.findOne({
-      username,
-      email,
-    });
-
-    if (existingAdvertiser) {
-      // Check if the password matches
-      if (existingAdvertiser.password !== password) {
-        return res.status(401).json({ message: "Incorrect password." });
-      }
-
-      // Update the companyName, website, hotline, and companyProfile if provided
-      if (companyName) existingAdvertiser.companyName = companyName;
-      if (website) existingAdvertiser.website = website;
-      if (hotline) existingAdvertiser.hotline = hotline;
-      if (companyProfile) existingAdvertiser.companyProfile = companyProfile;
-
-      // Save the updated advertiser profile
-      await existingAdvertiser.save();
-      console.log("Advertiser profile updated:", existingAdvertiser);
-      return res.status(200).json(existingAdvertiser);
-    }
-
-    // If no advertiser is found with the given username and email, return an error
-    return res.status(404).json({
-      message: "Advertiser does not exist. Please check your credentials.",
-    });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: "Server error. Please try again later." });
-  }
-});
 // Fetch Advertiser Profile
 app.get("/advertisers", async (req, res) => {
   try {

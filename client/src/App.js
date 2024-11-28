@@ -71,6 +71,7 @@ import AdminLogin from "./components/AdminLogin.js";
 import AdminViewDocuments from "./components/AdminViewDocuments.js";
 import AdminComplaints from "./components/AdminComplaints.js";
 import DocumentViewer from "./components/DocumentsTest.js";
+import TouristHistoricalPlaces from "./components/TouristHistoricalPlaces.js"
 ///////////////////////////////////////////////////////////////////////////////////////////
 import HistoricalPlacesSearch from "./components/tourismGovernor/getHistoricalPlacesByName";
 import CreateTagsForHistoricalPlace from "./components/tourismGovernor/createTags";
@@ -150,6 +151,7 @@ const App = () => {
           path="/profile-creation-success"
           element={<ProfileCreationSuccess />}
         />
+        <Route path="/tourist-historical-places" element ={<TouristHistoricalPlaces/>}/>
         <Route
           path="/read-tour-guide-profile"
           element={<ReadTourGuideProfile />}
