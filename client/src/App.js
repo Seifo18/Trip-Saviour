@@ -224,7 +224,7 @@ const App = () => {
         <Route path="/edit-products" element={<EditProductss />} />
         <Route
           path="/view-upcoming-activities"
-          element={<UpcomingActivities />}
+          element={<ActivityGuest />}
         />
         <Route path="/itineraries" element={<Itineraries />} />
         <Route path="/itineraries2" element={<Itineraries2 />} />

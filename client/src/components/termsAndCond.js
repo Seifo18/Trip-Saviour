@@ -14,11 +14,11 @@ const TermsAndConditions = () => {
       const user = JSON.parse(localStorage.getItem("user")); // Retrieve the user data
       const role = localStorage.getItem("selectedRole"); // Or use user.role if it’s part of the data
 
-      if (role === "tourGuide") {
+      if (role === "Tourguide") {
         navigate("/profile"); // Redirect to Tour Guide's profile
-      } else if (role === "seller") {
+      } else if (role === "Seller") {
         navigate("/seller-profile");
-      } else if (role === "advertiser") {
+      } else if (role === "Advertiser") {
         navigate("/advertiser-profile");
       } else {
         console.error("Unknown role");

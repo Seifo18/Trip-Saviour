@@ -5,11 +5,13 @@ import backgroundImage from '../../images/airplane.jpg'; // Ensure this path is 
 import "./LandingPage.css";
 import CustomNavbar from "../CustomNavbar";
 import Registration from '../Registration'; // Import the Registration component
+import LoginModal from './loginModal';
 const Intro = () => {
   const navigate = useNavigate();
 
  
   const [showSignup, setShowSignup] = useState(false);
+  const [showLogin, setShowLogin] = useState(false);
 
   const handleSignup = () => {
     setShowSignup(true);
@@ -20,8 +22,13 @@ const Intro = () => {
   };
 
   const handleLogin = () => {
-    navigate('/select-role');
+    setShowLogin(true);
+    //navigate('/select-role');
   };
+
+  const closeLogin = () => {
+    setShowLogin(false);
+  }
 
   const handleActivities = () => {
     navigate('/view-upcoming-activities');
@@ -38,13 +45,13 @@ const Intro = () => {
   return (
     <div>
       {/* Pass handleSignup to CustomNavbar */}
-      <CustomNavbar handleSignup={handleSignup} />
+      <CustomNavbar handleSignup={handleSignup} handleLogin={handleLogin} />
       <div
         id="intro-section"
         className="container-fluid img-bg-plane d-flex justify-content-center align-items-center"
         style={{ backgroundImage: `url(${backgroundImage})` }}
       >
-       { !showSignup && ( <div className="row filter-div text-center mt-5 py-5">
+       { !showSignup && !showLogin && ( <div className="row filter-div text-center mt-5 py-5">
           <h1 className="text-white fw-bold fs-2">Discover Our Itineraries</h1>
           <form>
             <div className="d-flex justify-content-center">
@@ -77,7 +84,17 @@ const Intro = () => {
             </button>
           </form>
         </div>
-       )}
+        )}
+       {showLogin && (
+        <div className="modal-overlay">
+            <div className="modal-content">
+            <div class="close" onClick={closeLogin}>
+         	<div class="line one"></div>
+         	<div class="line two"></div>
+        </div>
+              <LoginModal closeSignup={closeLogin} />
+            </div>
+          </div>        )}
         {showSignup && (
           <div className="modal-overlay">
             <div className="modal-content">

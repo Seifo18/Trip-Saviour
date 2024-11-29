@@ -184,9 +184,14 @@ const handleFilter = async (event) => {
   };
 
   const swiperStyle = {
-    maxWidth: "100%", 
+    maxWidth: "100%",
     borderRadius: "8px"
   }
+
+  const arrowStyle = {
+    color: "rgba(128, 128, 128, 0.6)", // Grey with 60% opacity
+    transition: "color 0.3s", // Smooth color transition
+  };
 
   if (loading) return <div style={containerStyle}>Loading activities...</div>;
   if (!loading && activities.length === 0) return <div style={containerStyle}>No activities available at the moment.</div>;
@@ -195,34 +200,7 @@ const handleFilter = async (event) => {
     <div className="container-fluid w-100">
       <CustomNavbar />
     <div className="container pt-4">
-
-    
     <div className="d-flex justify-content-between">
-  <div>
-        <button 
-          onClick={() => window.history.back()} 
-          className=""
-          style={{
-            background: 'none',
-            border: 'none',
-            cursor: 'pointer',
-            position: 'absolute',
-         
-            padding: 0,
-          }}
-        >
-          <img 
-            src={backButtonImage} 
-            alt="Back to previous page" 
-            style={{
-              width: '85px',
-              height: '85px',
-            }}
-            onClick={() => window.location.href = '/'}
-          />
-        </button>
-        </div>
-
         <div className="d-flex align-items-center">
   {/* Filter menu */}
   {showFilters && (
@@ -232,7 +210,10 @@ const handleFilter = async (event) => {
   className="container"
   style={{
     position: "relative",
-    minWidth: "600px", // Set the desired width
+    minWidth: "700px",
+    maxWidth:"100%",
+    margin: "0 auto",
+    right: "0",
     padding: "20px",
     backgroundColor: "#ffffff",
     borderRadius: "8px",
@@ -266,7 +247,6 @@ const handleFilter = async (event) => {
 
         <label>Budget:</label>
         <div className="col-12 w-full max-w-md mx-auto p-4">
-          <h2 className="text-xl font-semibold mb-4">Budget Range</h2>
           <Slider
             range
             min={0}
@@ -388,16 +368,6 @@ const handleFilter = async (event) => {
       ))} */}
     </div>
   )}
-
-  {/* Button */}
-  <button
-    title="filter"
-    className="filter ms-0"
-    onClick={() => setShowFilters(!showFilters)}
-    style={{ position: 'relative', zIndex: 2}}
-  >
-    <svg fill="#000000" width="800px" height="800px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19,2H5A3,3,0,0,0,2,5V6.17a3,3,0,0,0,.25,1.2l0,.06a2.81,2.81,0,0,0,.59.86L9,14.41V21a1,1,0,0,0,.47.85A1,1,0,0,0,10,22a1,1,0,0,0,.45-.11l4-2A1,1,0,0,0,15,19V14.41l6.12-6.12a2.81,2.81,0,0,0,.59-.86l0-.06A3,3,0,0,0,22,6.17V5A3,3,0,0,0,19,2ZM13.29,13.29A1,1,0,0,0,13,14v4.38l-2,1V14a1,1,0,0,0-.29-.71L5.41,8H18.59ZM20,6H4V5A1,1,0,0,1,5,4H19a1,1,0,0,1,1,1Z"/></svg>
-  </button>
 </div>
 
       </div>
@@ -405,6 +375,40 @@ const handleFilter = async (event) => {
         
         
     <div style={containerStyle}>
+    <div className="d-flex justify-content-between">
+    <button 
+          onClick={() => window.history.back()} 
+          className=""
+          style={{
+            background: 'none',
+            border: 'none',
+            cursor: 'pointer',
+            top: '13%',
+         
+            padding: 0,
+          }}
+        >
+          <img 
+            src={backButtonImage} 
+            alt="Back to previous page" 
+            style={{
+              width: '85px',
+              height: '85px',
+            }}
+            onClick={() => window.location.href = '/'}
+          />
+        </button>
+
+        {/* Button */}
+        <button
+          title="filter"
+          className="filter ms-0"
+          onClick={() => setShowFilters(!showFilters)}
+          style={{ zIndex: 2}}
+        >
+          <svg fill="#000000" width="800px" height="800px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19,2H5A3,3,0,0,0,2,5V6.17a3,3,0,0,0,.25,1.2l0,.06a2.81,2.81,0,0,0,.59.86L9,14.41V21a1,1,0,0,0,.47.85A1,1,0,0,0,10,22a1,1,0,0,0,.45-.11l4-2A1,1,0,0,0,15,19V14.41l6.12-6.12a2.81,2.81,0,0,0,.59-.86l0-.06A3,3,0,0,0,22,6.17V5A3,3,0,0,0,19,2ZM13.29,13.29A1,1,0,0,0,13,14v4.38l-2,1V14a1,1,0,0,0-.29-.71L5.41,8H18.59ZM20,6H4V5A1,1,0,0,1,5,4H19a1,1,0,0,1,1,1Z"/></svg>
+        </button>
+        </div>
       <h1 style={headerStyle}>Upcoming Activities</h1>
       
 
@@ -433,6 +437,10 @@ const handleFilter = async (event) => {
         <div className="col-md-6 col-12 order-md-1 order-2 p-4">
           <div className="ms-md-5 ps-lg-5 text-md-start text-center">
             <h1 className="mb-4">{activity.name}</h1>
+            <div className="d-flex">
+              <p className="fw-bold me-1 text-warning">★</p>
+              <p>{activity.rating}/5</p>
+            </div>
             <hr
               className="d-md-block d-none"
               style={{ width: "40%", color: "rgb(5, 5, 112)" }}
@@ -451,20 +459,16 @@ const handleFilter = async (event) => {
               </p>
             </div>
             <div className="d-flex">
-              <p className="fw-bold me-1">Price:</p>
-              <p>${activity.price}</p>
-            </div>
-            <div className="d-flex">
               <p className="fw-bold me-1">Category:</p>
               <p>{activity.category}</p>
             </div>
             <div className="d-flex">
-              <p className="fw-bold me-1">Rating:</p>
-              <p>{activity.rating}</p>
-            </div>
-            <div className="d-flex">
               <p className="fw-bold me-1">Special Discounts:</p>
               <p>{activity.specialDiscounts || "N/A"}</p>
+            </div>
+            <div className="d-flex">
+              <p className="fw-bold me-1">Price:</p>
+              <p>${activity.price}</p>
             </div>
           </div>
         </div>
@@ -472,7 +476,10 @@ const handleFilter = async (event) => {
         {activity.pictures.length > 0 && (
               <Swiper
                 modules={[Navigation, Pagination]}
-                navigation
+                navigation={{
+                  nextEl: ".swiper-button-next",
+                  prevEl: ".swiper-button-prev",
+                }}
                 pagination={{ clickable: true }}
                 spaceBetween={10}
                 slidesPerView={1}
@@ -484,10 +491,12 @@ const handleFilter = async (event) => {
                       className="img-square"
                       src={picture}
                       alt={`Activity ${activity.name} ${index + 1}`}
-                      style={{ width: "100%", height: "200px", objectFit: "cover", borderRadius: "8px" }}
+                      style={{ width: "75%", height: "300px", objectFit: "cover", borderRadius: "8px" }}
                     />
                   </SwiperSlide>
                 ))}
+                <div className="swiper-button-next" style={arrowStyle}></div>
+                <div className="swiper-button-prev" style={arrowStyle}></div>
               </Swiper>
             )}
         </div>
@@ -500,7 +509,10 @@ const handleFilter = async (event) => {
                   {activity.pictures.length > 0 && (
             <Swiper
               modules={[Navigation, Pagination]}
-              navigation
+              navigation={{
+                nextEl: ".swiper-button-next",
+                prevEl: ".swiper-button-prev",
+              }}
               pagination={{ clickable: true }}
               spaceBetween={10}
               slidesPerView={1}
@@ -515,12 +527,18 @@ const handleFilter = async (event) => {
                   />
                 </SwiperSlide>
               ))}
+              <div className="swiper-button-next" style={arrowStyle}></div>
+              <div className="swiper-button-prev" style={arrowStyle}></div>
             </Swiper>
           )}
         </div>
         <div className="col-md-6 col-12 order-md-2 order-2">
           <div className="ms-md-5 ps-lg-5 text-md-start text-center">
             <h1 className="mb-4">{activity.name}</h1>
+            <div className="d-flex">
+              <p className="fw-bold me-1 text-warning">★</p>
+              <p>{activity.rating}/5</p>
+            </div>
             <hr
               className="d-md-block d-none"
               style={{ width: "40%", color: "rgb(5, 5, 112)" }}
@@ -538,20 +556,16 @@ const handleFilter = async (event) => {
               </p>
             </div>
             <div className="d-flex">
-              <p className="fw-bold me-1">Price:</p>
-              <p>${activity.price}</p>
-            </div>
-            <div className="d-flex">
               <p className="fw-bold me-1">Category:</p>
               <p>{activity.category}</p>
             </div>
             <div className="d-flex">
-              <p className="fw-bold me-1">Rating:</p>
-              <p>{activity.rating}</p>
-            </div>
-            <div className="d-flex">
               <p className="fw-bold me-1">Special Discounts:</p>
               <p>{activity.specialDiscounts || "N/A"}</p>
+            </div>
+            <div className="d-flex">
+              <p className="fw-bold me-1">Price:</p>
+              <p>${activity.price}</p>
             </div>
           </div>
         </div>
