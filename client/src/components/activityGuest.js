@@ -209,19 +209,17 @@ const handleFilter = async (event) => {
   onSubmit={handleFilter} 
   className="container"
   style={{
-    position: "relative",
+    position: "absolute",
     minWidth: "700px",
     maxWidth:"100%",
-    margin: "0 auto",
     right: "0",
     padding: "20px",
-    backgroundColor: "#ffffff",
     borderRadius: "8px",
   }}
 >
   <div>
     <div className="position-relative">
-      <div className="z-3 card p-3 position-absolute"
+      <div className="z-3 card p-3 position-relative w-25"
       style ={{
         marginLeft: "300px",
       }}>
@@ -275,7 +273,7 @@ const handleFilter = async (event) => {
               },
             ]}
           />
-          <div className="flex justify-between mt-3 text-sm text-gray-600">
+          <div className="d-flex justify-content-between mt-3 text-sm text-gray-600">
             <span>Min: ${startPrice}</span>
             <span>Max: ${endPrice}</span>
           </div>
