@@ -182,7 +182,7 @@ const LoginModal = () => {
               </span>
                 </label>
             </div>
-            <button type="submit" style={styles.submitButton}>Submit</button>
+            <button type="submit" style={styles.submitButton}>Login</button>
           </form>
         )}
       </div>
@@ -192,7 +192,7 @@ const LoginModal = () => {
 
 const styles = {
   container: {
-    width: '35vw',
+    width: '30vw',
     margin: '0 auto',
     padding: '20px',
     backgroundColor: '#f9f9f988',

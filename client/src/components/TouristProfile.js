@@ -71,7 +71,7 @@ const TouristProfile = () => {
   };
 
   const handleViewProducts = () => {
-    navigate("/view-products"); // Corrected to match the route in App.js
+    navigate("/product-tourist-page"); // Corrected to match the route in App.js
   };
   const handleViewActivities = () => {
     navigate("/view-upcoming-activities");

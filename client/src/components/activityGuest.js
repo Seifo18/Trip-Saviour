@@ -221,7 +221,7 @@ const handleFilter = async (event) => {
     <div className="position-relative">
       <div className="z-3 card p-3 position-relative w-25"
       style ={{
-        marginLeft: "300px",
+        marginLeft: "800px",
       }}>
         <label>Category:</label>
         <select 
@@ -252,11 +252,11 @@ const handleFilter = async (event) => {
             step={100}
             value={[startPrice, endPrice]}
             onChange={handleSliderChange}
-            trackStyle={[{ backgroundColor: '#007bff' }]}
+            trackStyle={[{ backgroundColor: '#5ddec2' }]}
             railStyle={{ backgroundColor: '#e0e0e0' }}
             handleStyle={[
               {
-                backgroundColor: '#007bff',
+                backgroundColor: '#5ddec2',
                 border: 'none',
                 boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
                 height: 20,
@@ -264,7 +264,7 @@ const handleFilter = async (event) => {
                 marginTop: -8,
               },
               {
-                backgroundColor: '#007bff',
+                backgroundColor: '#5ddec2',
                 border: 'none',
                 boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
                 height: 20,
@@ -316,10 +316,10 @@ const handleFilter = async (event) => {
               step={0.1}
               value={rating}
               onChange={(value) => setRating(value)}
-              trackStyle={{ backgroundColor: '#007bff' }}
+              trackStyle={{ backgroundColor: '#5ddec2' }}
               railStyle={{ backgroundColor: '#e0e0e0' }}
               handleStyle={{
-                backgroundColor: '#007bff',
+                backgroundColor: '#5ddec2',
                 border: 'none',
                 boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
                 height: 16,
@@ -336,7 +336,7 @@ const handleFilter = async (event) => {
           style={{
             width: "100%", // Full-width button
             padding: "10px",
-            backgroundColor: "#007bff",
+            backgroundColor: "#5ddec2",
             color: "#fff",
             border: "none",
             borderRadius: "4px",
@@ -434,11 +434,19 @@ const handleFilter = async (event) => {
         {/* Text First, Image Second */}
         <div className="col-md-6 col-12 order-md-1 order-2 p-4">
           <div className="ms-md-5 ps-lg-5 text-md-start text-center">
-            <h1 className="mb-4">{activity.name}</h1>
-            <div className="d-flex">
-              <p className="fw-bold me-1 text-warning">★</p>
-              <p>{activity.rating}/5</p>
-            </div>
+          <h1 className="mb-4">{activity.name}</h1>
+<div className="d-flex align-items-center">
+  {/* Render stars based on the rating */}
+  {[...Array(5)].map((_, index) => (
+    <span
+      key={index}
+      className={`me-1 ${index < activity.rating ? "text-warning" : "text-secondary"}`}
+    >
+      ★
+    </span>
+  ))}
+</div>
+
             <hr
               className="d-md-block d-none"
               style={{ width: "40%", color: "rgb(5, 5, 112)" }}
@@ -532,11 +540,19 @@ const handleFilter = async (event) => {
         </div>
         <div className="col-md-6 col-12 order-md-2 order-2">
           <div className="ms-md-5 ps-lg-5 text-md-start text-center">
-            <h1 className="mb-4">{activity.name}</h1>
-            <div className="d-flex">
-              <p className="fw-bold me-1 text-warning">★</p>
-              <p>{activity.rating}/5</p>
-            </div>
+          <h1 className="mb-4">{activity.name}</h1>
+<div className="d-flex align-items-center">
+  {/* Render stars based on the rating */}
+  {[...Array(5)].map((_, index) => (
+    <span
+      key={index}
+      className={`me-1 ${index < activity.rating ? "text-warning" : "text-secondary"}`}
+    >
+      ★
+    </span>
+  ))}
+</div>
+
             <hr
               className="d-md-block d-none"
               style={{ width: "40%", color: "rgb(5, 5, 112)" }}
