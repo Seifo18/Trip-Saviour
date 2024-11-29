@@ -12,7 +12,7 @@ const AdminPage = () => {
         // Example of sending the data to an API
         try {
             const response = await axios.post('http://localhost:3002/createAdmin', {
-                Username: username,
+                username: username,
                 Password: password
             });
             console.log('Admin created:', response);

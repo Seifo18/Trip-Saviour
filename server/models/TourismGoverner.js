@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const Schema = mongoose.Schema;
 
 const TourismGovernerSchema = new Schema({
-  Username: {
+  username: {
     type: String,
     required: true,
   },

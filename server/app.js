@@ -209,13 +209,12 @@ app.get("/itinerary", async (req, res) => {
   }
 });
 app.post("/tourism-governor/login", async (req, res) => {
-  console.log("in");
-  const { Username, Password } = req.body; // Removed email from the body
+  const { username, Password } = req.body; // Removed email from the body
 
   try {
     // Find the tourist by Username only
     const tourismGovernor = await tourismGovernerModel.findOne({
-      Username,
+      username,
     });
 
     if (!tourismGovernor) {
@@ -893,8 +892,8 @@ const checkUsernameUnique = async (username) => {
   const isTourist = await TouristModel.findOne({ username });
   const isAdvertiser = await AdvertiserModel.findOne({ username });
   const isSeller = await SellerModel.findOne({ username });
-  const isAdmin=await adminModel.findOne({  Username: username });
-  const isTourismGovernor=await tourismGovernerModel.findOne(({Username: username }));
+  const isAdmin=await adminModel.findOne({  username: username });
+  const isTourismGovernor=await tourismGovernerModel.findOne(({username: username }));
   return !(isTourGuide || isTourist || isAdvertiser || isSeller||isAdmin||isTourismGovernor);
 };
 
@@ -1812,16 +1811,16 @@ const createProduct = async (req, res) => {
 const createAdmin = async (req, res) => {
   try {
     
-    const { Username, Password } = req.body;
+    const { username, Password } = req.body;
 
-    const isUnique = await checkUsernameUnique(Username);
+    const isUnique = await checkUsernameUnique(username);
     if (!isUnique) {
       return res.status(400).json({ 
         message: 'Username already exists across stakeholders. Please choose a different one.' 
       });
     }
 
-    const newAdmin = new adminModel({ Username, Password });
+    const newAdmin = new adminModel({ username, Password });
     await newAdmin.save();
     res.status(201).json(newAdmin);
   } catch (error) {
@@ -1889,17 +1888,17 @@ const deletePreference = async (req, res) => {
 
 const createTourismGoverner = async (req, res) => {
   try {
-    const { Username, Password } = req.body;
+    const { username, Password } = req.body;
 
     // Check if the username already exists
-    const isUnique = await checkUsernameUnique(Username);
+    const isUnique = await checkUsernameUnique(username);
     if (!isUnique) {
       return res.status(400).json({ 
         message: 'Username already exists across stakeholders. Please choose a different one.' 
       });
     }
 
-    const newTourismGoverner = new tourismGovernerModel({ Username, Password });
+    const newTourismGoverner = new tourismGovernerModel({ username, Password });
     await newTourismGoverner.save();
     res.status(201).json(newTourismGoverner);
   } catch (error) {
@@ -2012,10 +2011,11 @@ const deleteCategory = async (req, res) => {
 };
 
 app.post("/adminlogin", async (req, res) => {
-  const { Username, Password } = req.body;
-
+  const { username, Password } = req.body;
+  console.log(username,Password);
   try {
-    const admin = await adminModel.findOne({ Username });
+    const admin = await adminModel.findOne({ username });
+    
 
     // If admin is not found
     if (!admin) {
@@ -2072,7 +2072,7 @@ const deleteAccount = async (req, res) => {
       case "tourism governor":
         // Delete Tourism Governor Account
         const tourismGovernor = await tourismGovernerModel.findOneAndDelete({
-          Username: username,
+          username: username,
         });
         if (!tourismGovernor) {
           return res
@@ -2363,12 +2363,12 @@ app.put('/tourist/change-password', async (req, res) => {
 app.put("/admin/change-password", async (req, res) => {
   try {
     console.log("Request body:", req.body); // Log the entire request body for debugging
-    const { Username, currentPassword, newPassword } = req.body; // Ensure correct destructuring
+    const { username, currentPassword, newPassword } = req.body; // Ensure correct destructuring
 
-    console.log("Received username:", Username); // Log received username
+    console.log("Received username:", username); // Log received username
 
     // Find the admin by username
-    const admin = await adminModel.findOne({ Username }); // Use 'Username' to match your schema
+    const admin = await adminModel.findOne({ username }); // Use 'Username' to match your schema
 
     if (!admin) {
       return res.status(404).json({ message: "Admin not found." });
@@ -2746,12 +2746,12 @@ app.get("/archived-products", async (req, res) => {
   }
 });
 app.post("/tourism-governor/change-password", async (req, res) => {
-  const { Username, newPassword } = req.body;
+  const { username, newPassword } = req.body;
 
   try {
     // Update the password for the specified Username
     const updatedGovernor = await tourismGovernerModel.findOneAndUpdate(
-      { Username },
+      { username },
       { Password: newPassword },
       { new: true }
     );

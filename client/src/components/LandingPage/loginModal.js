@@ -148,26 +148,26 @@ const LoginModal = () => {
           }
         }
         else if (user.data.role === "Admin"){
-            response = await axios.post("http://localhost:3002/adminlogin", {
-                params: { Username: formData.username, password: formData.password },
-            });
+            response = await axios.post("http://localhost:3002/adminlogin", { username: formData.username, Password: formData.password },
+            );
 
             console.log(response.data);
         
             localStorage.setItem("selectedRole", user.data.role);
 
             if (response.data) {
-              const admin = response.data;
-              localStorage.setItem("user", JSON.stringify({ ...admin, Password: formData.password ,Username:formData.username}));
-              localStorage.setItem("adminName", admin.Username);
+              const admin = response.data.admin;
+              console.log(admin);
+              localStorage.setItem("user", JSON.stringify({ ...admin}));
+              localStorage.setItem("adminName", admin.username);
               localStorage.setItem("adminPassword", admin.Password);
 
               navigate("/admin-nav", { state: admin });
             }
         }
         else if (user.data.role === "TourismGovernor"){
-            response = await axios.get("http://localhost:3002/tourism-governor/login", {
-                params: { Username: formData.username, password: formData.password },
+            response = await axios.post("http://localhost:3002/tourism-governor/login", {
+                 username: formData.username, Password: formData.password
             });
         
             localStorage.setItem("selectedRole", user.data.role);
@@ -175,12 +175,12 @@ const LoginModal = () => {
             if (response.data) {
               const tourismGovernor = response.data.tourismGovernor;
               if (
-                tourismGovernor.Username === formData.username &&
+                tourismGovernor.username === formData.username &&
                 tourismGovernor.Password === formData.password
               ) {
                 // Store the user's details including the Username and Password in localStorage
                 localStorage.setItem("user", JSON.stringify(tourismGovernor));
-                localStorage.setItem("tourismGovernorName", tourismGovernor.Username); // Store Username for later comparison
+                localStorage.setItem("tourismGovernorName", tourismGovernor.username); // Store Username for later comparison
                 localStorage.setItem(
                   "tourismGovernorPassword",
                   tourismGovernor.Password

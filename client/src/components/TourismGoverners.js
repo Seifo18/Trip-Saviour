@@ -12,7 +12,7 @@ const TourismGoverner = () => {
         // Example of sending the data to an API
         try {
             const response = await axios.post('http://localhost:3002/createTourismGoverner', {
-                Username: username,
+                username: username,
                 Password: password
             });
             console.log('TourismGoverner created:', response);
