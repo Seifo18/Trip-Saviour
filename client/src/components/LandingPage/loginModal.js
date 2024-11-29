@@ -38,7 +38,6 @@ const LoginModal = () => {
         });
     
         let response;
-        let nav;
     
         if (user.data.role === "Tourguide"){
           response = await axios.get("http://localhost:3002/tour_guide", {
@@ -46,7 +45,27 @@ const LoginModal = () => {
           });
     
           localStorage.setItem("selectedRole", user.data.role);
-          nav = "/terms-and-conditions";
+
+          if (response.data && response.data.length > 0) {
+            const tourGuide = response.data[0];
+      
+            // Check if the status is "Accepted"
+            if (tourGuide.status === "Accepted") {
+              // Store the user's details including the username in localStorage
+              localStorage.setItem("user", JSON.stringify(tourGuide));
+              localStorage.setItem("tourGuideName", tourGuide.username); // Store username for later comparison
+              localStorage.setItem("tourGuidePassword", formData.password); // Store the password
+              navigate("/terms-and-conditions");
+              // Redirect to Profile page
+             // navigate("/profile");
+            } else if (tourGuide.status === "Pending" || !tourGuide.status) {
+              setError("Your account has not been accepted yet.");
+            } else {
+              setError("Invalid credentials. Please try again.");
+            }
+          } else {
+            setError("Invalid credentials. Please try again.");
+          }
         }
         else if (user.data.role === "Seller"){
             response = await axios.get("http://localhost:3002/sellers/login", {
@@ -54,7 +73,33 @@ const LoginModal = () => {
             });
       
             localStorage.setItem("selectedRole", user.data.role);
-            nav = "/terms-and-conditions";
+
+            if (response.data) {
+              const seller = response.data;
+      
+              // Check if the returned seller matches the provided credentials and has an "Accepted" status
+              if (
+                seller.username === formData.username &&
+                seller.password === formData.password &&
+                seller.status === "Accepted"
+              ) {
+                // Store the user's details including the username and password in localStorage
+                localStorage.setItem("user", JSON.stringify(seller));
+                localStorage.setItem("sellerName", seller.username); // Store username for later comparison
+                localStorage.setItem("sellerGuidePassword", seller.password);
+      
+                navigate('/terms-and-conditions');
+                // Redirect to Seller Profile page with seller's data
+               // navigate("/seller-profile", { state: seller });
+              } else if (seller.status === "Pending" || !seller.status) {
+                setError("Your account has not been accepted yet.");
+              } else {
+                setError("Invalid credentials. Please try again.");
+              }
+            } else {
+              setError("Invalid credentials. Please try again.");
+            }
+
         }
         else if (user.data.role === "Advertiser"){
             response = await axios.get("http://localhost:3002/advertisers", {
@@ -62,7 +107,27 @@ const LoginModal = () => {
             });
         
             localStorage.setItem("selectedRole", user.data.role);
-            nav = "/terms-and-conditions";
+
+            if (response.data && response.data.length > 0) {
+              const advertiser = response.data[0];
+        
+              // Check if the advertiser's status is 'Accepted'
+              if (advertiser.status === "Accepted") {
+                // Store the advertiser's details in localStorage
+                localStorage.setItem("user", JSON.stringify(advertiser));
+                localStorage.setItem("advertiserName", advertiser.username);
+                localStorage.setItem("advertiserGuidePassword", advertiser.password);
+                
+                navigate('/terms-and-conditions');
+               // navigate("/advertiser-profile");
+              } else if (advertiser.status === "Pending" || !advertiser.status) {
+                setError("Your account has not been accepted yet.");
+              } else {
+                setError("Invalid credentials. Please try again.");
+              }
+            } else {
+              setError("Invalid credentials. Please try again.");
+            }
         }
         else if (user.data.role === "Tourist"){
             response = await axios.post("http://localhost:3002/tourist/login", {
@@ -70,7 +135,16 @@ const LoginModal = () => {
             });
         
             localStorage.setItem("selectedRole", user.data.role);
-            nav = "/tourist-profile";
+
+            if (response.data) {
+              // Store user information in localStorage
+              localStorage.setItem("user", JSON.stringify(response.data.tourist));
+              localStorage.setItem("username", JSON.stringify(response.data.tourist.username));
+              // Redirect to Profile page
+              navigate("/tourist-profile");
+          } else {
+              setError("Invalid credentials. Please try again.");
+          }
         }
         else if (user.data.role === "Admin"){
             response = await axios.post("http://localhost:3002/adminlogin", {
@@ -80,7 +154,15 @@ const LoginModal = () => {
             console.log(response.data);
         
             localStorage.setItem("selectedRole", user.data.role);
-            nav = "/admin-nav";
+
+            if (response.data) {
+              const admin = response.data;
+              localStorage.setItem("user", JSON.stringify({ ...admin, Password: formData.password ,Username:formData.username}));
+              localStorage.setItem("adminName", admin.Username);
+              localStorage.setItem("adminPassword", admin.Password);
+
+              navigate("/admin-nav", { state: admin });
+            }
         }
         else if (user.data.role === "TourismGovernor"){
             response = await axios.get("http://localhost:3002/tourism-governor/login", {
@@ -88,44 +170,30 @@ const LoginModal = () => {
             });
         
             localStorage.setItem("selectedRole", user.data.role);
-            nav = "/view-historicalPlaces";
-        }
-    
-        let account = '';
-      if ((user.data.role === "Seller") || (user.data.role === "Tourist") || (user.data.role === "Admin") || (user.data.role === "TourismGovernor")){
-        account = response.data;
-      }else{
-        account = response.data[0];
-      }
-        if (account) {
-            
-            if ((user.data.role === "Seller") || (user.data.role === "advertiser") || (user.data.role === "tourGuide")){
-                // Check if the status is "Accepted"
-                if (account.status === "Accepted") {
-                // Store the user's details including the username in localStorage
-                localStorage.setItem("user", JSON.stringify(account));
-                localStorage.setItem("tourGuideName", account.username); // Store username for later comparison
-                localStorage.setItem("tourGuidePassword", formData.password); // Store the password
-                navigate(nav);
-                // Redirect to Profile page
-                // navigate("/profile");
-                } else if (account.status === "Pending" || !account.status) {
-                setError("Your account has not been accepted yet.");
-                } else {
+
+            if (response.data) {
+              const tourismGovernor = response.data.tourismGovernor;
+              if (
+                tourismGovernor.Username === formData.username &&
+                tourismGovernor.Password === formData.password
+              ) {
+                // Store the user's details including the Username and Password in localStorage
+                localStorage.setItem("user", JSON.stringify(tourismGovernor));
+                localStorage.setItem("tourismGovernorName", tourismGovernor.Username); // Store Username for later comparison
+                localStorage.setItem(
+                  "tourismGovernorPassword",
+                  tourismGovernor.Password
+                );
+      
+                // Redirect to Seller Profile page with seller's data
+                navigate("/view-historicalPlaces", { state: tourismGovernor }); //mhtageen n3ml tourism governor profile? Ahmed
+              } else {
                 setError("Invalid credentials. Please try again.");
-                }
+              }
+            } else {
+              setError("Invalid credentials. Please try again.");
             }
-            else{
-                // Store the user's details including the username in localStorage
-                localStorage.setItem("user", JSON.stringify(account));
-                localStorage.setItem("tourGuideName", formData.username); // Store username for later comparison
-                localStorage.setItem("tourGuidePassword", formData.password); // Store the password
-                navigate(nav);
-            }
-          }
-        else {
-            setError("Invalid credentials. Please try again.");
-          }
+        }
         } catch (err) {
           setError("Error logging in. Please try again.");
         }
