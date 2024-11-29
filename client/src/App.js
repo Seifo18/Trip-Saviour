@@ -8,7 +8,7 @@ import {
   Link,
   useLocation,
 } from "react-router-dom";
-import SideBarAdmin from "./components/Navigation/SideBarAdmin.js";
+import SideBarTourist from "./components/Navigation/SideBarTourist.js";
 import Login from "./components/Login";
 import Loginalt from "./components/LandingPage/Login-alt.js";
 import Profile from "./components/Profile";
@@ -26,6 +26,7 @@ import SellerProfile from "./components/SellerProfile";
 import CreateSellerProfile from "./components/CreateSellerProfile"; // Adjust according to your component
 import CreateSellerSuccess from "./components/CreateSellerSuccess";
 import ItineraryView from "./components/ItineraryView";
+import TouristItinerary from "./components/Profile/TouristItineraries.js";
 import ReadSellerProfile from "./components/ReadSellerProfile";
 import UpdateSellerProfile from "./components/UpdateSellerProfile";
 import ViewProduct from "./components/ViewProduct";
@@ -46,7 +47,7 @@ import ChangePassword from "./components/ChangePassword"; // Adjust the path as 
 import SellerChangePassword from "./components/SellerChangePassword";
 import AdminChangePassword from "./components/AdminChangePassword";
 import AdvertiserChangePassword from "./components/AdvertiserChangePassword";
-import TouristChangePassword from "./components/TouristChangePassword";
+import TouristChangePassword from "./components/Profile/TouristChangePassword.js";
 import TouristComplaints from "./components/TouristComplaints.js";
 import TourismGovernorChangePassword from "./components/TourismGovernorChangePassword";
 import UpcomingActivities from "./components/viewUpcomingActivities";
@@ -102,6 +103,7 @@ import ItinerariesGuest2 from "./components/ItinerariesGuest2.js";
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 import TouristPurchases from "./components/TouristPurchases";
+import TouristProfile2 from "./components/Profile/ViewProfile";
 
 //import CustomNavbar from "./components/CustomNavbar";
 import FlightSearch from "./components/booking/fetchFlights.js";
@@ -143,7 +145,7 @@ const App = () => {
       <Navigation /> {/* Navigation is now inside Router */}
       <Routes>
         <Route path="/" element={<LandingPage />} />
-        <Route path="/admin-sidebar" element={<SideBarAdmin />} />
+        <Route path="/tourist-sidebar" element={<SideBarTourist />} />
         <Route path="/login" element={<Login />} />
         <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
         <Route path="/profile" element={<Profile />} />
@@ -256,6 +258,14 @@ const App = () => {
         <Route
           path="/tourist-change-password"
           element={<TouristChangePassword />}
+        />
+        <Route
+          path="/tourist-itinerary"
+          element={<TouristItinerary />}
+        />
+        <Route
+          path="/tourist-profile2"
+          element={<TouristProfile2 />}
         />
         <Route
           path="/tourismGovernor/changePassword"
