@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import axios from "axios";
 
 const fetchToken = async () => {
   const response = await fetch(
@@ -84,13 +85,42 @@ export default function FlightSearch() {
     return bookingID;
   };
 
-  const handleBook = (flightId) => {
-    if (!bookingMessages[flightId]) {
+  const handleBook = async (flight) => {
+    if (!bookingMessages[flight.id]) {
       const bookingID = generateBookingID();
-      setBookingMessages((prevMessages) => ({
-        ...prevMessages,
-        [flightId]: `IMPORTANT: Save your booking ID: ${bookingID}`,
-      }));
+      const flightDetails = {
+        totalPrice: flight.price.grandTotal,
+        origin: formData.origin,
+        destination: formData.destination,
+        departureDate: formData.departureDate,
+        returnDate: formData.returnDate,
+        bookingId: bookingID,
+      };
+
+      try {
+        console.log(
+          "Username from local storage:",
+          localStorage.getItem("username")
+        );
+        console.log(flightDetails);
+        const response = await axios.put("http://localhost:3002/addFlight", {
+          username: localStorage.getItem("username").replace(/^"(.*)"$/, "$1"), // Removes extra quotes
+          flightDetails: flightDetails,
+        });
+
+        if (response.status === 200) {
+          const result = response.data;
+          setBookingMessages((prevMessages) => ({
+            ...prevMessages,
+            [flight.id]: `IMPORTANT: Save your booking ID: ${bookingID}`,
+          }));
+          console.log("Flight booked successfully:", result);
+        } else {
+          console.error("Error booking flight");
+        }
+      } catch (error) {
+        console.error("Error:", error);
+      }
     }
   };
 
@@ -214,7 +244,7 @@ export default function FlightSearch() {
                     {traveler.price.total} {traveler.price.currency}
                   </p>
                 ))}
-                <button onClick={() => handleBook(flight.id)}>Book</button>
+                <button onClick={() => handleBook(flight)}>Book</button>
                 {bookingMessages[flight.id] && (
                   <p style={{ color: "red", fontWeight: "bold" }}>
                     {bookingMessages[flight.id]}

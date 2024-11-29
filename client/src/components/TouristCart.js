@@ -163,11 +163,7 @@ const Cart = () => {
           <div className="cart-grid">
             {cart.map((item, index) => (
               <div className="cart-card" key={index}>
-                <img
-                  src={item.product.Picture || "placeholder.jpg"}
-                  alt={item.product.Name}
-                  className="cart-card-img"
-                />
+               <img src={`http://localhost:3002/${item.product.Picture}`} alt={item.product.Name}  />
                 <div className="cart-card-details">
                   <h3>{item.product.Name}</h3>
                   <p>{item.product.Description}</p>

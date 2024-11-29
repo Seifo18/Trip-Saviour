@@ -83,6 +83,27 @@ const TouristSchema = new mongoose.Schema({
       quantity: { type: Number, default: 1 } // Track quantity of each cart item
     }],
 
+    bookedHotels: [
+      {
+        totalPrice: String,
+        hotelName: String,
+        location: String,
+        checkInDate: String,
+        checkOutDate: String,
+        bookingId: String,
+      },
+    ],
+    bookedFlights: [
+      {
+        totalPrice: String,
+        origin: String,
+        destination: String,
+        departureDate: String,
+        returnDate: String,
+        bookingId: String,
+      },
+    ],
+
    
       
 }, {collection:'Tourists'});

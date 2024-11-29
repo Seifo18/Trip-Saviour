@@ -6,6 +6,7 @@ const multer = require('multer');
 const formidable = require('formidable');
 const path = require('path');
 const bodyParser = require("body-parser");
+const nodemailer = require('nodemailer');
 
 require('dotenv').config();
 const fs = require('fs');
@@ -2507,7 +2508,29 @@ app.post('/tourist/purchase', async (req, res) => {
     tourist.wallet = tourist.wallet - (quantity * product.Price) ;
     await tourist.save();
 
+    const seller = await SellerModel.findById(product.sellerId) ;
+
+    if (product.Quantity === 0) {
+      const transporter = nodemailer.createTransport({
+        service: 'gmail', // or your email provider
+        auth: {
+          user: process.env.EMAIL_USER,
+          pass: process.env.EMAIL_PASS,
+        },
+      });
+
+      const mailOptions = {
+        from: process.env.EMAIL_USER,
+        to: seller.email, // Assuming `sellerEmail` is part of the Product model
+        subject: `Stock Alert: ${product.Name} is out of stock`,
+        text: `Dear ${seller.name}, \n\nThe product "${product.Name}" is now out of stock. Please restock it as soon as possible.\n\nRegards,\nYour Store Team`,
+      };
+
+      await transporter.sendMail(mailOptions);
+      console.log('Stock alert email sent to seller.');
+    }
     return res.status(200).json({ message: "Purchase successful", product, purchasedItems: tourist.purchasedItems });
+
   } catch (error) {
     console.error(error);
     return res.status(500).json({ message: 'Server error' });
@@ -3225,9 +3248,9 @@ app.post("/tourist/redeem-points", async (req, res) => {
         return res.json({ username: tourist.username, role: "Tourist" });
       }
   
-      const admin = await adminModel.findOne({ Username: username });
+      const admin = await adminModel.findOne({ username: username });
       if (admin) {
-        return res.json({ username: admin.Username, role: "Admin" });
+        return res.json({ username: admin.username, role: "Admin" });
       }
   
       const seller = await SellerModel.findOne({ username: username });
@@ -3618,17 +3641,60 @@ app.put('/tourists/changeAmountInCart/:id', async (req, res) => {
   }
 });
 
-app.get("/sellers/:id", async (req, res) => {
-  const sellerId = req.params.id;
+// PUT endpoint to add a flight to bookedFlights array
+app.put("/addFlight", async (req, res) => {
+  console.log("in");
   try {
-    const seller = await SellerModel.findById(sellerId);
-    if (!seller) {
-      return res.status(404).json({ message: "Seller not found" });
+    const username = req.body.username; // Username passed in the request body
+    const flightDetails = req.body.flightDetails; // Flight details object
+    console.log(req.body);
+    // Update the bookedFlights array by pushing new flight details
+    const updatedTouristWithBooking = await TouristModel.findOneAndUpdate(
+      { username: username }, // Find the tourist by username
+      { $push: { bookedFlights: flightDetails } }, // Push to bookedFlights array
+      { new: true } // Return the updated document
+    );
+    console.log(updatedTouristWithBooking);
+
+    if (!updatedTouristWithBooking) {
+      return res.status(404).json({ message: "Tourist not found" });
     }
-    res.json(seller); // Returns the entire seller object, including the name
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: "Server error" });
+
+    res.status(200).json({
+      message: "Flight booked successfully",
+      tourist: updatedTouristWithBooking,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+});
+// PUT endpoint to add a hotel to bookedHotels array
+app.put("/addHotel", async (req, res) => {
+  console.log("in");
+  try {
+    const username = req.body.username; // Username passed in the request body
+    const hotelDetails = req.body.hotelDetails; // Flight details object
+    console.log(req.body);
+    // Update the bookedFlights array by pushing new flight details
+    const updatedTouristWithBooking = await TouristModel.findOneAndUpdate(
+      { username: username }, // Find the tourist by username
+      { $push: { bookedHotels: hotelDetails } }, // Push to bookedFlights array
+      { new: true } // Return the updated document
+    );
+    console.log(updatedTouristWithBooking);
+
+    if (!updatedTouristWithBooking) {
+      return res.status(404).json({ message: "Tourist not found" });
+    }
+
+    res.status(200).json({
+      message: "Hotel Booked Successfully",
+      tourist: updatedTouristWithBooking,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Internal Server Error" });
   }
 });
 

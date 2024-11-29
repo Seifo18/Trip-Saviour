@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import axios from "axios";
 
 const fetchToken = async () => {
   const response = await fetch(
@@ -113,13 +114,43 @@ export default function HotelSearch() {
     return bookingID;
   };
 
-  const handleBook = (offerId) => {
-    if (!bookingMessages[offerId]) {
+  const handleBook = async (hotel, offer) => {
+    if (!bookingMessages[offer.id]) {
       const bookingID = generateBookingID();
-      setBookingMessages((prev) => ({
-        ...prev,
-        [offerId]: `IMPORTANT: Save your booking ID: ${bookingID}`,
-      }));
+      // const totalPrice = `${offer.price.total} ${offer.price.currency}`;
+      const hotelDetails = {
+        totalPrice: `${offer.price.total} ${offer.price.currency}`,
+        hotelName: hotel.name,
+        location: hotel.cityCode, //e3ml hna
+        checkInDate: formData.checkInDate,
+        checkOutDate: formData.checkOutDate,
+        bookingId: bookingID,
+      };
+
+      try {
+        console.log(
+          "Username from local storage:",
+          localStorage.getItem("username")
+        );
+        console.log(hotelDetails);
+        const response = await axios.put("http://localhost:3002/addHotel", {
+          username: localStorage.getItem("username").replace(/^"(.*)"$/, "$1"), // Removes extra quotes
+          hotelDetails: hotelDetails,
+        });
+
+        if (response.status === 200) {
+          const result = response.data;
+          setBookingMessages((prevMessages) => ({
+            ...prevMessages,
+            [offer.id]: `IMPORTANT: Save your booking ID: ${bookingID}`,
+          }));
+          console.log("Flight booked successfully:", result);
+        } else {
+          console.error("Error booking hotel");
+        }
+      } catch (error) {
+        console.error("Error:", error);
+      }
     }
   };
 
@@ -186,7 +217,7 @@ export default function HotelSearch() {
                     Total Price: {offer.price.total} {offer.price.currency}
                   </p>
                   <p>Description: {offer.room.description.text}</p>
-                  <button onClick={() => handleBook(offer.id)}>Book</button>
+                  <button onClick={() => handleBook(hotel, offer)}>Book</button>
                   {bookingMessages[offer.id] && (
                     <span
                       style={{

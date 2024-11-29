@@ -152,11 +152,7 @@ const Wishlist = () => {
           <div className="wishlist-grid">
             {wishlist?.map((product, index) => (
   <div className="wishlist-card" key={product._id || index}>
-    <img
-      src={product.Picture || "placeholder.jpg"}
-      alt={product.Name}
-      className="wishlist-card-img"
-    />
+    <img src={`http://localhost:3002/${product.Picture}`} alt={product.Name}  />
     <div className="wishlist-card-details">
       <h3>{product.Name}</h3>
       <p>{product.Description}</p>
