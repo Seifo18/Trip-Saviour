@@ -284,9 +284,9 @@ const [wishlist, setWishlist] = useState({});
 
        <h1 className="productsh1"> Available Products</h1>
       
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "20px", padding: "20px" }}>
+      <div style={{  display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "20px", padding: "20px", justifyContent: "center" }}>
       {(filteredProducts.length > 0 ? filteredProducts : products).map((product) => (
-          <div className="cardproduct" key={product._id}>
+          <div className="cardproduct" key={product._id} >
             <div className="card-img">
               {product.Picture && (
                 <img
