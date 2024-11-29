@@ -3217,7 +3217,7 @@ app.post("/tourist/redeem-points", async (req, res) => {
 
   app.get('/search-username', async (req, res) => {
     try {
-      const { username } = req.query; // Use req.query for URL parameters
+      const { username  } = req.query; // Use req.query for URL parameters
   
       // Check each model for a matching username
       const tourist = await TouristModel.findOne({ username: username });
@@ -3225,9 +3225,9 @@ app.post("/tourist/redeem-points", async (req, res) => {
         return res.json({ username: tourist.username, role: "Tourist" });
       }
   
-      const admin = await adminModel.findOne({ username: username });
+      const admin = await adminModel.findOne({ Username: username });
       if (admin) {
-        return res.json({ username: admin.username, role: "Admin" });
+        return res.json({ username: admin.Username, role: "Admin" });
       }
   
       const seller = await SellerModel.findOne({ username: username });
@@ -3618,6 +3618,19 @@ app.put('/tourists/changeAmountInCart/:id', async (req, res) => {
   }
 });
 
+app.get("/sellers/:id", async (req, res) => {
+  const sellerId = req.params.id;
+  try {
+    const seller = await SellerModel.findById(sellerId);
+    if (!seller) {
+      return res.status(404).json({ message: "Seller not found" });
+    }
+    res.json(seller); // Returns the entire seller object, including the name
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error" });
+  }
+});
 
 
 // Start the server

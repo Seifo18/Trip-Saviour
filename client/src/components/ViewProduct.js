@@ -53,9 +53,10 @@ const ViewProducts = () => {
   };
 
   const handleSort = () => {
-    const sorted = [...filteredProducts].sort((a, b) => b.Ratings - a.Ratings);
-    setFilteredProducts(sorted);
+    const sorted = [...filteredProducts].sort((a, b) => b.Ratings - a.Ratings); // Sort by ratings in descending order
+    setFilteredProducts(sorted); // Update the state with sorted products
   };
+  
 
   const handleSearch = () => {
     let filtered = products;

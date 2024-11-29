@@ -32,6 +32,7 @@ const LoginModal = () => {
 
       const handleLogin = async (e) => {
         e.preventDefault();
+        
         try {
         const user = await axios.get("http://localhost:3002/search-username", {
             params: {  username: formData.username },
