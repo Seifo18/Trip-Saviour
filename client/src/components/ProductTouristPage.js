@@ -27,14 +27,24 @@ function ProductTouristPage() {
 
     fetchProducts();
   }, []);
-
+  const renderStars = (rating) => {
+    let stars = [];
+    for (let i = 1; i <= 5; i++) {
+      if (i <= rating) {
+        stars.push(<span key={i} className="star filled">★</span>);
+      } else {
+        stars.push(<span key={i} className="star">★</span>);
+      }
+    }
+    return stars;
+  };
   if (loading) return <div>Loading...</div>;
   if (error) return <div>{error}</div>;
 
   return (
     <div style={{ display: "flex", flexWrap: "wrap", gap: "20px", padding: "20px" }}>
       {products.map((product) => (
-        <div className="card" key={product._id}>
+        <div className="cardproduct" key={product._id}>
           <div className="card-img">
             {product.Picture && (
               <img
@@ -46,10 +56,13 @@ function ProductTouristPage() {
           </div>
           <div className="card-info">
             <p className="text-title">{product.Name}</p>
+            <div className="rating">
+              {product.Ratings ? renderStars(product.Ratings) : "No ratings"}
+            </div>
            <p className="text-body">{product.Description || "No description available"}</p>
           </div>
           <div className="card-footer">
-            <span className="text-title">
+            <span className="text-price">
               {product.Price} EGP
             </span>
             <div className="card-button">
