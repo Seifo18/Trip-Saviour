@@ -111,6 +111,7 @@ import BookTransportation from "./components/tourist-guest/bookTransportation.js
 import Cart from "./components/TouristCart.js" ;
 import Wishlist from "./components/TouristWishList.js" ;
 import ProductTouristPage from "./components/ProductTouristPage.js";
+import  TouristActivity from "./components/TouristActivity.js"
 const Navigation = () => { 
   const location = useLocation();
 
@@ -333,6 +334,7 @@ const App = () => {
         <Route path="/cart" element={<Cart />} />
         <Route path="/wishlist" element={<Wishlist />} />
         <Route path="/product-tourist-page" element={<ProductTouristPage/>}/>
+        <Route path="/tourist-activitypage" element={<TouristActivity/>}/>
       </Routes>
     </Router>
   );
