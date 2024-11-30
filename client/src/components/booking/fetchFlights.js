@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import axios from "axios";
-
+import "./flight.css"
 const fetchToken = async () => {
   const response = await fetch(
     "https://test.api.amadeus.com/v1/security/oauth2/token",
@@ -187,8 +187,9 @@ export default function FlightSearch() {
         <div>
           {flights.length > 0 ? (
             flights.map((flight, index) => (
-              <div
+              <div 
                 key={index}
+                
                 style={{
                   border: "1px solid black",
                   padding: "10px",
@@ -196,6 +197,7 @@ export default function FlightSearch() {
                 }}
               >
                 <h3>
+                  
                   Offer ID: {flight.id} | Source: {flight.source}
                 </h3>
                 <p>

@@ -28,7 +28,7 @@ const TouristLogin = () => {
             localStorage.setItem("user", JSON.stringify(response.data.tourist));
             localStorage.setItem("username", JSON.stringify(response.data.tourist.username));
             // Redirect to Profile page
-            navigate("/tourist-profile2");
+            navigate("/tourist-profile");
         } else {
             setError("Invalid credentials. Please try again.");
         }

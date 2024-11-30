@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useLocation } from 'react-router-dom';
+import "./Cart.css";
 
 const Cart = () => {
   const location = useLocation();
@@ -53,155 +54,110 @@ const Cart = () => {
     }
   };
 
-  const removeFromCart = async (productId) => {
-    const confirmDelete = window.confirm("Are you sure you want to remove this item from your cart?");
-    
-    if (!confirmDelete) return;
+  
 
-    try {
-      const response = await axios.delete(`http://localhost:3002/tourists/removeFromCart/${id}`, {
-        data: { productId },
-      });
-      setCart(response.data.cart); // Update cart after removal
-    } catch (err) {
-      setError("Failed to remove product from cart.");
-    }
-  };
+const removeFromCart = async (productId) => {
+  const confirmDelete = window.confirm("Are you sure you want to remove this item from your cart?");
+  
+  if (!confirmDelete) return;
+
+  try {
+    const response = await axios.delete(`http://localhost:3002/tourists/removeFromCart/${id}`, {
+      data: { productId },
+    });
+    setCart(response.data.cart); // Update cart after removal
+  } catch (err) {
+    setError("Failed to remove product from cart.");
+  }
+};
 
   if (loading) return <div>Loading...</div>;
   if (error) return <div>{error}</div>;
 
+
   return (
     <>
-      <style>
-        {`
-        .cart-container {
-          padding: 20px;
-          max-width: 1200px;
-          margin: auto;
-        }
-
-        .cart-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-          gap: 20px;
-        }
-
-        .cart-card {
-          border: 1px solid #ddd;
-          border-radius: 8px;
-          overflow: hidden;
-          box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-          transition: transform 0.2s;
-        }
-
-        .cart-card:hover {
-          transform: scale(1.05);
-        }
-
-        .cart-card-img {
-          width: 100%;
-          height: 200px;
-          object-fit: cover;
-        }
-
-        .cart-card-details {
-          padding: 15px;
-        }
-
-        .cart-card-details h3 {
-          margin: 0 0 10px;
-        }
-
-        .cart-card-details p {
-          margin: 5px 0;
-        }
-
-        .btn-remove,
-        .btn-checkout,
-        .btn-quantity {
-          margin-top: 10px;
-          padding: 10px;
-          border: none;
-          border-radius: 5px;
-          cursor: pointer;
-        }
-
-        .btn-remove {
-          background-color: #dc3545;
-          color: white;
-        }
-
-        .btn-checkout {
-          background-color: #007bff;
-          color: white;
-        }
-
-        .btn-quantity {
-          background-color: #f0f0f0;
-          color: #333;
-        }
-
-        .quantity-control {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-        }
-
-        .quantity-control button {
-          padding: 5px 10px;
-          cursor: pointer;
-        }
-      `}
-      </style>
-
-      <div className="cart-container">
-        <h2>Your Cart</h2>
+      
+      <div className="cart-page">
+  <div className="cart-card">
+    <div className="row">
+      <div className="col-md-8 cart-container">
+        <div className="cart-title">
+          <div className="row">
+            <div className="col">
+              <h4><b>Shopping Cart</b></h4>
+            </div>
+          </div>
+        </div>
         {cart.length === 0 ? (
           <div>No items in your cart</div>
         ) : (
-          <div className="cart-grid">
+          <div className="row border-top border-bottom">
             {cart.map((item, index) => (
-              <div className="cart-card" key={index}>
-               <img src={`http://localhost:3002/${item.product.Picture}`} alt={item.product.Name}  />
-                <div className="cart-card-details">
-                  <h3>{item.product.Name}</h3>
-                  <p>{item.product.Description}</p>
-                  <p>Price: ${item.product.Price}</p>
-                  <p>Total: ${item.product.Price * item.quantity}</p>
-                  <div className="quantity-control">
-                    <button
-                      className="btn-quantity"
-                      onClick={() => handleQuantityChange(item.product._id, item.quantity - 1)}
-                      disabled={item.quantity === 1}
-                    >
-                      -
-                    </button>
-                    <p>Quantity: {item.quantity}</p>
-                    <button
-                      className="btn-quantity"
-                      onClick={() => handleQuantityChange(item.product._id, item.quantity + 1)}
-                    >
-                      +
-                    </button>
-                  </div>
-                  <button 
-                    className="btn-remove" 
+              <div className="row cart-main align-items-center" key={index}>
+                <div className="col-2">
+                  <img 
+                    className="cart-img" 
+                    src={`http://localhost:3002/${item.product.Picture}`} 
+                    alt={item.product.Name} 
+                  />
+                </div>
+                <div className="col">
+                  <div className="row text-muted">{item.product.Name}</div>
+                </div>
+                <div className="col">
+                  <a href="#" onClick={() => handleQuantityChange(item.product._id, item.quantity - 1)}>-</a>
+                  <a href="#" className="border">{item.quantity}</a>
+                  <a href="#" onClick={() => handleQuantityChange(item.product._id, item.quantity + 1)}>+</a>
+                </div>
+                <div className="col">
+                  &euro; {item.product.Price} 
+                  <span 
+                    className="remove-item" 
                     onClick={() => removeFromCart(item.product._id)}
                   >
-                    Remove
-                  </button>
+                    &#10005;
+                  </span>
                 </div>
               </div>
             ))}
           </div>
         )}
-        <div>
-          <button className="btn-checkout">Proceed to Checkout</button>
-        </div>
       </div>
+      <div className="col-md-4 summary-container">
+        <div><h5><b>Summary</b></h5></div>
+        <hr className="cart-summary-divider"/>
+        <div className="row">
+          <div className="col" style={{ paddingLeft: '0' }}>ITEMS {cart.length}</div>
+          <div className="col text-right">
+            &euro; {cart.reduce((total, item) => total + item.product.Price * item.quantity, 0)}
+          </div>
+        </div>
+        <form className="cart-form">
+          <p>SHIPPING</p>
+          <select className="select-input">
+            <option className="text-muted">Standard-Delivery- &euro;5.00</option>
+          </select>
+          <p>GIVE CODE</p>
+          <input id="promo-code" placeholder="Enter your code" className="text-input"/>
+        </form>
+        <div className="row" style={{ borderTop: '1px solid rgba(0,0,0,.1)', padding: '2vh 0' }}>
+          <div className="col">TOTAL PRICE</div>
+          <div className="col text-right">
+            &euro; 
+            {cart.reduce((total, item) => total + item.product.Price * item.quantity, 0) + 5}
+          </div>
+        </div>
+        <button className="checkout-btn">CHECKOUT</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+     
     </>
-  );
-};
+)};
 
 export default Cart;

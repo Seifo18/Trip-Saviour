@@ -142,7 +142,7 @@ const LoginModal = () => {
               localStorage.setItem("user", JSON.stringify(response.data.tourist));
               localStorage.setItem("username", JSON.stringify(response.data.tourist.username));
               // Redirect to Profile page
-              navigate("/tourist-profile");
+              navigate("/tourist-profile2");
           } else {
               setError("Invalid credentials. Please try again.");
           }
