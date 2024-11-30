@@ -41,7 +41,15 @@ const BookedItineraries = () => {
         return;
       }
   
-      // Find the itinerary to update bookedBy array
+      // Find the itinerary to cancel
+      const itineraryToCancel = bookedItineraries.find(itinerary => itinerary._id === itineraryId);
+  
+      if (!itineraryToCancel) {
+        alert("Itinerary not found.");
+        return;
+      }
+  
+      // Update bookedBy array for the selected itinerary
       const updatedItineraries = bookedItineraries.map((itinerary) => {
         if (itinerary._id === itineraryId) {
           return {
@@ -56,17 +64,27 @@ const BookedItineraries = () => {
   
       // Send the updated bookedBy array and booked status to the backend
       await axios.put(`http://localhost:3002/itinerary/${itineraryId}`, {
-        booked: false,
+        booked: updatedItinerary.bookedBy.length > 0, // Set to true if there are still users booked
         bookedBy: updatedItinerary.bookedBy
       });
   
+      // Remove the itinerary from the user's bookedItineraries array
+      await axios.put(`http://localhost:3002/users/${user.username}/cancelItinerary/${itineraryId}`);
+  
+      // Refund the itinerary price to the user's wallet
+      const refundAmount = itineraryToCancel.price; // Assuming the price field exists in the itinerary schema
+      await axios.put(`http://localhost:3002/users/${user.username}/wallet`, {
+        refundAmount,
+      });
+  
+      // Update the UI to reflect the cancellation
       setBookedItineraries(updatedItineraries.filter(itinerary => itinerary._id !== itineraryId));
-      alert("Booking cancelled successfully.");
+      alert(`Booking cancelled successfully. $${refundAmount} has been refunded to your wallet.`);
     } catch (error) {
       console.error("Error cancelling booking:", error);
-      alert("Failed to cancel booking.");
     }
   };
+  
   
 
   const isCancelable = (dateTime) => {

@@ -42,34 +42,55 @@ const BookedActivities = () => {
         alert("User not found. Please log in again.");
         return;
       }
-
+  
+      // Find the activity to cancel
+      const activityToCancel = bookedActivities.find(activity => activity._id === activityId);
+  
+      if (!activityToCancel) {
+        alert("Activity not found.");
+        return;
+      }
+  
       // Update bookedBy array for the selected activity
       const updatedActivities = bookedActivities.map((activity) => {
         if (activity._id === activityId) {
           return {
             ...activity,
-            bookedBy: activity.bookedBy.filter((username) => username !== user.username)
+            bookedBy: activity.bookedBy.filter((username) => username !== user.username),
           };
         }
         return activity;
       });
-
+  
       const updatedActivity = updatedActivities.find(activity => activity._id === activityId);
-
-      // Send the updated bookedBy array and booked status to the backend
+  
+      // Update the activity in the backend
       await axios.put(`http://localhost:3002/activities/${activityId}`, {
         bookingOpen: true,
-        bookedBy: updatedActivity.bookedBy
+        bookedBy: updatedActivity.bookedBy,
       });
-
+  
+      // Remove the activity from the user's bookedActivities array
+      await axios.put(`http://localhost:3002/users/${user.username}/cancelActivity/${activityId}`);
+  
+      // Refund the activity price to the user's wallet
+      const refundAmount = activityToCancel.price; // Assuming the price field exists in the activity schema
+      await axios.put(`http://localhost:3002/users/${user.username}/wallet`, {
+        refundAmount,
+      });
+  
       // Update the UI to reflect the cancellation
-      setBookedActivities(updatedActivities.filter(activity => activity._id !== activityId));
-      alert("Booking cancelled successfully.");
+      setBookedActivities(prevActivities =>
+        prevActivities.filter(activity => activity._id !== activityId)
+      );
+      alert(`Booking cancelled successfully. $${refundAmount} has been refunded to your wallet.`);
     } catch (error) {
       console.error("Error cancelling booking:", error);
       alert("Failed to cancel booking.");
     }
   };
+  
+  
 
   const isCancelable = (activityDate, activityTime) => {
     const activityDateTime = new Date(`${activityDate.substring(0, 10)}T${activityTime}:00.000Z`);

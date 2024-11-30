@@ -111,6 +111,38 @@ const Itineraries = () => {
       alert("Failed to book itinerary. Please try again.");
     }
   };
+  
+  
+  const handleNotifyRequest = async (itineraryId) => {
+    const user = JSON.parse(localStorage.getItem("user"));
+    const username = user ? user.username : null;
+  
+    if (!username) {
+      alert("You must be logged in to request notifications.");
+      return;
+    }
+  
+    try {
+      await axios.post(`http://localhost:3002/itineraries/${itineraryId}/notify`, {
+        username,
+        email: user.email, // Assuming user's email is stored in localStorage
+      });
+      alert("You will be notified when this itinerary starts taking bookings.");
+    } catch (error) {
+      console.error("Error requesting notification:", error);
+      alert("Failed to request notification. Please try again.");
+    }
+  };
+  
+  
+  
+  
+  
+  
+  
+
+  if (loading) return <div>Loading itineraries...</div>;
+  if (error) return <div>{error}</div>;
 
   const filteredItineraries = itineraries.filter(itinerary => {
     return (
@@ -343,6 +375,14 @@ const Itineraries = () => {
               >
                 {isBookedByUser ? "Booked" : "Book Now"}
               </button>
+
+              {!itinerary.booked && (
+              <button onClick={() => handleNotifyRequest(itinerary._id)}>
+                Notify Me
+              </button>
+            )}
+
+              
               </li>
           );
         })}

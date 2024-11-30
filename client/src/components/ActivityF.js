@@ -101,6 +101,27 @@ const ActivityF = () => {
     }
   };
 
+  const handleNotifyRequest = async (activityId) => {
+    const user = JSON.parse(localStorage.getItem("user"));
+    const username = user ? user.username : null;
+
+    if (!username) {
+      alert("You must be logged in to request notifications.");
+      return;
+    }
+
+    try {
+      await axios.post(`http://localhost:3002/activities/${activityId}/notify`, {
+        username,
+        email: user.email, // Assuming user's email is stored in localStorage
+      });
+      alert("You will be notified when this activity starts taking bookings.");
+    } catch (error) {
+      console.error("Error requesting notification:", error);
+      alert("Failed to request notification. Please try again.");
+    }
+  };
+
   // Inline styles for a professional, modern look
   const containerStyle = {
     padding: "20px",
@@ -259,6 +280,21 @@ const ActivityF = () => {
               >
                 {isBookedByUser ? "Booked" : "Book Now"}
               </button>
+              <button
+                  onClick={() => handleNotifyRequest(activity._id)}
+                  style={{
+                    marginTop: "10px",
+                    padding: "10px 20px",
+                    fontSize: "16px",
+                    backgroundColor: "#007bff",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: "5px",
+                    cursor: "pointer",
+                  }}
+                >
+                  Notify Me
+                </button>
             </div>
           );
         })}

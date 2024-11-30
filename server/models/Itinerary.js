@@ -75,8 +75,13 @@ const ItinerarySchema = new mongoose.Schema(
     { type: Boolean, 
       default: false 
     },
+
+    interestedUsers: { type: [String], default: [] },
+ // Array of usernames
+
   },
   { collection: "itinerary", timestamps: true } // Automatically add createdAt and updatedAt fields
+  
 );
 
 // Create the Itinerary model

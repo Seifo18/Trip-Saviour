@@ -15,6 +15,8 @@ const fs = require('fs');
 const tourGuideRoutes = require("./routes/tourGuideRoutes"); //Ahmed
 const tourismGovernorRoutes = require("./routes/tourismGovernorRoutes"); //Ahmed
 const advertiserRoutes = require("./routes/advertiserRoutes"); //Ahmed
+const sendEmail = require("./utils/emailService"); // mailer
+ // Your Itinerary model
 ////////////////////////////////////////////////////////////////////////////////////////
 // Initialize Express app
 // Initialize Express app
@@ -3014,6 +3016,8 @@ app.post("/itineraries/book-itinerary", async (req, res) => {
   }
 });
 
+
+
 app.get("/itineraries/booked", async (req, res) => {
   try {
     // Fetch all itineraries that are booked
@@ -3279,6 +3283,241 @@ app.post("/tourist/redeem-points", async (req, res) => {
       res.status(500).json({ message: 'Server error', error: error.message });
     }
   });
+
+  app.put("/users/:username/wallet", async (req, res) => {
+    try {
+      const { refundAmount } = req.body;
+      const { username } = req.params;
+  
+      const user = await TouristModel.findOne({ username });
+      if (!user) {
+        return res.status(404).json({ error: "User not found." });
+      }
+  
+      user.wallet += refundAmount;
+      await user.save();
+  
+      res.status(200).json({ message: "Wallet updated successfully.", wallet: user.wallet });
+    } catch (error) {
+      console.error("Error updating wallet:", error);
+      res.status(500).json({ error: "Internal server error." });
+    }
+  });
+
+  app.put("/users/:username/cancelActivity/:activityId", async (req, res) => {
+    try {
+      const { username, activityId } = req.params;
+  
+      // Find the tourist and remove the activity from their bookedActivities array
+      const tourist = await TouristModel.findOneAndUpdate(
+        { username },
+        { $pull: { bookedActivities: activityId } }, // $pull removes the activityId from the array
+        { new: true } // Return the updated document
+      );
+  
+      if (!tourist) {
+        return res.status(404).json({ error: "Tourist not found." });
+      }
+  
+      res.status(200).json({ message: "Activity removed from bookedActivities.", tourist });
+    } catch (error) {
+      console.error("Error updating tourist:", error);
+      res.status(500).json({ error: "Internal server error." });
+    }
+  });
+
+  app.put("/users/:username/cancelItinerary/:itineraryId", async (req, res) => {
+    try {
+      const { username, itineraryId } = req.params;
+  
+      const tourist = await TouristModel.findOneAndUpdate(
+        { username },
+        { $pull: { bookedItineraries: itineraryId } }, // Remove itineraryId from bookedItineraries
+        { new: true }
+      );
+  
+      if (!tourist) {
+        return res.status(404).json({ error: "Tourist not found." });
+      }
+  
+      res.status(200).json({ message: "Itinerary removed from bookedItineraries.", tourist });
+    } catch (error) {
+      console.error("Error updating tourist:", error);
+      res.status(500).json({ error: "Internal server error." });
+    }
+  });
+
+  app.put("/users/:username/wallet", async (req, res) => {
+    try {
+      const { refundAmount } = req.body;
+      const { username } = req.params;
+  
+      const user = await TouristModel.findOne({ username });
+      if (!user) {
+        return res.status(404).json({ error: "User not found." });
+      }
+  
+      user.wallet += refundAmount;
+      await user.save();
+  
+      res.status(200).json({ message: "Wallet updated successfully.", wallet: user.wallet });
+    } catch (error) {
+      console.error("Error updating wallet:", error);
+      res.status(500).json({ error: "Internal server error." });
+    }
+  });
+
+
+  
+  
+  
+
+  
+  app.put("/activities/:id/openBookings", async (req, res) => {
+    try {
+      const { id } = req.params;
+  
+      const activity = await Activity.findByIdAndUpdate(
+        id,
+        { bookingOpen: true },
+        { new: true }
+      );
+  
+      if (!activity) {
+        return res.status(404).json({ error: "Activity not found." });
+      }
+  
+      const notificationPromises = activity.interestedUsers.map(user =>
+        sendEmail(user.email, `Bookings Open for ${activity.name}`, "Bookings are now open! Visit our site to book your activity.")
+      );
+  
+      await Promise.all(notificationPromises);
+  
+      res.status(200).json({ message: "Activity bookings opened and users notified.", activity });
+    } catch (error) {
+      console.error("Error opening bookings for activity:", error);
+      res.status(500).json({ error: "Internal server error." });
+    }
+  });
+  
+
+  app.put("/itineraries/:id/activate", async (req, res) => {
+    try {
+      const { id } = req.params;
+  
+      const itinerary = await ItineraryModel.findByIdAndUpdate(
+        id,
+        { active: true },
+        { new: true }
+      );
+  
+      if (!itinerary) {
+        return res.status(404).json({ error: "Itinerary not found." });
+      }
+  
+      const notificationPromises = itinerary.interestedUsers.map(user =>
+        sendEmail(user.email, `Bookings Open for ${itinerary.Itinerary_Name}`, "Bookings are now open! Visit our site to book your itinerary.")
+      );
+  
+      await Promise.all(notificationPromises);
+  
+      res.status(200).json({ message: "Itinerary activated and users notified.", itinerary });
+    } catch (error) {
+      console.error("Error activating itinerary:", error);
+      res.status(500).json({ error: "Internal server error." });
+    }
+  });
+  
+
+  app.post("/activities/:id/notify", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { username } = req.body;
+  
+      const activity = await ActivityModel.findByIdAndUpdate(
+        id,
+        { $addToSet: { interestedUsers: username } }, // Prevent duplicates
+        { new: true }
+      );
+  
+      if (!activity) {
+        return res.status(404).json({ error: "Activity not found." });
+      }
+  
+      res.status(200).json({ message: "User added to notification list.", activity });
+    } catch (error) {
+      console.error("Error adding to notification list:", error);
+      res.status(500).json({ error: "Internal server error." });
+    }
+  });
+
+  app.post("/itineraries/:id/notify", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { username } = req.body;
+      console.log(username);
+  
+      const itinerary = await ItineraryModel.findByIdAndUpdate(
+        id,
+        { $addToSet: { interestedUsers: username } }, // Prevent duplicates
+        { new: true }
+      );
+  
+      if (!itinerary) {
+        return res.status(404).json({ error: "Itinerary not found." });
+      }
+  
+      res.status(200).json({ message: "User added to notification list.", itinerary });
+    } catch (error) {
+      console.error("Error adding to notification list:", error);
+      res.status(500).json({ error: "Internal server error." });
+    }
+  });
+  
+  
+  
+  
+  
+  
+  
+
+
+
+app.put("/itineraries/:id/activate", async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const itinerary = await ItineraryModel.findByIdAndUpdate(
+      id,
+      { active: true },
+      { new: true }
+    );
+
+    if (!itinerary) {
+      return res.status(404).json({ error: "Itinerary not found." });
+    }
+
+    // Notify all interested users
+    const notificationPromises = itinerary.interestedUsers.map((user) =>
+      sendEmail(
+        user.email,
+        `Bookings Open for ${itinerary.Itinerary_Name}`,
+        "Bookings are now open! Visit our site to book your itinerary."
+      )
+    );
+
+    await Promise.all(notificationPromises);
+
+    res.status(200).json({ message: "Itinerary activated and users notified.", itinerary });
+  } catch (error) {
+    console.error("Error activating itinerary:", error);
+    res.status(500).json({ error: "Internal server error." });
+  }
+});
+
+
+  
+
 
   //////////////////////////////// Seif 3 //////////////////////////////////////
   
