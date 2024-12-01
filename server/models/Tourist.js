@@ -95,6 +95,7 @@ notifications: [
       product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' },
       quantity: { type: Number, default: 1 } // Track quantity of each cart item
     }],
+    preferences: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Preference' }], // Tourist preferences
 
     bookedHotels: [
       {

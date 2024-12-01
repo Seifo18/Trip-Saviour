@@ -51,7 +51,7 @@ function SideBarAdmin() {
               data-parent="#sidebar"
             >
               <li className="sidebar-item">
-                <a onClick={()=>navigate("/tourist-change-password")}  className="sidebar-link">
+                <a onClick={() => navigate("/tourist-change-password")} className="sidebar-link">
                   Change Password
                 </a>
               </li>

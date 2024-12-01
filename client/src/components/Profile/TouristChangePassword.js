@@ -3,6 +3,7 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import "./Tourist.css";
 import SideBarTourist from "../Navigation/SideBarTourist";
+import TouristNavbar from "./TouristNavbar";
 
 const TouristChangePassword = () => {
   const [currentPassword, setCurrentPassword] = useState("");
@@ -46,13 +47,12 @@ const TouristChangePassword = () => {
   };
 
   return (
-    <div className="d-flex">
-      <SideBarTourist />
-      <div style={styles.container}>
-        <h1 className="title text-start mb-4" style={styles.header}>Change Password</h1>
-        <div style={styles.formContainer}>
-          <form className="form" onSubmit={handleChangePassword} style={styles.form}>
-            {/* Current Password */}
+    <div>
+      <TouristNavbar/>
+    <div style={styles.container}>
+      <h1 className='title text-start mb-4' style={styles.header}>Change Password</h1>
+      <div style={styles.formContainer}>
+          <form className='form' onSubmit={handleChangePassword} style={styles.form}>
             <div style={styles.inputGroup}>
               <label>
                 <input

@@ -663,6 +663,52 @@ app.get("/itinerary", async (req, res) => {
   }
 });
 
+//get all unique preferences from itinerary model
+app.get("/itinerary-preferences", async (req, res) => {
+  try {
+    const preferences = await ItineraryModel.aggregate([
+      { $unwind: "$preferences" }, // Unwind the array
+      { $group: { _id: "$preferences" } }, // Group by individual preference
+      { $sort: { _id: 1 } }, // (Optional) Sort the preferences alphabetically
+      { $project: { _id: 0, preference: "$_id" } }, // Format the result
+    ]);
+
+    res.json(preferences.map((pref) => pref.preference)); // Map to an array of values
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error while fetching preferences" });
+  }
+});
+
+app.post("/tourist/preferences", async (req, res) => {
+  const { username, preference, action } = req.body;
+
+  try {
+    const tourist = await TouristModel.findOne({ username });
+
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found" });
+    }
+
+    if (action === "add") {
+      // Add preference if it doesn't already exist
+      if (!tourist.preferences.includes(preference)) {
+        tourist.preferences.push(preference);
+        await tourist.save();
+      }
+    } else if (action === "remove") {
+      // Remove preference if it exists
+      tourist.preferences = tourist.preferences.filter((item) => item !== preference);
+      await tourist.save();
+    }
+
+    res.status(200).json({ message: "Preference updated successfully" });
+  } catch (err) {
+    console.error("Error updating preferences:", err);
+    res.status(500).json({ message: "Server error while updating preferences" });
+  }
+});
+
 // Update Itinerary Route
 app.put("/itinerary/:id", async (req, res) => {
   try {

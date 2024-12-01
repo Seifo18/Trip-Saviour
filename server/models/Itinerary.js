@@ -10,10 +10,12 @@ const ItinerarySchema = new mongoose.Schema(
       type: String,
       required: true,
     },
-    activities: {
-      type: [String], // Array of strings referencing activity names
-      required: true,
-    },
+    activity: [
+      {
+        time: { type: String}, // First attribute of the object 
+        name: { type: String}, // Second attribute of the object
+      },
+    ],
     preferences: {
       type: [String], // Array of strings for preferences
       default: [], // Initialize with an empty array by default
@@ -21,14 +23,6 @@ const ItinerarySchema = new mongoose.Schema(
     locationToBeVisited: {
       type: [String], // Change to an array of strings for multiple locations
       default: [], // Initialize with an empty array by default
-    },
-    timeline: {
-      type: String,
-      default: "placeholder",
-    },
-    durationOfActivity: {
-      type: Number,
-      default: 1,
     },
     languageOfTour: {
       type: String,
@@ -43,8 +37,8 @@ const ItinerarySchema = new mongoose.Schema(
       default: Date.now, // Use Date type for better handling of date and time
     },
     accessibility: {
-      type: String,
-      default: "placeholder",
+      type: [String],
+      default: []
     },
     pickupLocation: {
       type: String,

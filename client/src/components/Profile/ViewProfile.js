@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import "./Tourist.css";
+import TouristNavbar from "./TouristNavbar";
 
 import SideBarTourist from "../Navigation/SideBarTourist";
 import Level1badge from "../../images/Level1.jpeg";
@@ -30,34 +31,72 @@ function ViewProfile() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedPreferences, setSelectedPreferences] = useState([]);
 
-  const preferencesList = [
-    "Sports",
-    "Music",
-    "Traveling",
-    "Cooking",
-    "Reading",
-    "Gaming",
-    "Photography",
-    "Fitness",
-  ];
+ 
+  
+  useEffect(() => {
+    const fetchPreferences = async () => {
+      try {
+        const response = await axios.get("http://localhost:3002/itinerary-preferences");
+        if (response.status === 200) {
+          setTags(response.data);
+        } else {
+          console.error("Failed to fetch preferences list");
+        }
+      } catch (error) {
+        console.error("Error fetching preferences list:", error);
+      }
+    };
+
+    fetchPreferences();
+  }, []);
 
   const handleSearch = (e) => {
     setSearchTerm(e.target.value);
   };
 
-  const handleSelect = (preference) => {
+  const handleSelect = async (preference) => {
     if (!selectedPreferences.includes(preference)) {
-      setSelectedPreferences([...selectedPreferences, preference]);
+      try {
+        // Add the selected preference to the database
+        const response = await axios.post("http://localhost:3002/tourist/preferences", {
+          username: localStorage.getItem("user"), // Assuming you store the logged-in user's username in localStorage
+          preference,
+          action: "add", // Specify the action
+        });
+  
+        if (response.status === 200) {
+          setSelectedPreferences([...selectedPreferences, preference]);
+        } else {
+          console.error("Failed to add preference to the database");
+        }
+      } catch (error) {
+        console.error("Error adding preference:", error);
+      }
+    }
+  };
+  
+  const handleRemove = async (preference) => {
+    try {
+      // Remove the selected preference from the database
+      const response = await axios.post("http://localhost:3002/tourist/preferences", {
+        username: localStorage.getItem("user"), // Assuming you store the logged-in user's username in localStorage
+        preference,
+        action: "remove", // Specify the action
+      });
+  
+      if (response.status === 200) {
+        setSelectedPreferences(
+          selectedPreferences.filter((item) => item !== preference)
+        );
+      } else {
+        console.error("Failed to remove preference from the database");
+      }
+    } catch (error) {
+      console.error("Error removing preference:", error);
     }
   };
 
-  const handleRemove = (preference) => {
-    setSelectedPreferences(
-      selectedPreferences.filter((item) => item !== preference)
-    );
-  };
-
-  const filteredPreferences = preferencesList.filter((preference) =>
+  const filteredPreferences = tags.filter((preference) =>
     preference.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
@@ -191,8 +230,8 @@ function ViewProfile() {
   }
 
   return (
-    <div className="d-flex">
-      <SideBarTourist />
+    <div>
+      <TouristNavbar />
       <div className="container mw-100">
         <div className="row justify-content-center">
           <div className="col-md-3 ps-5 mt-5 text-start">
@@ -413,8 +452,8 @@ function ViewProfile() {
           </div>
         </div>
         <div className="col-12 mt-5 w-100">
-          <div className="select-preferences-container w-50" style={{marginTop: "-80px"}}>
-            <h3>Select My Preferences</h3>
+          <div className="select-preferences-container w-50 ps-5" style={{marginTop: "-250px", marginRight: "250px"}}>
+            <p className="fs-3">Select My Preferences</p>
             <div className="search-bar">
               <input
                 type="text"
@@ -425,7 +464,7 @@ function ViewProfile() {
             </div>
             <div className="selected-preferences">
               {selectedPreferences.map((preference) => (
-                <div key={preference} className="selected-item">
+                <div key={preference} className="selected-item px-2">
                   {preference}
                   <div class="close-pref" onClick={() => handleRemove(preference)}>
          	<div class="line one"></div>
@@ -434,7 +473,7 @@ function ViewProfile() {
                 </div>
               ))}
             </div>
-            <div className="preferences-list">
+            <div className="preferences-list mt-2">
               {filteredPreferences.map((preference) => (
                 <div
                   key={preference}
