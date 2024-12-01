@@ -204,12 +204,15 @@ const styles = {
   },
   button: {
     padding: "10px 15px",
-    backgroundColor: "#d9534f",
+    backgroundColor: "#5ddec2",
     color: "white",
     border: "none",
     borderRadius: "4px",
     cursor: "pointer",
     fontWeight: "bold",
+    width:"50%",
+    margin: "0 auto", // Centers the button horizontally
+    display: "block",
   },
   success: {
     marginTop: "20px",

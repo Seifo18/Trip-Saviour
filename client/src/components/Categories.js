@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import { FaTrash, FaEdit } from 'react-icons/fa';
-
+import { FaTrash, FaEdit, FaSearch } from 'react-icons/fa'; // Add FaSearch for the search icon
+import { FaCheck, FaTimes } from 'react-icons/fa';
 const Categories = () => {
     const [categories, setCategories] = useState([]);
     const [filteredCategories, setFilteredCategories] = useState([]); // For storing filtered results
@@ -104,19 +104,33 @@ const Categories = () => {
     return (
         <div style={styles.container}>
             <h2 style={styles.header}>Manage Categories</h2>
-            <button onClick={handleCreate} style={styles.createButton}>Create Category</button>
+            <div className='d-flex justify-content-center mb-4'>
+                <button onClick={handleCreate} className="icon-btn add-complaint-btn">
+                    <div className="add-complaint-icon"></div>
+                    <div className="btn-txt">Create Category</div>
+                </button>
+            </div>
 
             {/* Search bar */}
-            <div style={styles.searchContainer}>
-                <input
-                    type="text"
-                    placeholder="Search categories by name..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    style={styles.searchInput}
-                />
-                <button onClick={handleSearch} style={styles.searchButton}>Search</button>
-            </div>
+            
+<div className=" rounded mb-4" style={{ display: 'flex', justifyContent: 'center' }}>
+    <input
+        type="search"
+        className="form-control rounded"
+        placeholder="Search category by its name"
+        aria-label="Search"
+        aria-describedby="search-addon"
+        value={searchTerm}
+        onClick={handleSearch}
+        onChange={(e) => setSearchTerm(e.target.value)}
+        style={{
+            borderColor: '#5ddec2',
+            borderWidth: '1px',
+            width: '50%',  // Adjust the width here to make it smaller
+            margin: '0 auto'  // Centers the search bar horizontally
+        }} // Inline style to set border color
+    />
+</div>
 
             {loading ? (
                 <p style={styles.loading}>Loading categories...</p>
@@ -128,15 +142,24 @@ const Categories = () => {
                                 <li key={category._id} style={styles.categoryItem}>
                                     {editIndex === index ? (
                                         <div style={styles.editContainer}>
-                                            <input
-                                                type="text"
-                                                value={updatedCategoryName}
-                                                onChange={(e) => setUpdatedCategoryName(e.target.value)}
-                                                style={styles.editInput}
-                                            />
-                                            <button onClick={() => handleUpdate(category._id)} style={styles.updateButton}>Update</button>
-                                            <button onClick={() => setEditIndex(-1)} style={styles.cancelButton}>Cancel</button>
-                                        </div>
+                                        <input
+                                            type="text"
+                                            value={updatedCategoryName}
+                                            onChange={(e) => setUpdatedCategoryName(e.target.value)}
+                                            style={styles.editInput}
+                                        />
+                                        {/* Tick Icon for Update */}
+                                        <FaCheck
+                                            style={{ ...styles.icon, color: '#28a745' }}
+                                            onClick={() => handleUpdate(category._id)}
+                                        />
+                                        {/* Cross Icon for Cancel */}
+                                        <FaTimes
+                                            style={{ ...styles.icon, color: '#e74c3c' }}
+                                            onClick={() => setEditIndex(-1)}
+                                        />
+                                    </div>
+                                    
                                     ) : (
                                         <>
                                             <span style={styles.categoryText}>{category.Name}</span>
@@ -145,10 +168,21 @@ const Categories = () => {
                                                     style={styles.icon}
                                                     onClick={() => handleEditClick(index, category.Name)}
                                                 />
-                                                <FaTrash
-                                                    style={styles.icon}
-                                                    onClick={() => handleDelete(category._id)}
-                                                />
+                                                <div style={styles.actions}>
+   
+    <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="20" // Adjust size as needed
+        height="20" // Adjust size as needed
+        fill="red" // Set color to red
+        viewBox="0 0 16 16"
+        style={{ cursor: 'pointer', transition: 'color 0.3s' }} // Add pointer and transition styling
+        onClick={() => handleDelete(category._id)}
+    >
+        <path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5"/>
+    </svg>
+</div>
+
                                             </div>
                                         </>
                                     )}
@@ -191,26 +225,7 @@ const styles = {
         display: 'block',
         margin: '0 auto 20px auto',
     },
-    searchContainer: {
-        display: 'flex',
-        justifyContent: 'center',
-        gap: '10px',
-        marginBottom: '20px',
-    },
-    searchInput: {
-        padding: '10px',
-        width: '60%',
-        borderRadius: '4px',
-        border: '1px solid #ccc',
-    },
-    searchButton: {
-        padding: '10px 20px',
-        backgroundColor: '#2c3e50',
-        color: '#fff',
-        border: 'none',
-        borderRadius: '4px',
-        cursor: 'pointer',
-    },
+   
     categoryList: {
         listStyle: 'none',
         padding: '0',
@@ -221,7 +236,8 @@ const styles = {
         alignItems: 'center',
         padding: '10px',
         borderBottom: '1px solid #bdc3c7',
-        backgroundColor: '#ecf0f1',
+        backgroundColor: 'white',
+        
     },
     categoryText: {
         color: '#2c3e50',
@@ -233,9 +249,10 @@ const styles = {
     },
     icon: {
         cursor: 'pointer',
-        color: '#007bff',
+        color: '#5ddec2',
         fontSize: '20px',
         transition: 'color 0.3s',
+        
     },
     editContainer: {
         display: 'flex',
@@ -257,7 +274,7 @@ const styles = {
     },
     cancelButton: {
         padding: '8px 12px',
-        backgroundColor: '#dc3545',
+        backgroundColor: '#e74c3c',
         color: '#fff',
         border: 'none',
         borderRadius: '4px',
@@ -269,11 +286,11 @@ const styles = {
     },
     noCategories: {
         textAlign: 'center',
-        color: '#e74c3c',
+        color: '#7f8c8d',
     },
     message: {
-        marginTop: '20px',
-        color: '#28a745',
+        color: '#27ae60',
+        fontWeight: 'bold',
         textAlign: 'center',
     },
 };

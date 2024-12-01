@@ -162,7 +162,7 @@ const LoginModal = () => {
               localStorage.setItem("adminName", admin.username);
               localStorage.setItem("adminPassword", admin.Password);
 
-              navigate("/admin-nav", { state: admin });
+              navigate("/adminfinalprofile", { state: admin });
             }
         }
         else if (user.data.role === "TourismGovernor"){

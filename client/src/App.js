@@ -74,6 +74,7 @@ import AdminViewDocuments from "./components/AdminViewDocuments.js";
 import AdminComplaints from "./components/AdminComplaints.js";
 import DocumentViewer from "./components/DocumentsTest.js";
 import TouristHistoricalPlaces from "./components/TouristHistoricalPlaces.js"
+import AdminFinalProfile from "./components/AdminFinalProfile.js"
 ///////////////////////////////////////////////////////////////////////////////////////////
 import HistoricalPlacesSearch from "./components/tourismGovernor/getHistoricalPlacesByName";
 import CreateTagsForHistoricalPlace from "./components/tourismGovernor/createTags";
@@ -101,7 +102,7 @@ import ItineraryDetail from "./components/ItineraryDetail";
 import AttendedActivities from "./components/TouristAttendedActivities.js"
 import LoginFinal from "./components/LoginFinal.js";
 import ItinerariesGuest2 from "./components/ItinerariesGuest2.js";
-
+import ProductAdminSellerPage from "./components/ProductAdminSellerPage.js";
 ///////////////////////////////////////////////////////////////////////////////////////////
 import TouristPurchases from "./components/TouristPurchases";
 import TouristProfile2 from "./components/Profile/ViewProfile";
@@ -167,9 +168,9 @@ const App = () => {
         <Route path="/create-itinerary" element={<CreateItinerary />} />
         <Route path="/read-itinerary" element={<ReadItinerary />} />
         <Route path="/itineraries-guest" element={<ItinerariesGuest2 />} />
-
+<Route path="/adminfinalprofile" element={<AdminFinalProfile/>}/>
         
-
+<Route path="/adminsellerproduct" element={<ProductAdminSellerPage/>}/>
         <Route path="/register" element={<Registration />} />{" "}
         {/* Add this line for the registration route */}
         <Route path="/select-role" element={<SelectRole />} />

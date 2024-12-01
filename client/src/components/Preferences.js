@@ -1,26 +1,26 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import { FaTrash, FaEdit } from 'react-icons/fa';
-
+import { FaTrash, FaEdit, FaSearch } from 'react-icons/fa';
+import { FaCheck, FaTimes } from 'react-icons/fa';
 const Preferences = () => {
     const [preferences, setPreferences] = useState([]);
-    const [filteredPreferences, setFilteredPreferences] = useState([]); // For storing filtered results
+    const [filteredPreferences, setFilteredPreferences] = useState([]);
     const [loading, setLoading] = useState(true);
     const [message, setMessage] = useState('');
     const [editIndex, setEditIndex] = useState(-1);
     const [updatedPreferenceName, setUpdatedPreferenceName] = useState('');
-    const [searchTerm, setSearchTerm] = useState(''); // For handling search input
+    const [searchTerm, setSearchTerm] = useState('');
 
     // Fetch preferences from the server
     const fetchPreferences = async () => {
         axios.get('http://localhost:3002/managePreference')
             .then(response => {
                 setPreferences(response.data);
-                setFilteredPreferences(response.data); // Initially, all preferences are shown
+                setFilteredPreferences(response.data);
                 setLoading(false);
             })
             .catch(error => {
-                console.error('There was an error fetching the preferences!', error);
+                console.error('Error fetching preferences:', error);
                 setLoading(false);
                 setMessage('Error fetching preferences.');
             });
@@ -33,11 +33,11 @@ const Preferences = () => {
             axios.delete('http://localhost:3002/managePreference', { data: { _id: id } })
                 .then(() => {
                     setPreferences(preferences.filter(preference => preference._id !== id));
-                    setFilteredPreferences(filteredPreferences.filter(preference => preference._id !== id)); // Remove from filtered list too
+                    setFilteredPreferences(filteredPreferences.filter(preference => preference._id !== id));
                     setMessage('Preference deleted successfully!');
                 })
                 .catch(error => {
-                    console.error('There was an error deleting the preference!', error);
+                    console.error('Error deleting preference:', error);
                     setMessage('Error deleting preference.');
                 });
         }
@@ -52,12 +52,12 @@ const Preferences = () => {
                 ));
                 setFilteredPreferences(filteredPreferences.map(preference =>
                     preference._id === id ? { ...preference, Name: updatedPreferenceName } : preference
-                )); // Update in filtered list as well
+                ));
                 setMessage('Preference updated successfully!');
                 setEditIndex(-1);
             })
             .catch(error => {
-                console.error('There was an error updating the preference!', error);
+                console.error('Error updating preference:', error);
                 setMessage('Error updating preference.');
             });
     };
@@ -75,11 +75,11 @@ const Preferences = () => {
             axios.post('http://localhost:3002/managePreference', { Name: newPreference })
                 .then(response => {
                     setPreferences([...preferences, response.data]);
-                    setFilteredPreferences([...filteredPreferences, response.data]); // Add to both lists
+                    setFilteredPreferences([...filteredPreferences, response.data]);
                     setMessage('Preference created successfully!');
                 })
                 .catch(error => {
-                    console.error('There was an error creating the preference!', error);
+                    console.error('Error creating preference:', error);
                     setMessage('Error creating preference.');
                 });
         }
@@ -88,7 +88,7 @@ const Preferences = () => {
     // Handle search functionality
     const handleSearch = () => {
         if (!searchTerm.trim()) {
-            setFilteredPreferences(preferences); // If no search term, show all preferences
+            setFilteredPreferences(preferences);
         } else {
             const filtered = preferences.filter(preference =>
                 preference.Name.toLowerCase().includes(searchTerm.toLowerCase())
@@ -98,25 +98,37 @@ const Preferences = () => {
     };
 
     useEffect(() => {
-        fetchPreferences(); // Fetch preferences on component mount
+        fetchPreferences();
     }, []);
 
     return (
         <div style={styles.container}>
             <h2 style={styles.header}>Manage Preferences</h2>
-            <button onClick={handleCreate} style={styles.createButton}>Create Preference</button>
-
-            {/* Search bar */}
-            <div style={styles.searchContainer}>
-                <input
-                    type="text"
-                    placeholder="Search preferences by name..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    style={styles.searchInput}
-                />
-                <button onClick={handleSearch} style={styles.searchButton}>Search</button>
+            <div className="d-flex justify-content-center mb-4">
+                <button onClick={handleCreate} className="icon-btn add-complaint-btn">
+                    <div className="add-complaint-icon"></div>
+                    <div className="btn-txt">Create Preference</div>
+                </button>
             </div>
+
+            <div className=" rounded mb-4" style={{ display: 'flex', justifyContent: 'center' }}>
+    <input
+        type="search"
+        className="form-control rounded"
+        placeholder="Search preference by its name"
+        aria-label="Search"
+        aria-describedby="search-addon"
+        value={searchTerm}
+        onClick={handleSearch}
+        onChange={(e) => setSearchTerm(e.target.value)}
+        style={{
+            borderColor: '#5ddec2',
+            borderWidth: '1px',
+            width: '50%',  // Adjust the width here to make it smaller
+            margin: '0 auto'  // Centers the search bar horizontally
+        }} // Inline style to set border color
+    />
+</div>
 
             {loading ? (
                 <p style={styles.loading}>Loading preferences...</p>
@@ -134,22 +146,37 @@ const Preferences = () => {
                                                 onChange={(e) => setUpdatedPreferenceName(e.target.value)}
                                                 style={styles.editInput}
                                             />
-                                            <button onClick={() => handleUpdate(preference._id)} style={styles.updateButton}>Update</button>
-                                            <button onClick={() => setEditIndex(-1)} style={styles.cancelButton}>Cancel</button>
+                                            <button onClick={() => handleUpdate(preference._id)} style={styles.updateButton}>
+                                                <FaCheck />
+                                            </button>
+                                            <button onClick={() => setEditIndex(-1)} style={styles.cancelButton}>
+                                                <FaTimes />
+                                            </button>
                                         </div>
                                     ) : (
                                         <>
                                             <span style={styles.preferenceText}>{preference.Name}</span>
-                                            <div style={styles.actions}>
+                                             <div style={styles.actions}>
                                                 <FaEdit
                                                     style={styles.icon}
                                                     onClick={() => handleEditClick(index, preference.Name)}
                                                 />
-                                                <FaTrash
-                                                    style={styles.icon}
-                                                    onClick={() => handleDelete(preference._id)}
-                                                />
-                                            </div>
+                                                <div style={styles.actions}>
+   
+    <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="20" // Adjust size as needed
+        height="20" // Adjust size as needed
+        fill="red" // Set color to red
+        viewBox="0 0 16 16"
+        style={{ cursor: 'pointer', transition: 'color 0.3s' }} // Add pointer and transition styling
+        onClick={() => handleDelete(preference._id)}
+    >
+        <path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5"/>
+    </svg>
+</div>
+
+</div>
                                         </>
                                     )}
                                 </li>
@@ -167,7 +194,7 @@ const Preferences = () => {
 
 const styles = {
     container: {
-        maxWidth: '600px',
+        maxWidth: '800px',
         margin: '20px auto',
         padding: '20px',
         borderRadius: '8px',
@@ -180,22 +207,6 @@ const styles = {
         color: '#2c3e50',
         fontSize: '24px',
         fontWeight: 'bold',
-    },
-    createButton: {
-        padding: '10px 20px',
-        backgroundColor: '#3498db',
-        color: '#fff',
-        border: 'none',
-        borderRadius: '4px',
-        cursor: 'pointer',
-        display: 'block',
-        margin: '0 auto 20px auto',
-    },
-    searchContainer: {
-        display: 'flex',
-        justifyContent: 'center',
-        gap: '10px',
-        marginBottom: '20px',
     },
     searchInput: {
         padding: '10px',
@@ -221,7 +232,7 @@ const styles = {
         alignItems: 'center',
         padding: '10px',
         borderBottom: '1px solid #bdc3c7',
-        backgroundColor: '#ecf0f1',
+        backgroundColor: 'white',
     },
     preferenceText: {
         color: '#2c3e50',
@@ -233,7 +244,7 @@ const styles = {
     },
     icon: {
         cursor: 'pointer',
-        color: '#007bff',
+        color: '#5ddec2',
         fontSize: '20px',
         transition: 'color 0.3s',
     },
@@ -248,21 +259,20 @@ const styles = {
         borderRadius: '4px',
     },
     updateButton: {
-        padding: '8px 12px',
-        backgroundColor: '#28a745',
-        color: '#fff',
-        border: 'none',
-        borderRadius: '4px',
-        cursor: 'pointer',
+        backgroundColor: 'transparent', // Remove background
+        color: '#28a745', // Keep the green color for the tick
+        border: 'none', // Remove the border
+        fontSize: '20px', // Adjust size to match the tick icon
+        cursor: 'pointer', // Keep cursor pointer for interactivity
     },
     cancelButton: {
-        padding: '8px 12px',
-        backgroundColor: '#dc3545',
-        color: '#fff',
-        border: 'none',
-        borderRadius: '4px',
-        cursor: 'pointer',
+        backgroundColor: 'transparent', // Remove background
+        color: '#dc3545', // Keep the red color for the cross
+        border: 'none', // Remove the border
+        fontSize: '20px', // Adjust size to match the cross icon
+        cursor: 'pointer', // Keep cursor pointer for interactivity
     },
+
     loading: {
         textAlign: 'center',
         color: '#7f8c8d',

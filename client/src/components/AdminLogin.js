@@ -14,12 +14,12 @@ const AdminLogin = () => {
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
-      const response = await axios.post("http://localhost:3002/adminlogin", { Username: username, Password: password });
+      const response = await axios.post("http://localhost:3002/adminlogin", { username: username, Password: password });
       if (response.data) {
         const admin = response.data;
-        localStorage.setItem("user", JSON.stringify({ ...admin, Password: password ,Username:username}));
-        localStorage.setItem("adminName", admin.Username);
-        localStorage.setItem("adminPassword", admin.Password);
+        localStorage.setItem("user", JSON.stringify({ ...admin, password: password ,username:username}));
+        localStorage.setItem("adminName", admin.username);
+        localStorage.setItem("adminPassword", admin.password);
 
 
         navigate("/admin", { state: admin });
@@ -37,11 +37,11 @@ const AdminLogin = () => {
         <h5 className="text-center">Admin Login</h5>
         <form onSubmit={handleLogin}>
           <div className="form-group">
-            <label htmlFor="Username" className="form-label">Username</label>
+            <label htmlFor="username" className="form-label">username</label>
             <input
               type="text"
               className="form-control"
-              id="Username"
+              id="username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               required

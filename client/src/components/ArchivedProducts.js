@@ -23,21 +23,70 @@ const ArchivedProducts = () => {
   const handleUnarchive = async (productId) => {
     try {
       await axios.put(`http://localhost:3002/unarchive/${productId}`);
-      setArchivedProducts(archivedProducts.filter(product => product._id !== productId));
+      setArchivedProducts(archivedProducts.filter((product) => product._id !== productId));
     } catch (error) {
       console.error("Error unarchiving product:", error);
     }
   };
 
+  if (loading) {
+    return <p>Loading...</p>;
+  }
+
+  if (error) {
+    return <p>{error}</p>;
+  }
+
   return (
-    <div style={{ padding: "20px", textAlign: "center" }}>
+    <div style={{ padding: "20px" }}>
       <h2>Archived Products</h2>
-      {archivedProducts.map((product) => (
-        <div key={product._id} style={{ border: "1px solid #ccc", padding: "10px", margin: "10px" }}>
-          <h3>{product.Name}</h3>
-          <button onClick={() => handleUnarchive(product._id)}>Unarchive</button>
-        </div>
-      ))}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "20px", justifyContent: "center" }}>
+        {archivedProducts.map((product) => (
+          <div
+            key={product._id}
+            style={{
+              border: "1px solid #ccc",
+              borderRadius: "8px",
+              padding: "20px",
+              width: "250px",
+              boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
+              textAlign: "center",
+              backgroundColor: "#fff",
+            }}
+          >
+            {/* Check if the product has a picture, and display it */}
+            {product.Picture && (
+              <img
+                src={`http://localhost:3002/${product.Picture}`} // Assuming the Picture field contains the file path or URL
+                alt={product.Name}
+                style={{
+                  width: "100%", // Make sure the image takes the full width of its container
+                  height: "auto", // Maintain aspect ratio
+                  borderRadius: "8px", // Optional: to add rounded corners to the image
+                  objectFit: "cover", // Ensures that the image covers the area properly without stretching
+                  marginBottom: "10px", // Add some space below the image
+                }}
+              />
+            )}
+            <h3 style={{ fontSize: "18px", color: "#333" }}>{product.Name}</h3>
+            <p style={{ fontSize: "16px", color: "#4CAF50" }}>{product.Price} EGP</p>
+            <button
+              onClick={() => handleUnarchive(product._id)}
+              style={{
+                padding: "10px 20px",
+                backgroundColor: "#4ed4b7",
+                color: "#fff",
+                border: "none",
+                borderRadius: "4px",
+                cursor: "pointer",
+                fontSize: "14px",
+              }}
+            >
+              Unarchive
+            </button>
+          </div>
+        ))}
+      </div>
     </div>
   );
 };
