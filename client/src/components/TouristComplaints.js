@@ -10,7 +10,6 @@ function TouristComplaints() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-
   const user = JSON.parse(localStorage.getItem("user"))?.username;
 
   useEffect(() => {
@@ -28,13 +27,11 @@ function TouristComplaints() {
         setError("Failed to fetch complaints. Please try again later.");
         setLoading(false);
       });
-  }, [user,complaints]);
+  }, [user]);
 
   return (
     <div className="container mt-5">
       <h2 className="mb-4 text-center">My Complaints</h2>
-
-      <FileComplaintModal></FileComplaintModal>
 
       {loading && <p className="text-center">Loading complaints...</p>}
       {error && <p className="text-danger text-center">{error}</p>}
@@ -78,6 +75,12 @@ function TouristComplaints() {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {complaints.length > 0 && (
+        <div className="mt-4">
+          <FileComplaintModal />
         </div>
       )}
 
@@ -137,16 +140,6 @@ function TouristComplaints() {
       )}
     </div>
   );
-}
-
-const submitStyle = {
-  padding: '10px 20px',
-  backgroundColor: '#5ddec2',
-  color: '#fff',
-  border: 'none',
-  borderRadius: '5px',
-  cursor: 'pointer',
-  transition: 'background-color 0.3s',
 }
 
 export default TouristComplaints;

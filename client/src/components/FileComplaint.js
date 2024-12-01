@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import axios from 'axios';
 import sendButton from '../styles/sendButton.css';
 import { BsExclamationCircle, BsCalendarDate, BsSend } from 'react-icons/bs';
+import "../styles/AddComplaintButton.css";
 
 const FileComplaintModal = () => {
   const [Title, setTitle] = useState('');
@@ -41,13 +42,10 @@ const FileComplaintModal = () => {
     <div>
     <div className='d-flex justify-content-center mb-4'>
       {/* Trigger Button */}
-      <button
-        type="button"
-        className="btn btn-primary"
-        onClick={() => setModalShow(true)}
-      >
-        File a Complaint
-      </button>
+      <button onClick={() => setModalShow(true)} className="icon-btn add-complaint-btn">
+      <div className="add-complaint-icon"></div>
+      <div className="btn-txt">Add Complaint</div>
+    </button>
       </div>
 
       {/* Modal */}
