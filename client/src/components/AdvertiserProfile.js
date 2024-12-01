@@ -17,6 +17,8 @@ const AdvertiserProfile = () => {
   const [isEditing, setIsEditing] = useState(false); // Edit mode state
   const [editableData, setEditableData] = useState({}); // Stores editable data
   const [showModal, setShowModal] = useState(false); // Modal visibility state
+  const [flaggedActivities, setFlaggedActivities] = useState([]);
+
 
   useEffect(() => {
     const fetchData = async () => {
@@ -45,6 +47,30 @@ const AdvertiserProfile = () => {
     fetchData();
   }, []); // Remove username dependency since we get it from localStorage
   
+  useEffect(() => {
+    const fetchFlaggedActivities = async () => {
+      try {
+        const user = JSON.parse(localStorage.getItem("user"));
+        if (user) {
+          const response = await fetch(`http://localhost:3002/activities`);
+          const data = await response.json();
+          // Filter activities that are flagged and belong to the current advertiser
+          const flagged = data.filter(activity => 
+            activity.isFlagged && 
+            activity.advertiserUsername === user.username
+          );
+          setFlaggedActivities(flagged);
+        }
+      } catch (err) {
+        console.error("Error fetching flagged activities:", err);
+      }
+    };
+  
+    fetchFlaggedActivities();
+  }, []);
+  
+
+
   const handleImageUpload = (event) => {
     const file = event.target.files[0];
     if (file) {
@@ -199,6 +225,7 @@ const AdvertiserProfile = () => {
               onClick={toggleModal} // Open modal on click
             />
           </div>
+          
 
           {loading ? (
             <p style={{ fontSize: "1.2rem", color: "#007bff" }}>Loading profile data...</p>
@@ -239,6 +266,8 @@ const AdvertiserProfile = () => {
         </div>
       </div>
 
+  
+
       {/* Modal for Enlarged Profile Picture */}
       {showModal && (
         <div style={modalOverlayStyle}>
@@ -264,6 +293,52 @@ const AdvertiserProfile = () => {
           </div>
         </div>
       )}
+
+      {/* Flagged Activities Notifications */}
+<div style={{ 
+  position: "fixed",
+  right: "20px",
+  top: "100px",
+  width: "300px",
+  maxHeight: "80vh",
+  overflowY: "auto",
+  zIndex: 999
+}}>
+  {/* Add this after your modal code and before the final closing div */}
+{flaggedActivities.length > 0 && (
+  <div style={{
+    position: "fixed", // Change to fixed position
+    right: "20px",
+    top: "100px", // Adjust this value to position it below the header
+    width: "300px",
+    backgroundColor: "#ffebee",
+    border: "1px solid #ef5350",
+    borderRadius: "4px",
+    padding: "15px",
+    boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
+    maxHeight: "calc(100vh - 120px)", // Prevent overflow
+    overflowY: "auto",
+    zIndex: 999 // Ensure it stays on top
+  }}>
+    <h3 style={{ color: "#c62828", marginBottom: "10px" }}>
+      Flagged Activities
+    </h3>
+    {flaggedActivities.map((activity) => (
+      <div key={activity._id} style={{
+        marginBottom: "10px",
+        padding: "10px",
+        backgroundColor: "#ffffff",
+        borderRadius: "4px",
+        boxShadow: "0 2px 4px rgba(0,0,0,0.1)"
+      }}>
+        <p style={{ color: "#d32f2f", margin: 0 }}>
+          Your activity "{activity.name}" has been flagged as inappropriate by admin.
+        </p>
+      </div>
+    ))}
+  </div>
+)}
+</div>
     </div>
   );
 };
@@ -324,3 +399,4 @@ const deleteButtonStyle = {
 };
 
 export default AdvertiserProfile;
+

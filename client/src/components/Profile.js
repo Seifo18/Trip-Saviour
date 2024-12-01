@@ -1,10 +1,8 @@
-
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { FaEdit } from "react-icons/fa";
 import { IoClose } from "react-icons/io5"; // Import close icon from react-icons
 import { AiOutlineDelete } from "react-icons/ai"; // Import delete icon from react-icons
-
 import defaultProfileImage from "../images/no-profile-picture-icon.jpeg"; // Import the default profile image
 import coverImage from "../images/bar.jpeg"; // Import cover image
 
@@ -19,6 +17,8 @@ const Profile = () => {
   const [editedData, setEditedData] = useState({});
   const [showImageModal, setShowImageModal] = useState(false); // State for image modal
   const [menuVisible, setMenuVisible] = useState(false); // Add this line
+  const [flaggedItineraries, setFlaggedItineraries] = useState([]);
+
   useEffect(() => {
     const fetchData = async () => {
       const user = JSON.parse(localStorage.getItem("user")); // Get the logged-in user info
@@ -47,6 +47,31 @@ const Profile = () => {
     };
     fetchData();
   }, []);
+
+// Add this useEffect to fetch flagged itineraries
+useEffect(() => {
+  const fetchFlaggedItineraries = async () => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user"));
+      if (user) {
+        const response = await fetch(
+          `http://localhost:3002/itinerary?tourGuideName=${user.username}`
+        );
+        const data = await response.json();
+        // Filter for both flagged status AND matching tourGuideName
+        const flagged = data.filter(itinerary => 
+          itinerary.isFlagged && 
+          itinerary.tourGuideName === user.username
+        );
+        setFlaggedItineraries(flagged);
+      }
+    } catch (err) {
+      console.error("Error fetching flagged itineraries:", err);
+    }
+  };
+
+  fetchFlaggedItineraries();
+}, []);
   
 
   const handleEditToggle = () => {
@@ -432,9 +457,33 @@ const Profile = () => {
           </div>
         </div>
       )}
+      {flaggedItineraries.length > 0 && (
+  <div style={{
+    marginTop: "20px",
+    padding: "15px",
+    backgroundColor: "#ffebee",
+    border: "1px solid #ef5350",
+    borderRadius: "4px"
+  }}>
+    <h3 style={{ color: "#c62828", marginBottom: "10px" }}>Flagged Itineraries</h3>
+    {flaggedItineraries.map((itinerary) => (
+      <div key={itinerary._id} style={{
+        marginBottom: "10px",
+        padding: "10px",
+        backgroundColor: "#ffffff",
+        borderRadius: "4px"
+      }}>
+        <p style={{ color: "#d32f2f" }}>
+          Your itinerary "{itinerary.Itinerary_Name}" has been flagged as inappropriate.
+        </p>
+      </div>
+    ))}
+  </div>
+)}
     </div>
   );
 };
 
 export default Profile;
+
 
