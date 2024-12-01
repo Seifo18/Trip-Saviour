@@ -1,191 +1,225 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import sendButton from '../styles/sendButton.css';
+import { BsExclamationCircle, BsCalendarDate, BsSend } from 'react-icons/bs';
 
-const FileComplaint = () => {
-    const [Title, setTitle] = useState('');
-    const [Body, setBody] = useState('');
-    const [Date, setDate] = useState('');
+const FileComplaintModal = () => {
+  const [Title, setTitle] = useState('');
+  const [Body, setBody] = useState('');
+  const [Date, setDate] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [modalShow, setModalShow] = useState(false);
 
-    // Retrieve the username from local storage
-    const tourist = JSON.parse(localStorage.getItem('user'));
-    const username = tourist ? tourist.username : ''; // Adjust according to how you store the username
+  // Retrieve the username from localStorage
+  const tourist = JSON.parse(localStorage.getItem('user')) || {};
+  const Username = tourist.username || '';
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        try {
-            const response = await axios.post('http://localhost:3002/complaints', {
-                Title,
-                Body,
-                Date,
-                TouristUsername: username, // Add username to the payload
-            });
-            alert(response.data.message);
-            setTitle('');
-            setBody('');
-            setDate('');
-        } catch (error) {
-            console.error("Error filing complaint:", error);
-            alert('Error filling complaint');
-        }
-    };
-
-    return (
-        <div style={styles.container}>
-      <h1 className='title text-start mb-4' style={styles.header}>File a Complaint</h1>
-      <div style={styles.formContainer}>
-          <form className='form' onSubmit={handleSubmit} style={styles.form}>
-            <div style={styles.inputGroup}>
-              <label>
-              <input
-              //                 required
-                type="text"
-                id="username"
-                name="username"
-                className='input'
-                placeholder=''
-                value={Title}
-                onChange={(e) => setTitle(e.target.value)}
-                required
-                style={styles.input}
-                />
-              <span className='span'>Title</span>
-              </label>
-            </div>
-
-            <div style={styles.inputGroup}>
-              <label>
-              <input             
-                className='input'
-                placeholder=''
-                value={Body}
-                onChange={(e) => setBody(e.target.value)}
-                required
-                style={styles.input}
-              />
-              <span className='span'>Problem</span>
-              </label>
-            </div>
-
-            <div style={styles.inputGroup}>
-              <label>
-              <input
-                type="date"
-                value={Date}
-                onChange={(e) => setDate(e.target.value)}
-                name="password"
-                className='input'
-                placeholder=''
-                required
-                style={styles.input}
-              />
-                <span className='span'>Date</span>
-                </label>
-            </div>
-            <button type="submit" style={styles.submitButton}>Submit</button>
-          </form>
-      </div>
-    </div>
-        // <div className="w-50">
-        //     <h2>File a Complaint</h2>
-        //     <form onSubmit={handleSubmit}>
-        //         <div>
-        //             <label>Title</label>
-        //             <input
-        //                 type="text"
-        //                 value={Title}
-        //                 onChange={(e) => setTitle(e.target.value)}
-        //                 required
-        //             />
-        //         </div>
-        //         <div>
-        //             <label>Problem</label>
-        //             <textarea
-        //                 value={Body}
-        //                 onChange={(e) => setBody(e.target.value)}
-        //                 required
-        //             ></textarea>
-        //         </div>
-        //         <div>
-        //             <label>Date</label>
-        //             <input
-        //                 type="date"
-        //                 value={Date}
-        //                 onChange={(e) => setDate(e.target.value)}
-        //                 required
-        //             />
-        //         </div>
-        //         <button type="submit">Submit Complaint</button>
-        //     </form>
-        // </div>
-    );
-};
-
-const styles = {
-    container: {
-      width: '35vw',
-      margin: '0 auto',
-      padding: '20px',
-      backgroundColor: '#f9f9f988',
-      border: '1px solid #fff',
-      borderRadius: '10px',
-      boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
-    },
-    header: {
-      textAlign: 'center',
-      marginBottom: '20px',
-    },
-    formContainer: {
-      display: 'flex',
-      flexDirection: 'column',
-    },
-    label: {
-      marginBottom: '5px',
-      fontWeight: 'bold',
-      color: '#444',
-  
-    },
-    select: {
-      marginBottom: '15px',
-      padding: '10px',
-      borderRadius: '5px',
-      border: '1px dashed #ccc',
-    },
-    button: {
-      padding: '10px 20px',
-      backgroundColor: '#007bff',
-      color: '#fff',
-      border: 'none',
-      borderRadius: '5px',
-      cursor: 'pointer',
-      marginBottom: '20px',
-      transition: 'background-color 0.3s',
-    },
-    buttonHover: {
-      backgroundColor: '#0056b3',
-    },
-    form: {
-      display: 'flex',
-      flexDirection: 'column',
-      marginTop: '20px',
-    },
-    inputGroup: {
-      marginBottom: '15px',
-    },
-    input: {
-      padding: '10px',
-      borderRadius: '5px',
-      border: '1px dashed #ccc',
-      width: '100%',
-    },
-    submitButton: {
-      padding: '10px 20px',
-      backgroundColor: '#5ddec2',
-      color: '#fff',
-      border: 'none',
-      borderRadius: '5px',
-      cursor: 'pointer',
-      transition: 'background-color 0.3s',
-    },
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    try {
+      const response = await axios.post('http://localhost:3002/complaints', {
+        Title,
+        Body,
+        Date,
+        TouristUsername: Username,
+      });
+      alert(response.data.message);
+      setTitle('');
+      setBody('');
+      setDate('');
+      setModalShow(false); // Close modal on successful submission
+    } catch (error) {
+      console.error('Error filing complaint:', error);
+      alert('Error filing complaint');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-export default FileComplaint;
+  return (
+    <div>
+    <div className='d-flex justify-content-center mb-4'>
+      {/* Trigger Button */}
+      <button
+        type="button"
+        className="btn btn-primary"
+        onClick={() => setModalShow(true)}
+      >
+        File a Complaint
+      </button>
+      </div>
+
+      {/* Modal */}
+      {modalShow && (
+  <div
+  className="modal fade show d-flex align-items-center justify-content-center"
+  tabIndex="-1"
+  style={{
+    display: "block",
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    zIndex: 1050, // Ensure it's above other elements
+  }}
+>
+  <div
+    className="modal-dialog modal-dialog-centered"
+    style={{
+      maxWidth: "40%", // Set custom width
+      width: "80%",
+    }}
+  >
+    <div className="modal-content">
+      <div className="modal-header">
+        <h5 className="modal-title">File a Complaint</h5>
+        <button
+          type="button"
+          className="btn-close"
+          onClick={() => setModalShow(false)}
+          aria-label="Close"
+        ></button>
+      </div>
+      <div className="modal-body">
+        <input
+          type="text"
+          className="form-control"
+          id="title"
+          placeholder="Enter title"
+          value={Title}
+          onChange={(e) => setTitle(e.target.value)}
+          required
+        />
+      </div>
+      <div className="modal-body">
+        <textarea
+          placeholder="Body"
+          className="form-control mb-3"
+          rows="6"
+          value={Body}
+          onChange={(e) => setBody(e.target.value)}
+          required
+        ></textarea>
+        <div className="form-floating mb-3">
+          <input
+            type="date"
+            className="form-control"
+            id="date"
+            value={Date}
+            onChange={(e) => setDate(e.target.value)}
+            required
+          />
+          <label htmlFor="date">Date</label>
+        </div>
+        <div className="d-flex justify-content-end">
+          <button className="send-button d-flex align-items-center justify-content-center">
+            <div className="svg-wrapper-1">
+              <div className="svg-wrapper">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+                  <path fill="none" d="M0 0h24v24H0z"></path>
+                  <path
+                    fill="currentColor"
+                    d="M1.946 9.315c-.522-.174-.527-.455.01-.634l19.087-6.362c.529-.176.832.12.684.638l-5.454 19.086c-.15.529-.455.547-.679.045L12 14l6-8-8 6-8.054-2.685z"
+                  ></path>
+                </svg>
+              </div>
+            </div>
+            <span onClick={handleSubmit}>Send</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+)}
+
+      </div>
+  );
+};
+
+// <div className="modal show d-block" tabIndex="-1" role="dialog">
+//   <div className="modal-dialog modal-dialog-centered" role="document">
+//     <div className="modal-content">
+//       <div className="modal-header">
+//         <h5 className="modal-title">
+//           <BsExclamationCircle className="text-primary me-2" />
+//           File a Complaint
+//         </h5>
+//         <button
+//           type="button"
+//           className="btn-close"
+//           onClick={() => setModalShow(false)}
+//           aria-label="Close"
+//         ></button>
+//       </div>
+//       <div className="modal-body">
+//         <form onSubmit={handleSubmit} className="needs-validation" noValidate>
+//           <div className="form-floating mb-3">
+//             <input
+//               type="text"
+//               className="form-control"
+//               id="title"
+//               placeholder="Enter title"
+//               value={Title}
+//               onChange={(e) => setTitle(e.target.value)}
+//               required
+//             />
+//             <label htmlFor="title">Title</label>
+//           </div>
+
+//           <div className="form-floating mb-3">
+//             <textarea
+//               className="form-control"
+//               id="problem"
+//               placeholder="Describe your problem"
+//               style={{ height: '150px' }}
+//               value={Body}
+//               onChange={(e) => setBody(e.target.value)}
+//               required
+//             ></textarea>
+//             <label htmlFor="problem">Problem Description</label>
+//           </div>
+
+//           <div className="form-floating mb-3">
+//             <input
+//               type="date"
+//               className="form-control"
+//               id="date"
+//               value={Date}
+//               onChange={(e) => setDate(e.target.value)}
+//               required
+//             />
+//             <label htmlFor="date">Date</label>
+//           </div>
+
+//           <div className="d-grid">
+//             <button
+//               type="submit"
+//               className="btn btn-primary"
+//               disabled={isSubmitting}
+//             >
+//               {isSubmitting ? (
+//                 <>
+//                   <span
+//                     className="spinner-border spinner-border-sm me-2"
+//                     role="status"
+//                     aria-hidden="true"
+//                   ></span>
+//                   Submitting...
+//                 </>
+//               ) : (
+//                 <>
+//                   <BsSend className="me-2" />
+//                   Submit Complaint
+//                 </>
+//               )}
+//             </button>
+//           </div>
+//         </form>
+//       </div>
+//     </div>
+//   </div>
+//   <div
+//     onClick={() => setModalShow(false)}
+//   ></div>
+// </div>
+export default FileComplaintModal;

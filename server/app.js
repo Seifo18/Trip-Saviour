@@ -2695,6 +2695,7 @@ app.post("/complaints", async (req, res) => {
           Date
       });
       await newComplaint.save();
+      console.log(newComplaint);
       res.status(201).json({ message: "Complaint filed successfully", complaint: newComplaint });
   } catch (error) {
       res.status(500).json({ message: error.message });

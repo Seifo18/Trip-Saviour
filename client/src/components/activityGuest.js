@@ -434,7 +434,7 @@ const handleFilter = async (event) => {
         {/* Text First, Image Second */}
         <div className="col-md-6 col-12 order-md-1 order-2 p-4">
           <div className="ms-md-5 ps-lg-5 text-md-start text-center">
-          <h1 className="mb-4">{activity.name}</h1>
+          <h1 className="mb-4 text-nowrap">{activity.name}</h1>
 <div className="d-flex align-items-center">
   {/* Render stars based on the rating */}
   {[...Array(5)].map((_, index) => (

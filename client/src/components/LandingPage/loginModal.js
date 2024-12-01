@@ -196,7 +196,7 @@ const LoginModal = () => {
             }
         }
         } catch (err) {
-          setError("Error logging in. Please try again.");
+          setError("Invalid credentials. Please try again.");
         }
       };
   
@@ -251,6 +251,7 @@ const LoginModal = () => {
               </span>
                 </label>
             </div>
+            {error && <div className="alert alert-danger">{error}</div>}
             <button type="submit" style={styles.submitButton}>Login</button>
           </form>
         )}
