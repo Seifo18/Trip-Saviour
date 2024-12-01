@@ -37,20 +37,25 @@ const ActivityGuest = () => {
     setEndPrice(values[1]);
   };
 
-  const fetchActivities = async () => {
-    setLoading(true);
-    try {
-        const response = await axios.get('http://localhost:3002/getUpcomingActivities');
-        setActivities(response.data);
-        const uniqueCategories = [...new Set(activities.map(activity => activity.category))];
-        setCategories(uniqueCategories);
-        setError('');
-    } catch (err) {
-        setError(err.response ? err.response.data.message : 'Failed to load activities. Please try again.');
-        setActivities([]);
-    }finally {
-           setLoading(false);
-         }
+const fetchActivities = async () => {
+  setLoading(true);
+  try {
+    const response = await axios.get('http://localhost:3002/getUpcomingActivities');
+    const fetchedActivities = response.data;
+
+    setActivities(fetchedActivities);
+
+    // Extract unique categories after fetching activities
+    const uniqueCategories = [...new Set(fetchedActivities.map(activity => activity.category))];
+    setCategories(uniqueCategories);
+
+    setError('');
+  } catch (err) {
+    setError(err.response ? err.response.data.message : 'Failed to load activities. Please try again.');
+    setActivities([]);
+  } finally {
+    setLoading(false);
+  }
 };
   //Function to fetch activities
 
