@@ -120,6 +120,14 @@ import  TouristActivity from "./components/TouristActivity.js"
 import SellerFinalProfile from "./components/SellerFinalProfile.js";
 import SellerProductPage from "./components/SellerProductPage.js";
 import AdvertiserFinalProfile from "./components/advertiser/AdvertiserFInalProfile.js";
+import ForgotPassword from './components/forgotPassword.js';
+import OtpVerification from './components/otpVerification.js';
+import ResetPassword from "./components/Profile/ResetPassword.js";
+
+// Inside your routes
+
+
+
 
 const Navigation = () => { 
   const location = useLocation();
@@ -267,6 +275,8 @@ const App = () => {
           path="/tourist-change-password"
           element={<TouristChangePassword />}
         />
+        <Route path="/reset-password" element={<ResetPassword />} />
+
         <Route
           path="/tourist-itinerary"
           element={<TouristItinerary />}
@@ -356,6 +366,9 @@ const App = () => {
         <Route path="/tourist-activitypage" element={<TouristActivity/>}/>
         <Route path="/seller-finalprofile" element={<SellerFinalProfile/>}/>
         <Route path="/advertiser-finalprofile" element={<AdvertiserFinalProfile />} />
+<Route path="/forgot-password" element={<ForgotPassword />} />
+<Route path="/otp-verification" element={<OtpVerification />} />
+
       </Routes>
     </Router>
   );

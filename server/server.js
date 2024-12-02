@@ -265,6 +265,8 @@ app.get('/products', async (req, res) => {
 });
 
 
+
+
 // Start the server
 app.listen(3002, () => {
   console.log("Server working on port 3002...");

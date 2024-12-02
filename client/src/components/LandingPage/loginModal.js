@@ -201,6 +201,7 @@ const LoginModal = () => {
       };
   
 
+<<<<<<< Updated upstream
   return (
     <div style={styles.container}>
       <h1 className='title text-start mb-4' style={styles.header}>Login</h1>
@@ -258,6 +259,73 @@ const LoginModal = () => {
       </div>
     </div>
   );
+=======
+      return (
+        <div style={styles.container}>
+          <h1 className="title text-start mb-4" style={styles.header}>Login</h1>
+          <div style={styles.formContainer}>
+            {showFields && (
+              <form className="form" onSubmit={handleLogin} style={styles.form}>
+                <div style={styles.inputGroup}>
+                  <label>
+                    <input
+                      type="text"
+                      id="username"
+                      name="username"
+                      className="input"
+                      placeholder=""
+                      value={formData.username}
+                      onChange={handleChange}
+                      required
+                      style={styles.input}
+                    />
+                    <span className="span">Username</span>
+                  </label>
+                </div>
+      
+                <div style={styles.inputGroup}>
+                  <label>
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      id="password"
+                      name="password"
+                      className="input"
+                      placeholder=""
+                      value={formData.password}
+                      onChange={handleChange}
+                      required
+                      style={styles.input}
+                    />
+                    <span className="span">Password</span>
+                    <span
+                      className="toggle-password"
+                      onClick={() => setShowPassword(!showPassword)}
+                      role="button"
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                    >
+                      {showPassword ? "👁️" : "🙈"}
+                    </span>
+                  </label>
+                </div>
+                <button type="submit" style={styles.submitButton}>Login</button>
+      
+                {/* Forgot Password Link */}
+                <p style={styles.forgotPassword}>
+                  <a
+                    href="#"
+                    onClick={() => navigate('/forgot-password')}
+                    style={styles.link}
+                  >
+                    Forgot Password?
+                  </a>
+                </p>
+              </form>
+            )}
+          </div>
+        </div>
+      );
+      
+>>>>>>> Stashed changes
 };
 
 const styles = {
@@ -325,6 +393,20 @@ const styles = {
     borderRadius: '5px',
     cursor: 'pointer',
     transition: 'background-color 0.3s',
+  },
+
+  forgotPassword: {
+    textAlign: 'center',
+    marginTop: '10px',
+  },
+  link: {
+    color: '#FFFFF', // White color
+    textDecoration: 'none',
+    fontWeight: 'bold',
+  },
+  
+  linkHover: {
+    textDecoration: 'underline',
   },
 };
 

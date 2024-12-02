@@ -7,6 +7,7 @@ const formidable = require('formidable');
 const path = require('path');
 const bodyParser = require("body-parser");
 const nodemailer = require('nodemailer');
+const otpRoutes = require('./routes/otpRoutes');
 
 require('dotenv').config();
 const fs = require('fs');
@@ -3982,6 +3983,62 @@ app.put("/addHotel", async (req, res) => {
     res.status(500).json({ message: "Internal Server Error" });
   }
 });
+
+
+app.post('/reset-password', async (req, res) => {
+  try {
+    const { email, newPassword } = req.body;
+    console.log('Request Body:', req.body);
+    console.log('Received email:', email);
+
+    // Input validation
+    if (!email || !newPassword) {
+      return res.status(400).json({ message: 'Email and new password are required.' });
+    }
+
+    // List of user models to check
+    const userModels = [
+      TouristModel,
+      TourGuideModel,
+      AdvertiserModel,
+      tourismGovernerModel,
+      SellerModel,
+      adminModel
+    ];
+
+    let userFound = false;
+
+    // Iterate through all user models to find and update the user
+    for (const model of userModels) {
+      const user = await model.findOne({ email });
+      if (user) {
+        // Hash the new password
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
+        user.password = hashedPassword;
+
+        // Save the updated user
+        await user.save();
+
+        console.log(`Password reset successfully for ${email} in model ${model.modelName}`);
+        userFound = true;
+        return res.status(200).json({ success: true, message: 'Password reset successfully.' });
+      }
+    }
+
+    if (!userFound) {
+      console.log('User not found:', email);
+      return res.status(404).json({ message: 'User not found in any model.' });
+    }
+  } catch (err) {
+    console.error('Error occurred while resetting password:', err);
+    return res.status(500).json({ message: 'Server error. Please try again.' });
+  }
+});
+
+
+
+
+app.use('/api', otpRoutes);
 
 
 // Start the server
