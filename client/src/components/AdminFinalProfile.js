@@ -71,8 +71,8 @@ const handleSubmit = async (e) => {
   }
 };
 
-  // Function to view a document
-  const viewDocument = (filePath) => {
+   // Function to view a document
+   const viewDocument = (filePath) => {
     setCurrentDocument(filePath);
   };
 
@@ -80,6 +80,7 @@ const handleSubmit = async (e) => {
   const closeDocument = () => {
     setCurrentDocument(null);
   };
+
 
   const acceptApplication = async (username, type) => {
     try {
@@ -151,7 +152,7 @@ const handleSubmit = async (e) => {
               <td>
                 {type === 'Tour Guide' && (
                   <>
-                    <button
+                        <button
                       className="admin-btn"
                       onClick={() => viewDocument(item.documents?.idProof)}
                       disabled={!item.documents || !item.documents.idProof}
@@ -169,7 +170,7 @@ const handleSubmit = async (e) => {
                 )}
                 {type === 'Seller' && (
                   <>
-                    <button
+                     <button
                       className="admin-btn"
                       onClick={() => viewDocument(item.documents?.idSellerProof)}
                       disabled={!item.documents || !item.documents.idSellerProof}
@@ -187,6 +188,7 @@ const handleSubmit = async (e) => {
                 )}
                 {type === 'Advertiser' && (
                   <>
+                   
                     <button
                       className="admin-btn"
                       onClick={() => viewDocument(item.documents?.idAdvertiserProof)}
@@ -326,6 +328,24 @@ const handleSubmit = async (e) => {
           {renderTable(tourGuides, 'Tour Guide')}
           {renderTable(sellers, 'Seller')}
           {renderTable(advertisers, 'Advertiser')}
+          
+      {currentDocument && (
+        <div className="admin-modal">
+          <div className="admin-modal-content">
+            <span
+              className="admin-modal-close"
+              onClick={closeDocument}
+            >
+              &times;
+            </span>
+            <iframe
+              src={`http://localhost:3002/${currentDocument}`}
+              className="admin-iframe"
+              title="Document View"
+            />
+          </div>
+        </div>
+      )}
         </div>
       </div>
       {modalShow && (

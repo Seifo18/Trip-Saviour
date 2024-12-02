@@ -91,6 +91,7 @@ import ReadActivities from "./components/advertiser/ActivitiesList";
 import TermsAndConditions from "./components/termsAndCond.js";
 import BookedItineraries from "./components/bookedItineraries.js";
 import BookedActivities from "./components/bookedActivities.js";
+
 //import AccountDeletionRequest from "./components/deleteAcc.js";
 import FileComplaint from "./components/FileComplaint";
 import AdminFlag from "./components/ActivityandItinerary.js";
@@ -116,6 +117,8 @@ import Cart from "./components/TouristCart.js" ;
 import Wishlist from "./components/TouristWishList.js" ;
 import ProductTouristPage from "./components/ProductTouristPage.js";
 import  TouristActivity from "./components/TouristActivity.js"
+import SellerFinalProfile from "./components/SellerFinalProfile.js";
+import SellerProductPage from "./components/SellerProductPage.js";
 const Navigation = () => { 
   const location = useLocation();
 
@@ -169,7 +172,7 @@ const App = () => {
         <Route path="/read-itinerary" element={<ReadItinerary />} />
         <Route path="/itineraries-guest" element={<ItinerariesGuest2 />} />
 <Route path="/adminfinalprofile" element={<AdminFinalProfile/>}/>
-        
+        <Route path="/adminsellerproduct2" element={<SellerProductPage/>}/>
 <Route path="/adminsellerproduct" element={<ProductAdminSellerPage/>}/>
         <Route path="/register" element={<Registration />} />{" "}
         {/* Add this line for the registration route */}
@@ -347,6 +350,7 @@ const App = () => {
         <Route path="/wishlist" element={<Wishlist />} />
         <Route path="/product-tourist-page" element={<ProductTouristPage/>}/>
         <Route path="/tourist-activitypage" element={<TouristActivity/>}/>
+        <Route path="/seller-finalprofile" element={<SellerFinalProfile/>}/>
       </Routes>
     </Router>
   );

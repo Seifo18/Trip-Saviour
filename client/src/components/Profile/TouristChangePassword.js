@@ -2,12 +2,6 @@ import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import "./Tourist.css";
-<<<<<<< Updated upstream
-import SideBarTourist from "../Navigation/SideBarTourist";
-import TouristNavbar from "./TouristNavbar";
-=======
-
->>>>>>> Stashed changes
 
 const TouristChangePassword = () => {
   const [currentPassword, setCurrentPassword] = useState("");
@@ -44,6 +38,7 @@ const TouristChangePassword = () => {
       } else {
         setMessage(response.data.message || "Current password is incorrect.");
       }
+
     } catch (err) {
       console.error("Error changing password:", err.response);
       setMessage(err.response?.data?.message || "An error occurred. Please try again.");
@@ -51,14 +46,6 @@ const TouristChangePassword = () => {
   };
 
   return (
-<<<<<<< Updated upstream
-    <div>
-      <TouristNavbar/>
-    <div style={styles.container}>
-      <h1 className='title text-start mb-4' style={styles.header}>Change Password</h1>
-      <div style={styles.formContainer}>
-          <form className='form' onSubmit={handleChangePassword} style={styles.form}>
-=======
     <div className="d-flex">
       
       <div style={styles.container}>
@@ -66,7 +53,6 @@ const TouristChangePassword = () => {
         <div style={styles.formContainer}>
           <form className="form" onSubmit={handleChangePassword} style={styles.form}>
             {/* Current Password */}
->>>>>>> Stashed changes
             <div style={styles.inputGroup}>
               <label>
                 <input
