@@ -122,6 +122,7 @@ const handleFilter = async (event) => {
       });
       console.log(response.data);
       setActivities(response.data);
+      setShowFilters(false);
   } catch (error) {
       console.error("Error fetching data:", error);
   }

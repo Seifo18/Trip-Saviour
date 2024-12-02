@@ -1480,25 +1480,22 @@ app.get("/advertisers", async (req, res) => {
 });
 
 // Update Advertiser Profile
-app.put("/advertisers", async (req, res) => {
+app.put("/advertisers/:id", async (req, res) => {
   try {
-    const { username, email, companyName, hotline, website, companyProfile } =
-      req.body;
+    const { id } = req.params; // Get the ID from the request params
+    const { username, email, companyName, hotline, website, companyProfile } = req.body;
 
-    // Find the existing advertiser based on username or email
-    const existingAdvertiser = await AdvertiserModel.findOne({
-      username,
-      email,
-    });
+    // Find the advertiser by ID
+    const existingAdvertiser = await AdvertiserModel.findById(id);
 
     if (existingAdvertiser) {
-      // Update fields
-      if (companyName !== undefined)
-        existingAdvertiser.companyName = companyName;
-      if (hotline !== undefined) existingAdvertiser.hotline = hotline;
-      if (website !== undefined) existingAdvertiser.website = website;
-      if (companyProfile !== undefined)
-        existingAdvertiser.companyProfile = companyProfile;
+      // Update fields directly
+      if (username) existingAdvertiser.username = username;
+      if (email) existingAdvertiser.email = email;
+      if (companyName) existingAdvertiser.companyName = companyName;
+      if (hotline) existingAdvertiser.hotline = hotline;
+      if (website) existingAdvertiser.website = website;
+      if (companyProfile) existingAdvertiser.companyProfile = companyProfile;
 
       await existingAdvertiser.save();
       console.log("Profile updated:", existingAdvertiser);
@@ -1507,12 +1504,14 @@ app.put("/advertisers", async (req, res) => {
 
     return res
       .status(404)
-      .json({ message: "User does not exist. Please check your credentials." });
+      .json({ message: "Advertiser not found. Please check the ID." });
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: "Server is not working" });
   }
 });
+
+
 
 // ================== Seiff ================== //
 app.get("/ProductByName", async (req, res) => {

@@ -37,9 +37,9 @@ const TouristAttendedActivities = () => {
             stars.push(
                 <span
                     key={i}
-                    className={i <= rating ? "text-warning" : "text-secondary"}
+                    className={`mx-1 ${i <= rating ? 'text-warning' : 'text-secondary'}`}
                     onClick={editable && !submittedRatings[activityId] ? () => handleRatingSelect(activityId, i) : null}
-                    style={{ cursor: editable && !submittedRatings[activityId] ? 'pointer' : 'default' }}
+                    style={{ cursor: editable && !submittedRatings[activityId] ? 'pointer' : 'default', fontSize: '1.5rem' }}
                 >
                     {i <= rating ? '★' : '☆'}
                 </span>
@@ -84,38 +84,38 @@ const TouristAttendedActivities = () => {
         }
     };
 
-    if (error) return <p>{error}</p>;
+    if (error) return <p className="text-danger text-center mt-4">{error}</p>;
 
     return (
-        <div className="container mt-4">
+        <div className="container mt-5">
             <h2 className="text-center mb-4">Attended Activities</h2>
             {activities.length > 0 ? (
                 <div className="row">
                     {activities.map((activity) => (
                         <div className="col-md-4 mb-4" key={activity._id}>
-                            <div className="card">
+                            <div className="card h-100 shadow-sm">
+                                <div className="card-header bg-primary text-white">
+                                    <h5 className="card-title mb-0">{activity.name}</h5>
+                                </div>
                                 <div className="card-body text-center">
-                                    <h5 className="card-title">{activity.name}</h5>
-                                    <p>Date: {new Date(activity.date).toLocaleDateString()}</p>
-                                    <p>Time: {activity.time}</p>
-                                    <p>Location: {activity.location}</p>
-                                    <p>Price: ${activity.price}</p>
-                                    <p>Category: {activity.category}</p>
-                                    <p>Tags: {activity.tags.join(', ')}</p>
-
+                                    <p><strong>Date:</strong> {new Date(activity.date).toLocaleDateString()}</p>
+                                    <p><strong>Time:</strong> {activity.time}</p>
+                                    <p><strong>Location:</strong> {activity.location}</p>
+                                    <p><strong>Price:</strong> ${activity.price}</p>
+                                    <p><strong>Category:</strong> {activity.category}</p>
+                                    <p><strong>Tags:</strong> {activity.tags.join(', ')}</p>
                                     <div>
                                         <p className="card-text">Rate this activity:</p>
                                         {renderStars(selectedRatings[activity._id] || 0, activity._id, true)}
                                     </div>
                                     {!submittedRatings[activity._id] && selectedRatings[activity._id] && (
                                         <button
-                                            className="btn btn-primary mt-2"
+                                            className="btn btn-primary btn-sm mt-2"
                                             onClick={() => handleRatingSubmit(activity._id)}
                                         >
                                             Submit Rating
                                         </button>
                                     )}
-
                                     <div className="mt-3">
                                         <textarea
                                             rows="3"
@@ -124,10 +124,11 @@ const TouristAttendedActivities = () => {
                                             value={feedbacks[activity._id] || ''}
                                             onChange={(e) => handleFeedbackChange(activity._id, e.target.value)}
                                             disabled={submittedFeedbacks[activity._id]}
+                                            style={{ resize: 'none' }}
                                         />
                                         {!submittedFeedbacks[activity._id] && feedbacks[activity._id] && (
                                             <button
-                                                className="btn btn-secondary mt-2"
+                                                className="btn btn-secondary btn-sm mt-2"
                                                 onClick={() => handleFeedbackSubmit(activity._id)}
                                             >
                                                 Submit Feedback
@@ -135,12 +136,17 @@ const TouristAttendedActivities = () => {
                                         )}
                                     </div>
                                 </div>
+                                <div className="card-footer text-muted text-center">
+                                    Activity ID: {activity._id}
+                                </div>
                             </div>
                         </div>
                     ))}
                 </div>
             ) : (
-                <p>No attended activities found.</p>
+                <div className="text-center mt-4">
+                    <p className="text-muted">No attended activities found.</p>
+                </div>
             )}
         </div>
     );

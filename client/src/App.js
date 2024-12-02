@@ -40,7 +40,7 @@ import CreatePreference from "./components/CreatePreference";
 import ManagePreferences from "./components/ManagePreferences";
 import EditProductss from "./components/EditProductss";
 import AdvertiserLogin from "./components/AdvertiserLogin";
-import AdvertiserProfile from "./components/AdvertiserProfile";
+import AdvertiserProfile from "./components/advertiser/AdvertiserProfile";
 import CreateAdvertiserProfile from "./components/CreateAdvertiserProfile";
 import ReadAdvertiserProfile from "./components/ReadAdvertiserProfile";
 import UpdateAdvertiserProfile from "./components/UpdateAdvertiserProfile";
@@ -84,7 +84,7 @@ import HistoricalPlacesPage from "./components/tourist-guest/historicalPlacesPag
 // import ItineraryView from "./components/tourGuide/ItineraryView";
 import HistoricalPlacesView from "./components/tourismGovernor/getCreatedHistoricalPlaces";
 import CreateActivity from "./components/advertiser/CreateActivity";
-import DeleteActivity from "./components/advertiser/DeleteActivity";
+import DeleteActivity from "./components/advertiser/DeleteActivityButton.js";
 import EditActivity from "./components/advertiser/EditActivity";
 import ActivitiesView from "./components/advertiser/advertiserGetActivity";
 import ReadActivities from "./components/advertiser/ActivitiesList";
@@ -119,6 +119,8 @@ import ProductTouristPage from "./components/ProductTouristPage.js";
 import  TouristActivity from "./components/TouristActivity.js"
 import SellerFinalProfile from "./components/SellerFinalProfile.js";
 import SellerProductPage from "./components/SellerProductPage.js";
+import AdvertiserFinalProfile from "./components/advertiser/AdvertiserFInalProfile.js";
+
 const Navigation = () => { 
   const location = useLocation();
 
@@ -353,6 +355,7 @@ const App = () => {
         <Route path="/product-tourist-page" element={<ProductTouristPage/>}/>
         <Route path="/tourist-activitypage" element={<TouristActivity/>}/>
         <Route path="/seller-finalprofile" element={<SellerFinalProfile/>}/>
+        <Route path="/advertiser-finalprofile" element={<AdvertiserFinalProfile />} />
       </Routes>
     </Router>
   );

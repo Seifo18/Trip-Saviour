@@ -2,9 +2,10 @@ import React, { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { IoClose } from "react-icons/io5";
 import { FaEdit } from "react-icons/fa"; // Edit icon
-import styles from "../styles/Profile.module.css"; 
-import defaultProfileImage from "../images/no-profile-picture-icon.jpeg"; 
-import coverImage from "../images/bar.jpeg"; 
+// import styles from "../styles/Profile.module.css"; 
+import defaultProfileImage from "../../images/no-profile-picture-icon.jpeg"
+import coverImage from "../../images/bar.jpeg";
+import AdvertiserNavbar from "./AdvertiserNavbar";
 
 const AdvertiserProfile = () => {
   const navigate = useNavigate();
@@ -149,6 +150,7 @@ const AdvertiserProfile = () => {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+      <AdvertiserNavbar />
       {/* Cover Image Section */}
       <div
         style={{
