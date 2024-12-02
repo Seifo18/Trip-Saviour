@@ -22,7 +22,7 @@ const fileInputRef = useRef(null);
 const [editingProductId, setEditingProductId] = useState(null);
 const [editedDetails, setEditedDetails] = useState('');
 const [editedPrice, setEditedPrice] = useState('');
-
+const [viewData, setViewData] = useState(false); 
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -174,6 +174,9 @@ const [editedPrice, setEditedPrice] = useState('');
       console.error("Error archiving product:", error);
     }
   };
+  const handleViewDataClick = () => {
+    setViewData(!viewData); // Toggle table visibility
+  };
 
   if (loading) return <div>Loading...</div>;
   if (error) return <div>{error}</div>;
@@ -195,6 +198,46 @@ const [editedPrice, setEditedPrice] = useState('');
   <path d="M3.5 2.5a.5.5 0 0 0-1 0v8.793l-1.146-1.147a.5.5 0 0 0-.708.708l2 1.999.007.007a.497.497 0 0 0 .7-.006l2-2a.5.5 0 0 0-.707-.708L3.5 11.293zm3.5 1a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5M7.5 6a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1zm0 3a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1zm0 3a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1z"/>
 </svg>
 
+
+      <button
+        className="viewDataButton"
+        onClick={handleViewDataClick}
+        style={{
+          position: "absolute",
+          top: "20px",
+          left: "20px",
+          padding: "5px 10px",
+          backgroundColor: "#4ed4b7",
+          border: "none",
+          color: "white",
+          cursor: "pointer",
+          borderRadius: "3px",
+          fontSize: "15px",
+          transition: "background-color 0.3s",
+        }}
+      >
+        {viewData ? "Hide Data" : "View Data"}
+      </button>
+      {viewData && (
+        <table style={{ marginTop: "80px", width: "100%", borderCollapse: "collapse" }}>
+          <thead>
+            <tr>
+              <th style={{ border: "1px solid #ddd", padding: "8px" }}>Product Name</th>
+              <th style={{ border: "1px solid #ddd", padding: "8px" }}>Quantity</th>
+              <th style={{ border: "1px solid #ddd", padding: "8px" }}>Sales</th>
+            </tr>
+          </thead>
+          <tbody>
+            {products.map((product) => (
+              <tr key={product._id}>
+                <td style={{ border: "1px solid #ddd", padding: "8px" }}>{product.Name}</td>
+                <td style={{ border: "1px solid #ddd", padding: "8px" }}>{product.Quantity}</td>
+                <td style={{ border: "1px solid #ddd", padding: "8px" }}>{product.Sold}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+         )}
       <svg
   className="searchProductBar"
   onClick={() => setSearchVisible(!searchVisible)} // Toggle search field visibility

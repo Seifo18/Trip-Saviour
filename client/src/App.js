@@ -91,7 +91,7 @@ import ReadActivities from "./components/advertiser/ActivitiesList";
 import TermsAndConditions from "./components/termsAndCond.js";
 import BookedItineraries from "./components/bookedItineraries.js";
 import BookedActivities from "./components/bookedActivities.js";
-
+import CreateHistoricalPlace from "./components/tourismGovernor/createHistoricalPlace.js"
 //import AccountDeletionRequest from "./components/deleteAcc.js";
 import FileComplaint from "./components/FileComplaint";
 import AdminFlag from "./components/ActivityandItinerary.js";
@@ -107,7 +107,7 @@ import ProductAdminSellerPage from "./components/ProductAdminSellerPage.js";
 ///////////////////////////////////////////////////////////////////////////////////////////
 import TouristPurchases from "./components/TouristPurchases";
 import TouristProfile2 from "./components/Profile/ViewProfile";
-
+import CreatedHistoricalPlacesView from "./components/TourismGovervorProfile.js"
 //import CustomNavbar from "./components/CustomNavbar";
 import FlightSearch from "./components/booking/fetchFlights.js";
 import HotelSearch from "./components/booking/bookHotel.js";
@@ -208,6 +208,7 @@ const App = () => {
         <Route path="/edit-products" element={<EditProductss />} />
         <Route path="/advertiser-login" element={<AdvertiserLogin />} />
         <Route path="/advertiser-profile" element={<AdvertiserProfile />} />
+        <Route path="/create-historicalplace" element={<CreateHistoricalPlace />} />
         <Route
           path="/create-advertisement"
           element={<CreateAdvertiserProfile />}
@@ -297,6 +298,7 @@ const App = () => {
           path="/search-historical-places"
           element={<HistoricalPlacesSearch />} //ahmed
         />
+        <Route path="/get-createdhistoricalplaces" element={<CreatedHistoricalPlacesView/>}/>
         <Route path="/historical-placess" element={<HistoricalPlacesPage />} />
         {/* <Route
           path="/historical-places-username"

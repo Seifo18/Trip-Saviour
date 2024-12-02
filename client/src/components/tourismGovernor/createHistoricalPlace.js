@@ -1,179 +1,220 @@
-import React, { useState } from "react";
-import axios from "axios";
+import React, { useState } from 'react';
+import axios from 'axios';
 
-const CreateHistoricalPlace = () => {
+function CreateHistoricalPlace() {
   const [formData, setFormData] = useState({
-    name: "",
-    description: "",
-    location: "",
+    name: '',
+    description: '',
+    location: '',
     entryFeeForeign: 250,
     entryFeeNative: 200,
     entryFeeStudent: 150,
-    openingHours: "",
-    category: "",
+    openingHours: '',
+    category: '',
     pictures: [],
-    governorUsername: "", // New field for username
+    governorUsername: '',
   });
-  const [message, setMessage] = useState("");
-  const [pictureUrl, setPictureUrl] = useState(""); // State for picture URL input
 
-  // Handle form input changes
-  const handleChange = (e) => {
+  const [pictureUrl, setPictureUrl] = useState('');
+  const [message, setMessage] = useState('');
+
+  const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
 
-  // Handle file input change for pictures array
-  const handlePicturesChange = (e) => {
-    const files = Array.from(e.target.files);
-    const fileNames = files.map((file) => file.name); // You can change this if you want to handle file uploads
-    setFormData({
-      ...formData,
-      pictures: [...formData.pictures, ...fileNames],
-    });
-  };
-
-  // Handle picture URL addition with comma separation
   const handleAddPictureUrl = () => {
-    if (pictureUrl) {
-      const urlArray = pictureUrl.split(",").map((url) => url.trim()); // Split by commas and remove extra spaces
-      setFormData({
-        ...formData,
-        pictures: [...formData.pictures, ...urlArray], // Add the URLs to the pictures array
-      });
-      setPictureUrl(""); // Clear input field after adding
+    if (pictureUrl.trim()) {
+      const urls = pictureUrl.split(',').map((url) => url.trim());
+      setFormData({ ...formData, pictures: [...formData.pictures, ...urls] });
+      setPictureUrl('');
     }
   };
 
-  // Handle form submission
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    try {
-      const response = await axios.post(
-        "http://localhost:3002/tourismGovernor/createHistoricalPlace",
-        formData
-      );
-      if (response.status === 200) {
-        setMessage("Historical place created successfully!");
-        setFormData({
-          name: "",
-          description: "",
-          location: "",
-          entryFeeForeign: 250,
-          entryFeeNative: 200,
-          entryFeeStudent: 150,
-          openingHours: "",
-          category: "",
-          pictures: [],
-          governorUsername: "", // Clear username as well
-        });
-      } else {
-        setMessage("Failed to create historical place.");
-      }
-    } catch (error) {
-      setMessage("Error occurred while creating historical place.");
-      console.error("There was an error!", error);
-    }
+    axios
+      .post('http://localhost:3002/tourismGovernor/createHistoricalPlace', formData)
+      .then((response) => {
+        if (response.status === 200) {
+          setMessage('Historical place created successfully!');
+          setFormData({
+            name: '',
+            description: '',
+            location: '',
+            entryFeeForeign: 250,
+            entryFeeNative: 200,
+            entryFeeStudent: 150,
+            openingHours: '',
+            category: '',
+            pictures: [],
+            governorUsername: '',
+          });
+        } else {
+          setMessage('Failed to create historical place.');
+        }
+      })
+      .catch((error) => {
+        setMessage('Error occurred while creating historical place.');
+        console.error(error);
+      });
+  };
+
+  const inputStyle = {
+    borderColor: '#5ddec2',
+    borderWidth: '2px',
+    borderRadius: '8px',
+    padding: '10px',
+    width: '100%',
+    marginBottom: '20px',
+  };
+
+  const buttonStyle = {
+    backgroundColor: '#5ddec2',
+    borderColor: '#5ddec2',
+    padding: '12px 30px',
+    fontSize: '16px',
+    color: '#fff',
+    borderRadius: '8px',
+    cursor: 'pointer',
+    width: '50%',
+    textAlign: 'center',
   };
 
   return (
-    <div>
-      <h1>Create Historical Place</h1>
-      <form onSubmit={handleSubmit}>
-        <input
-          type="text"
-          name="name"
-          value={formData.name}
-          onChange={handleChange}
-          placeholder="Enter place name"
-          required
-        />
-        <textarea
-          name="description"
-          value={formData.description}
-          onChange={handleChange}
-          placeholder="Enter place description"
-        />
-        <input
-          type="text"
-          name="location"
-          value={formData.location}
-          onChange={handleChange}
-          placeholder="Enter location"
-          required
-        />
-        <input
-          type="number"
-          name="entryFeeForeign"
-          value={formData.entryFeeForeign}
-          onChange={handleChange}
-          placeholder="Entry fee for foreigners"
-        />
-        <input
-          type="number"
-          name="entryFeeNative"
-          value={formData.entryFeeNative}
-          onChange={handleChange}
-          placeholder="Entry fee for natives"
-        />
-        <input
-          type="number"
-          name="entryFeeStudent"
-          value={formData.entryFeeStudent}
-          onChange={handleChange}
-          placeholder="Entry fee for students"
-        />
-        <input
-          type="text"
-          name="openingHours"
-          value={formData.openingHours}
-          onChange={handleChange}
-          placeholder="Opening hours"
-        />
-        <select
-          name="category"
-          value={formData.category}
-          onChange={handleChange}
-          required
-        >
-          <option value="">Select category</option>
-          <option value="Museum">Museum</option>
-          <option value="Monument">Monument</option>
-          <option value="Religious Site">Religious Site</option>
-          <option value="Palace">Palace</option>
-          <option value="Castle">Castle</option>
-        </select>
-
-        {/* Add username input */}
-        <input
-          type="text"
-          name="governorUsername"
-          value={formData.governorUsername}
-          onChange={handleChange}
-          placeholder="Enter your username"
-          required
-        />
-
-        {/* Add picture URL input */}
-        <div>
-          <label>Add Picture URLs (comma-separated): </label>
-          <input
-            type="text"
-            value={pictureUrl}
-            onChange={(e) => setPictureUrl(e.target.value)}
-            placeholder="Enter picture URLs"
-          />
-          <button type="button" onClick={handleAddPictureUrl}>
-            Add URLs
-          </button>
+    <div className="container">
+      <div className="row">
+        <div className="col-lg-8 offset-lg-2 col-md-10 offset-md-1">
+          <div className="card shadow-sm mt-5 p-4">
+            <h2 className="text-center mb-4">Create Historical Place</h2>
+            <form onSubmit={handleSubmit}>
+              <div className="form-group">
+                <label>Place Name</label>
+                <input
+                  type="text"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleInputChange}
+                  placeholder="Enter place name"
+                  required
+                  style={inputStyle}
+                />
+              </div>
+              <div className="form-group">
+                <label>Description</label>
+                <textarea
+                  name="description"
+                  value={formData.description}
+                  onChange={handleInputChange}
+                  placeholder="Enter place description"
+                  rows="4"
+                  style={inputStyle}
+                />
+              </div>
+              <div className="form-group">
+                <label>Location</label>
+                <input
+                  type="text"
+                  name="location"
+                  value={formData.location}
+                  onChange={handleInputChange}
+                  placeholder="Enter location"
+                  required
+                  style={inputStyle}
+                />
+              </div>
+              <div className="form-group">
+                <label>Entry Fee (Foreigners)</label>
+                <input
+                  type="number"
+                  name="entryFeeForeign"
+                  value={formData.entryFeeForeign}
+                  onChange={handleInputChange}
+                  style={inputStyle}
+                />
+              </div>
+              <div className="form-group">
+                <label>Entry Fee (Natives)</label>
+                <input
+                  type="number"
+                  name="entryFeeNative"
+                  value={formData.entryFeeNative}
+                  onChange={handleInputChange}
+                  style={inputStyle}
+                />
+              </div>
+              <div className="form-group">
+                <label>Entry Fee (Students)</label>
+                <input
+                  type="number"
+                  name="entryFeeStudent"
+                  value={formData.entryFeeStudent}
+                  onChange={handleInputChange}
+                  style={inputStyle}
+                />
+              </div>
+              <div className="form-group">
+                <label>Opening Hours</label>
+                <input
+                  type="text"
+                  name="openingHours"
+                  value={formData.openingHours}
+                  onChange={handleInputChange}
+                  style={inputStyle}
+                />
+              </div>
+              <div className="form-group">
+                <label>Category</label>
+                <select
+                  name="category"
+                  value={formData.category}
+                  onChange={handleInputChange}
+                  required
+                  style={inputStyle}
+                >
+                  <option value="">Select Category</option>
+                  <option value="Museum">Museum</option>
+                  <option value="Monument">Monument</option>
+                  <option value="Religious Site">Religious Site</option>
+                  <option value="Palace">Palace</option>
+                  <option value="Castle">Castle</option>
+                </select>
+              </div>
+              <div className="form-group">
+                <label>Governor Username</label>
+                <input
+                  type="text"
+                  name="governorUsername"
+                  value={formData.governorUsername}
+                  onChange={handleInputChange}
+                  placeholder="Enter your username"
+                  required
+                  style={inputStyle}
+                />
+              </div>
+              <div className="form-group">
+                <label>Picture URLs (comma-separated)</label>
+                <input
+                  type="text"
+                  value={pictureUrl}
+                  onChange={(e) => setPictureUrl(e.target.value)}
+                  placeholder="Enter picture URLs"
+                  style={inputStyle}
+                />
+                
+              </div>
+              <div className="form-group text-center">
+                <button type="submit" style={buttonStyle}>
+                  Create Historical Place
+                </button>
+              </div>
+            </form>
+            {message && <p className="text-center mt-3">{message}</p>}
+          </div>
         </div>
-
-        <button type="submit">Create</button>
-      </form>
-
-      {message && <p>{message}</p>}
+      </div>
     </div>
   );
-};
+}
 
 export default CreateHistoricalPlace;

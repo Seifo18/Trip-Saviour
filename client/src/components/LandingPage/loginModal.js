@@ -187,7 +187,7 @@ const LoginModal = () => {
                 );
       
                 // Redirect to Seller Profile page with seller's data
-                navigate("/view-historicalPlaces", { state: tourismGovernor }); //mhtageen n3ml tourism governor profile? Ahmed
+                navigate("/get-createdhistoricalplaces", { state: tourismGovernor }); //mhtageen n3ml tourism governor profile? Ahmed
               } else {
                 setError("Invalid credentials. Please try again.");
               }
