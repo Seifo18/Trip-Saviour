@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import axios from "axios";
 
 export default function BookTransportation() {
   const [formData, setFormData] = useState({ city: "" });
@@ -8,6 +9,7 @@ export default function BookTransportation() {
 
   // Handle form input changes
   const handleChange = (e) => {
+    setTransportationOptions([]);
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
@@ -25,13 +27,40 @@ export default function BookTransportation() {
   };
 
   // Handle booking action
-  const handleBook = (transportId) => {
-    if (!bookingMessages[transportId]) {
+  const handleBook = async (transportation) => {
+    const user = JSON.parse(localStorage.getItem("user"));
+    const username = user ? user.username : null;
+    if (!username) {
+      alert("You Must Be Signed In To Book Transportation");
+      return;
+    }
+    if (!bookingMessages[transportation.id]) {
       const bookingID = generateBookingID();
-      setBookingMessages((prevMessages) => ({
-        ...prevMessages,
-        [transportId]: `IMPORTANT: Save your booking ID: ${bookingID}`,
-      }));
+      const transportationDetails = {
+        company: transportation.company,
+        city: transportation.city,
+        price: `${transportation.price} USD`,
+        bookingId: bookingID,
+      };
+      try {
+        const response = await axios.put("http://localhost:3002/addTransport", {
+          username: username, // Removes extra quotes
+          transportationDetails: transportationDetails,
+        });
+
+        if (response.status === 200) {
+          const result = response.data;
+          setBookingMessages((prevMessages) => ({
+            ...prevMessages,
+            [transportation.id]: `IMPORTANT: Save your booking ID: ${bookingID}`,
+          }));
+          console.log("Transportation booked successfully:", result);
+        } else {
+          console.error("Error booking transportation");
+        }
+      } catch (error) {
+        console.error("Error:", error);
+      }
     }
   };
 
@@ -127,7 +156,7 @@ export default function BookTransportation() {
                     <strong>Price weekly:</strong> ${option.price} USD
                   </p>
                   <button
-                    onClick={() => handleBook(option.id)}
+                    onClick={() => handleBook(option)}
                     style={{
                       padding: "8px 12px",
                       borderRadius: "4px",

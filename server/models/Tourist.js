@@ -9,18 +9,6 @@ const calculateAge = (dob) => {
 };
 
 
-const calculateOrderStatus = (date) => {
-  const today = new Date();
-  const orderDate = new Date(date);
-
-  // Compare the order date with today's date
-  if (orderDate < today) {
-      return "On the way";
-  } else {
-      return "Arrived";
-  }
-};
-
 const TouristSchema = new mongoose.Schema({
       email: {
         type: String,
@@ -108,7 +96,6 @@ notifications: [
       product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' },
       quantity: { type: Number, default: 1 } // Track quantity of each cart item
     }],
-    preferences: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Preference' }], // Tourist preferences
 
     bookedHotels: [
       {
@@ -144,15 +131,10 @@ orders: [
     status : { type : String }
   },
 ],   
+
+deliveryAddresses: [{ type: String }],
 }, {collection:'Tourists'});
 
-
-TouristSchema.methods.updateOrderStatuses = function () {
-  this.orders.forEach((order) => {
-      order.status = calculateOrderStatus(order.date);
-  });
-  return this.save(); // Save changes to the database
-};
 
 // Method to check if the tourist is eligible to book (age 18 or older)
 TouristSchema.methods.canBook = function() {

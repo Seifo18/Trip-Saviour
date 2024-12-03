@@ -65,6 +65,7 @@ export default function HotelSearch() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setHotels([]);
     setLoading(true);
     const token = await fetchToken();
     const fetchedHotels = await fetchHotelList(token, formData.cityCode);
