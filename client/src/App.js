@@ -95,6 +95,7 @@ import CreateHistoricalPlace from "./components/tourismGovernor/createHistorical
 //import AccountDeletionRequest from "./components/deleteAcc.js";
 import FileComplaint from "./components/FileComplaint";
 import AdminFlag from "./components/ActivityandItinerary.js";
+import UserStats from './components/UserStats';
 import RateCommentItinerary from "./components/RateCommentItineraryTourguide.js";
 import AccountDeletionRequest from './components/deleteAcc.js';
 import ActivityDetail from "./components/ActivityDetail";
@@ -371,9 +372,10 @@ const App = () => {
         <Route path="/tourist-activitypage" element={<TouristActivity/>}/>
         <Route path="/seller-finalprofile" element={<SellerFinalProfile/>}/>
         <Route path="/advertiser-finalprofile" element={<AdvertiserFinalProfile />} />
-<Route path="/forgot-password" element={<ForgotPassword />} />
-<Route path="/otp-verification" element={<OtpVerification />} />
-<Route path="/sales-report" element={<SalesReport />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/otp-verification" element={<OtpVerification />} />
+        <Route path="/sales-report" element={<SalesReport />} />
+        <Route path="/admin-user-stats" element={<UserStats />} />
         <Route path="/revf-report" element={<RevReportT />} />
         <Route path="/revA-report" element={<RevReportA />} />
         <Route path="/total-tourist-booked-act" element={<TouristReportA/>}/>

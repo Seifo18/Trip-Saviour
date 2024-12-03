@@ -7,6 +7,7 @@ const ActivitiesandItineraries = () => {
   const [itineraries, setItineraries] = useState([]);
   const [loadingActivities, setLoadingActivities] = useState(true);
   const [loadingItineraries, setLoadingItineraries] = useState(true);
+  const [flaggingId, setFlaggingId] = useState(null);
 
   // Function to fetch activities
   const fetchActivities = async () => {
@@ -35,34 +36,62 @@ const ActivitiesandItineraries = () => {
   };
 
   // Function to toggle the flag status
-  const toggleFlag = async (id, type, isFlagged) => {
-    try {
-      // Use the correct endpoint depending on type
-      const url = type === "activities" 
-        ? `http://localhost:3002/activities/${id}` 
-        : `http://localhost:3002/itinerary/${id}`;
-      
-      // Update the isFlagged attribute on the backend
-      await axios.put(url, { isFlagged: !isFlagged });
+ // Update the toggleFlag function
+const toggleFlag = async (id, type, isFlagged) => {
+  try {
+    setFlaggingId(id);
 
-      // Update the state locally after the backend update
-      if (type === "activities") {
-        setActivities((prevActivities) =>
-          prevActivities.map((activity) =>
-            activity._id === id ? { ...activity, isFlagged: !activity.isFlagged } : activity
-          )
-        );
-      } else {
-        setItineraries((prevItineraries) =>
-          prevItineraries.map((itinerary) =>
-            itinerary._id === id ? { ...itinerary, isFlagged: !itinerary.isFlagged } : itinerary
-          )
-        );
-      }
-    } catch (error) {
-      console.error("Error flagging the item:", error);
+    // Find the complete item data
+    const item = type === "activities" 
+      ? activities.find(a => a._id === id)
+      : itineraries.find(i => i._id === id);
+
+    console.log("Flagging item:", item); // Debug log
+
+    const url = type === "activities" 
+      ? `http://localhost:3002/activities/${id}` 
+      : `http://localhost:3002/itinerary/${id}`;
+
+    // Structure the request data
+    const requestData = type === "activities" 
+      ? {
+          ...item,
+          isFlagged: !isFlagged,
+          advertiserUsername: item.advertiserUsername, // Make sure this exists
+          name: item.name
+        }
+      : {
+          ...item,
+          isFlagged: !isFlagged,
+          tourGuideName: item.tourGuideName,
+          Itinerary_Name: item.Itinerary_Name
+        };
+
+    console.log("Sending request:", requestData); // Debug log
+
+    const response = await axios.put(url, requestData);
+    console.log("Response:", response.data); // Debug log
+
+    // Update local state
+    if (type === "activities") {
+      setActivities(prevActivities =>
+        prevActivities.map(activity =>
+          activity._id === id ? { ...activity, isFlagged: !activity.isFlagged } : activity
+        )
+      );
+    } else {
+      setItineraries(prevItineraries =>
+        prevItineraries.map(itinerary =>
+          itinerary._id === id ? { ...itinerary, isFlagged: !itinerary.isFlagged } : itinerary
+        )
+      );
     }
-  };
+  } catch (error) {
+    console.error("Error flagging the item:", error.response?.data || error.message);
+  } finally {
+    setFlaggingId(null);
+  }
+};
 
   // Fetch activities and itineraries on component mount
   useEffect(() => {

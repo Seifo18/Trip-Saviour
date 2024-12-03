@@ -43,6 +43,9 @@ const AdminNav = () => {
                 <Button variant="info" size="lg" href="/sales-report">
                     View Sales Report
                 </Button>
+                <Button variant="info" size="lg" href="/admin-user-stats">
+                     View User Statistics
+                </Button>
             </div>
         </Container>
     );

@@ -532,6 +532,7 @@ app.get("/activities/:id", async (req, res) => {
 
 // PUT route to update an activity by ID
 app.put("/activities/:id", async (req, res) => {
+  const { id } = req.params;
   const {
     date,
     time,
@@ -546,7 +547,7 @@ app.put("/activities/:id", async (req, res) => {
   } = req.body;
   try {
     const updatedActivity = await ActivityModel.findByIdAndUpdate(
-      req.params.id,
+      id,
       {
         date,
         time,
@@ -564,12 +565,29 @@ app.put("/activities/:id", async (req, res) => {
     if (!updatedActivity) {
       return res.status(404).json({ message: "Activity not found" });
     }
-    res.json({
-      message: "Activity updated successfully",
-      activity: updatedActivity,
-    });
-  } catch (error) {
-    res.status(500).json({ error: "Error updating activity" });
+    if (isFlagged) {
+      try {
+        const advertiser = await AdvertiserModel.findOne({ 
+          username: updatedActivity.advertiserUsername 
+        });
+        
+        if (advertiser && advertiser.email) {
+          // Use separate function for activity notifications
+          await sendFlagNotificationEmailActivity(
+            advertiser.email, 
+            updatedActivity.name
+          );
+          console.log('Flag notification sent successfully');
+        }
+      } catch (emailError) {
+        console.error('Error sending notification:', emailError);
+      }
+    }
+
+    res.json(updatedActivity);
+  } catch (err) {
+    console.error("Error updating activity:", err);
+    res.status(500).json({ message: "Server error while updating activity" });
   }
 });
 
@@ -762,6 +780,20 @@ app.put("/itinerary/:id", async (req, res) => {
     if (!updatedItinerary) {
       return res.status(404).json({ message: "Itinerary not found" });
     }
+
+    if (isFlagged) {
+      try {
+        const tourGuide = await TourGuideModel.findOne({ username: tourGuideName });
+        if (tourGuide && tourGuide.email) {
+          await sendFlagNotificationEmail(tourGuide.email, Itinerary_Name);
+          console.log(`Notification email sent to ${tourGuide.email}`);
+        }
+      } catch (emailError) {
+        console.error('Error sending notification:', emailError);
+        // Continue with response even if email fails
+      }
+    }
+
 
     res.json(updatedItinerary);
   } catch (err) {
@@ -2082,6 +2114,156 @@ app.post("/adminlogin", async (req, res) => {
     res.status(500).json({ message: "Server error", error: err.message });
   }
 });
+
+
+const transporter = nodemailer.createTransport({
+  service: 'gmail',
+  auth: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS
+  },
+  debug: true // Add this for debugging
+});
+
+// Add a verification test
+transporter.verify(function(error, success) {
+  if (error) {
+    console.log('Email configuration error:', error);
+  } else {
+    console.log('Email server is ready to send messages');
+  }
+});
+
+const sendFlagNotificationEmail = async (tourGuideEmail, itineraryName) => {
+  console.log('Attempting to send email to:', tourGuideEmail);
+  
+  const mailOptions = {
+    from: process.env.EMAIL_USER,
+    to: tourGuideEmail,
+    subject: 'Itinerary Flagged as Inappropriate',
+    html: `
+      <h2>Itinerary Flagged Notice</h2>
+      <p>Your itinerary "${itineraryName}" has been flagged as inappropriate.</p>
+      <p>Please review your itinerary content and make necessary adjustments.</p>
+      <p>If you believe this was done in error, please contact support.</p>
+    `
+  };
+
+  try {
+    const info = await transporter.sendMail(mailOptions);
+    console.log('Email sent successfully:', info);
+    return true;
+  } catch (error) {
+    console.error('Error sending email:', error);
+    return false;
+  }
+};
+
+// In app.js
+app.get('/test-email', async (req, res) => {
+  try {
+    await transporter.sendMail({
+      from: process.env.EMAIL_USER,
+      to: process.env.EMAIL_USER, // Send to self for testing
+      subject: 'Test Email',
+      text: 'If you receive this, email is working!'
+    });
+    res.send('Test email sent!');
+  } catch (error) {
+    console.error('Email test failed:', error);
+    res.status(500).send(error.toString());
+  }
+});
+
+const sendFlagNotificationEmailActivity = async (advertiserEmail, activityName) => {
+  console.log('Attempting to send activity flag email to:', advertiserEmail);
+  
+  const mailOptions = {
+    from: process.env.EMAIL_USER,
+    to: advertiserEmail,
+    subject: 'Activity Flagged as Inappropriate',
+    html: `
+      <h2>Activity Flagged Notice</h2>
+      <p>Your activity "${activityName}" has been flagged as inappropriate.</p>
+      <p>Please review your activity content and make necessary adjustments.</p>
+      <p>If you believe this was done in error, please contact support.</p>
+    `
+  };
+
+  try {
+    const info = await transporter.sendMail(mailOptions);
+    console.log('Activity flag notification email sent:', info);
+    return true;
+  } catch (error) {
+    console.error('Error sending activity flag notification email:', error);
+    return false;
+  }
+};
+
+
+
+// In app.js - Add new endpoint
+// In app.js
+app.get("/user-counts", async (req, res) => {
+  try {
+    // Get current month's start date
+    const now = new Date();
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+
+    // Get total counts
+    const tourists = await TouristModel.countDocuments();
+    const tourGuides = await TourGuideModel.countDocuments();
+    const advertisers = await AdvertiserModel.countDocuments();
+    const sellers = await SellerModel.countDocuments();
+    const tourismGoverners = await tourismGovernerModel.countDocuments();
+    
+    // Calculate total
+    const total = tourists + tourGuides + advertisers + sellers + tourismGoverners;
+
+    // Get new users this month using ObjectId timestamp
+    const getDateFromObjectId = (objectId) => {
+      return new Date(parseInt(objectId.substring(0, 8), 16) * 1000);
+    };
+
+    const allTourists = await TouristModel.find({}, '_id');
+    const allTourGuides = await TourGuideModel.find({}, '_id');
+    const allAdvertisers = await AdvertiserModel.find({}, '_id');
+    const allSellers = await SellerModel.find({}, '_id');
+    const allGovernors = await tourismGovernerModel.find({}, '_id');
+
+    const newTourists = allTourists.filter(t => getDateFromObjectId(t._id.toString()) >= monthStart).length;
+    const newTourGuides = allTourGuides.filter(t => getDateFromObjectId(t._id.toString()) >= monthStart).length;
+    const newAdvertisers = allAdvertisers.filter(t => getDateFromObjectId(t._id.toString()) >= monthStart).length;
+    const newSellers = allSellers.filter(t => getDateFromObjectId(t._id.toString()) >= monthStart).length;
+    const newGovernors = allGovernors.filter(t => getDateFromObjectId(t._id.toString()) >= monthStart).length;
+
+    const newTotal = newTourists + newTourGuides + newAdvertisers + newSellers + newGovernors;
+
+    res.json({
+      total: {
+        total,
+        tourists,
+        tourGuides,
+        advertisers,
+        sellers,
+        tourismGoverners
+      },
+      newThisMonth: {
+        total: newTotal,
+        tourists: newTourists,
+        tourGuides: newTourGuides,
+        advertisers: newAdvertisers,
+        sellers: newSellers,
+        tourismGoverners: newGovernors
+      }
+    });
+
+  } catch (error) {
+    console.error('Error getting user counts:', error);
+    res.status(500).json({ message: "Error fetching user counts" });
+  }
+});
+
 
 
 

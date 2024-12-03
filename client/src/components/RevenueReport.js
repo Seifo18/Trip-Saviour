@@ -168,4 +168,3 @@ const RevReportT = () => {
 };
 
 export default RevReportT;
-const mongoose = require("mongoose");
