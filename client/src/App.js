@@ -123,7 +123,12 @@ import AdvertiserFinalProfile from "./components/advertiser/AdvertiserFInalProfi
 import ForgotPassword from './components/forgotPassword.js';
 import OtpVerification from './components/otpVerification.js';
 import ResetPassword from "./components/Profile/ResetPassword.js";
-
+import RevReportT from "./components/RevenueReport.js";
+import RevReportA from "./components/RevenueReportAd.js";
+import TouristReportA from "./components/TotalusersAdv.js";
+import TourGuideReport from "./components/TotalusersIti.js";
+import SalesReportS from "./components/RevReportS.js"
+import SalesReport from "./components/SalesReport.js";
 // Inside your routes
 
 
@@ -368,6 +373,12 @@ const App = () => {
         <Route path="/advertiser-finalprofile" element={<AdvertiserFinalProfile />} />
 <Route path="/forgot-password" element={<ForgotPassword />} />
 <Route path="/otp-verification" element={<OtpVerification />} />
+<Route path="/sales-report" element={<SalesReport />} />
+        <Route path="/revf-report" element={<RevReportT />} />
+        <Route path="/revA-report" element={<RevReportA />} />
+        <Route path="/total-tourist-booked-act" element={<TouristReportA/>}/>
+        <Route path="/total-tourist-booked-itinerary" element={<TourGuideReport/>}/>
+        <Route path="/products-sales-report" element={<SalesReportS/>}/>
 
       </Routes>
     </Router>

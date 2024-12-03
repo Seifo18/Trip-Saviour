@@ -28,6 +28,8 @@ const SellerSchema = new mongoose.Schema({
     taxationRegisteryCard: { type: String, required: true }, // Path or URL to certificates
   },
   status: { type: String, default: "Pending" },
+  revenue: { type: Number, default: 0 },
+
 });
 
 const SellerModel = mongoose.model("Seller", SellerSchema);

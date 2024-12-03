@@ -133,6 +133,18 @@ useEffect(() => {
     setShowImageModal(false);
   };
 
+  const goToRevenueReport = () => {
+  
+    navigate("/revf-report"); // Navigate to the revenue report page
+
+};
+
+const goToTotalTouristsReport = () => {
+
+  navigate("/total-tourist-booked-itinerary"); // Navigate to the revenue report page
+
+};
+
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
       {/* Cover Image Section */}
@@ -247,6 +259,30 @@ useEffect(() => {
           Request Account Deletion
         </span>
         
+      </li>
+      <li style={{ margin: "10px 0" }}>
+        <span
+          style={{
+            display: "block",
+            padding: "10px",
+            cursor: "pointer",
+          }}
+          onClick={goToRevenueReport}
+        >
+          View sales Report
+        </span>
+      </li>
+      <li style={{ margin: "10px 0" }}>
+        <span
+          style={{
+            display: "block",
+            padding: "10px",
+            cursor: "pointer",
+          }}
+          onClick={goToTotalTouristsReport}
+        >
+          View Total Tourists used my itinerary 
+        </span>
       </li>
     </ul>
   )}

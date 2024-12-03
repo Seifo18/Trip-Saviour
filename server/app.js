@@ -4035,7 +4035,353 @@ app.post('/reset-password', async (req, res) => {
   }
 });
 
+app.get("/admin/sales-report", async (req, res) => {
+  try {
+      // Fetch purchased products
+      const tourists = await TouristModel.find()
+          .populate('purchasedItems.product'); // Populate purchased items with product details
 
+      const purchasedProducts = tourists.flatMap(tourist =>
+          tourist.purchasedItems.map(item => ({
+              name: item.product?.Name || "Unknown Product",
+              price: item.product?.Price || 0,
+              quantity: item.quantity || 0,
+              total: ((item.product?.Price || 0) * 0.1).toFixed(2),
+              appCommission: ((item.product?.Price || 0) * 0.1).toFixed(2) // 10% commission
+          }))
+      );
+
+      // Calculate total commission for products
+      const productCommissionTotal = purchasedProducts.reduce((total, item) => total + parseFloat(item.appCommission), 0);
+
+      // Fetch all booked itineraries
+      const bookedItineraries = await ItineraryModel.find({ booked: true });
+
+      const itineraryDetails = bookedItineraries.map(itinerary => ({
+          name: itinerary.Itinerary_Name,
+          price: itinerary.price,
+          appCommission: (itinerary.price * 0.1).toFixed(2),
+      }));
+
+      const itineraryCommissionTotal = itineraryDetails.reduce((total, item) => total + parseFloat(item.appCommission), 0);
+
+      // Fetch all booked activities
+      const bookedActivities = await Activity.find({ bookingOpen: false, bookedBy: { $exists: true } });
+
+      const activityDetails = bookedActivities.map(activity => ({
+          name: activity.name,
+          price: activity.price,
+          appCommission: (activity.price * 0.1).toFixed(2),
+      }));
+
+      const activityCommissionTotal = activityDetails.reduce((total, item) => total + parseFloat(item.appCommission), 0);
+
+      // Calculate total revenue
+      const totalCommission = itineraryCommissionTotal + activityCommissionTotal + productCommissionTotal;
+
+      // Respond with JSON
+      res.status(200).json({
+          message: "Sales report generated successfully.",
+          totalCommission: totalCommission.toFixed(2),
+          details: {
+              itineraries: {
+                  count: itineraryDetails.length,
+                  commissionDetails: itineraryDetails,
+                  totalCommission: itineraryCommissionTotal.toFixed(2),
+              },
+              activities: {
+                  count: activityDetails.length,
+                  commissionDetails: activityDetails,
+                  totalCommission: activityCommissionTotal.toFixed(2),
+              },
+              products: {
+                  count: purchasedProducts.length,
+                  commissionDetails: purchasedProducts,
+                  totalCommission: productCommissionTotal.toFixed(2),
+              },
+          },
+      });
+  } catch (error) {
+      console.error("Error generating sales report:", error.message);
+      res.status(500).json({ message: `Error: ${error.message || "Failed to generate sales report."}` });
+  }
+});
+
+app.get("/sales-reportS", async (req, res) => {
+try {
+  const { sellerUsername } = req.query;
+  console.log("Seller Username from Query:", sellerUsername);
+
+  if (!sellerUsername) {
+    return res.status(400).json({ message: "Seller username is required." });
+  }
+
+  // Find all tourists who have purchased items
+  const tourists = await TouristModel.find({
+    "purchasedItems.product": { $exists: true },
+  })
+    .populate("purchasedItems.product")
+    .exec();
+
+  if (!tourists.length) {
+    return res.status(404).json({ message: "No tourists found with purchased items." });
+  }
+
+  tourists.forEach((tourist, idx) => {
+    console.log(`Tourist ${idx + 1}:`, JSON.stringify(tourist.purchasedItems, null, 2));
+  });
+
+  // Process purchased products and filter by sellerUsername
+  const purchasedProducts = tourists.flatMap((tourist) =>
+    tourist.purchasedItems
+      .filter((item) => item.product?.sellerUsername === sellerUsername)
+      .map((item) => {
+        // Get the product date and format it
+        const productDate = new Date(item.product?.createdAt);
+        const validDate = !isNaN(productDate.getTime()) ? productDate : null;
+        
+        // Return product data, formatting the date if valid
+        return {
+          name: item.product?.Name || "Unknown Product",
+          price: item.product?.Price || 0,
+          quantity: item.quantity || 0,
+          date: item.product?.date || 0, // Format the date as a readable string
+          totalRevenue: (item.product?.Price || 0) * item.quantity,
+        };
+      })
+  );
+
+  if (purchasedProducts.length === 0) {
+    return res.status(404).json({ message: "No products found matching the criteria." });
+  }
+
+  // Calculate total revenue
+  const totalRevenue = purchasedProducts.reduce(
+    (total, item) => total + item.totalRevenue,
+    0
+  );
+
+  res.status(200).json({
+    message: "Sales report generated successfully.",
+    totalRevenue: totalRevenue.toFixed(2),
+    products: purchasedProducts,
+  });
+} catch (error) {
+  console.error("Error generating sales report:", error);
+  res.status(500).json({ message: `Error: ${error.message}` });
+}
+});
+
+
+
+
+
+
+
+app.get('/sales-report/:username', async (req, res) => {
+const { username } = req.params;
+
+try {
+  // Verify the tour guide exists
+  const tourGuide = await TourGuideModel.findOne({ username: username.trim() });
+  if (!tourGuide) {
+    return res.status(404).json({ message: "Tour guide not found." });
+  }
+
+  // Fetch itineraries for the tour guide
+  const itineraries = await ItineraryModel.find({ tourGuideName: username });
+
+  // Fetch activity details for each itinerary (using activity names from the itinerary)
+  const itineraryDetails = await Promise.all(
+    itineraries.map(async (itinerary) => {
+      // Fetch activity details from the Activity model
+      const activities = await ActivityModel.find({ name: { $in: itinerary.activities } });
+
+      const activityDetails = activities.map(activity => ({
+        name: activity.name,
+        price: activity.price,
+        bookings: activity.bookedBy.length,
+        date: activity.date,  // Assuming your Activity model has a 'date' field
+        month: new Date(activity.date).toLocaleString('default', { month: 'long' }),
+        totalRevenue: (activity.price * 0.1).toFixed(2), // 10% commission
+      }));
+
+      return {
+        Itinerary_Name: itinerary.Itinerary_Name,  // Match the field name with the frontend
+        tourGuideName: itinerary.tourGuideName,    // Ensure this matches the frontend
+        date: itinerary.date_time,                      // Add itinerary date
+        month: new Date(itinerary.date_time).toLocaleString('default', { month: 'long' }), // Extract month
+        price: itinerary.price,
+        commission: (itinerary.price * 0.1).toFixed(2), // 10% commission for the itinerary
+        activities: activityDetails,
+      };
+    })
+  );
+
+  // Calculate total revenues
+  const totalItineraryRevenue = itineraryDetails.reduce((total, item) => total + parseFloat(item.commission), 0);
+  const totalActivityRevenue = itineraryDetails.reduce(
+    (total, item) =>
+      total +
+      item.activities.reduce((activityTotal, activity) => activityTotal + parseFloat(activity.totalRevenue), 0),
+    0
+  );
+
+  const totalRevenue = totalItineraryRevenue + totalActivityRevenue;
+
+  // Return the sales report
+  res.status(200).json({
+    username: tourGuide.username,
+    totalItineraryRevenue: totalItineraryRevenue.toFixed(2),
+    totalActivityRevenue: totalActivityRevenue.toFixed(2),
+    totalRevenue: totalRevenue.toFixed(2),
+    itineraries: itineraryDetails,
+    message: `Sales report for ${tourGuide.username}`,
+  });
+} catch (error) {
+  console.error("Error fetching sales report:", error.message);
+  res.status(500).json({ message: "Failed to fetch sales report." });
+}
+});
+
+
+
+app.get('/advertiser-sales-report/:username', async (req, res) => {
+const { username } = req.params;
+
+try {
+  // Verify the advertiser exists
+  const advertiser = await AdvertiserModel.findOne({ username: username.trim() });
+  if (!advertiser) {
+    return res.status(404).json({ message: "Advertiser not found." });
+  }
+
+  // Fetch activities and calculate revenue (only 10% of total revenue)
+  const activities = await Activity.find({
+    advertiserUsername: username,
+    bookedBy: { $exists: true, $not: { $size: 0 } }
+  });
+
+  const activityDetails = activities.map(activity => {
+    const totalBookings = activity.bookedBy.length;
+    const totalRevenue = (activity.price  * 0.10).toFixed(2); // 10% of the total revenue
+
+    return {
+      name: activity.name,
+      price: activity.price,
+      bookings: totalBookings,
+      date: activity.date.toISOString(), // Ensure the date is in ISO format
+      totalRevenue, // 10% revenue per activity
+    };
+  });
+
+  // Calculate total revenue from all activities (sum of all 10% revenues)
+  const totalActivityRevenue = activityDetails.reduce((total, item) => total + parseFloat(item.totalRevenue), 0);
+
+  // Return the sales report
+  res.status(200).json({
+    username: advertiser.username,
+    totalActivityRevenue: totalActivityRevenue.toFixed(2), // Total revenue rounded to 2 decimal places
+    activities: activityDetails,
+    message: `Sales report for advertiser ${advertiser.username}`,
+  });
+} catch (error) {
+  console.error("Error fetching sales report:", error.message);
+  res.status(500).json({ message: "Failed to fetch sales report." });
+}
+});
+
+
+app.get('/advertiser-tourist-report/:username', async (req, res) => {
+const { username } = req.params;
+
+try {
+  // Verify the advertiser exists
+  const advertiser = await AdvertiserModel.findOne({ username: username.trim() });
+  if (!advertiser) {
+    return res.status(404).json({ message: "Advertiser not found." });
+  }
+
+  // Fetch activities associated with the advertiser
+  const activities = await Activity.find({
+    advertiserUsername: username,
+    bookedBy: { $exists: true, $not: { $size: 0 } }
+  });
+
+  const activityDetails = activities.map(activity => ({
+    name: activity.name,
+    date: activity.date.toISOString(),
+    totalTourists: activity.bookedBy.length, // Count of tourists for this activity
+  }));
+
+  res.status(200).json({
+    username: advertiser.username,
+    activities: activityDetails,
+    message: `Tourist report for advertiser ${advertiser.username}`,
+  });
+} catch (error) {
+  console.error("Error fetching tourist report:", error.message);
+  res.status(500).json({ message: "Failed to fetch tourist report." });
+}
+});
+
+app.get("/tour-guide-report/:username", async (req, res) => {
+  const { username } = req.params;
+
+  try {
+    // Fetch itineraries associated with the tour guide
+    const itineraries = await ItineraryModel.find({
+      tourGuideName: username.trim(),
+      bookedBy: { $exists: true, $not: { $size: 0 } },
+    });
+
+    // Extract activity names from itineraries
+    const activityNames = itineraries
+      .flatMap(itinerary => itinerary.activity.map(act => act.name));
+
+    // Fetch all activities using the extracted names
+    const activitiesFromItineraries = await Activity.find({
+      name: { $in: activityNames },
+    });
+
+    // Create a map of activity details by name
+    const activityMap = activitiesFromItineraries.reduce((map, activity) => {
+      map[activity.name] = {
+        name: activity.name,
+        date: activity.date,
+        totalTourists: activity.bookedBy.length,
+        totalRevenue: activity.totalRevenue,
+      };
+      return map;
+    }, {});
+
+    // Process itineraries and attach the corresponding activities
+    const itineraryDetails = itineraries.map(itinerary => {
+      const activities = itinerary.activity.map(act => activityMap[act.name] || null).filter(Boolean);
+
+      return {
+        name: itinerary.Itinerary_Name,
+        date: itinerary.date_time.toISOString(),
+        totalTourists: itinerary.bookedBy.length,
+        activities,
+        totalActivityTourists: activities.reduce((sum, act) => sum + act.totalTourists, 0),
+      };
+    });
+
+    // Calculate the overall total tourists and return the response
+    const totalTourists = itineraryDetails.reduce((sum, itinerary) => sum + itinerary.totalTourists, 0);
+
+    res.status(200).json({
+      username,
+      totalTourists,
+      itineraries: itineraryDetails,
+      message: `Tour Guide report for ${username}`,
+    });
+  } catch (error) {
+    console.error("Error fetching tour guide report:", error.message);
+    res.status(500).json({ message: "Failed to fetch tour guide report." });
+  }
+});
 
 
 app.use('/api', otpRoutes);

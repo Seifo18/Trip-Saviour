@@ -118,7 +118,11 @@ const SellerProfile = () => {
   const toggleEnlargedImage = () => {
     setShowEnlargedImage((prev) => !prev);
   };
+  const goToRevenueReport = () => {
+  
+    navigate("/products-sales-report"); // Navigate to the revenue report page
 
+};
 
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
@@ -161,6 +165,12 @@ const SellerProfile = () => {
             onClick={handleAccountDeletionRequest}
           >
             Request Account Deletion
+          </button>
+          <button
+            style={{ width: "100%", padding: "10px", border: "none", borderRadius: "5px", color: "white", background: "#007bff", cursor: "pointer" }}
+            onClick={goToRevenueReport}
+          >
+            View Sales Report
           </button>
         </nav>
 

@@ -144,6 +144,13 @@ const AdvertiserProfile = () => {
     navigate("/delete-reqs");
     };
 
+    const handleViewRevenue = () => {
+      navigate("/revA-report");
+    };
+    const handleViewTotalTourists = async () => {
+      navigate("/total-tourist-booked-act");
+      };
+
 
   // Function to handle modal toggle
   const toggleModal = () => setShowModal((prev) => !prev);
@@ -202,6 +209,12 @@ const AdvertiserProfile = () => {
           </button>
           <button style={buttonStyle("#6c757d")} onClick={handleAccountDeletionRequest}>
           Request Account Deletion
+          </button>
+          <button style={buttonStyle("#6c757d")} onClick={handleViewRevenue}>
+          View Sales Report
+          </button>
+          <button style={buttonStyle("#6c757d")} onClick={handleViewTotalTourists}>
+          View Total Tourists used my activity
           </button>
         </nav>
 

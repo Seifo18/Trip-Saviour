@@ -40,6 +40,9 @@ const AdminNav = () => {
                 <Button variant="danger" size="lg" href="/admin-flag">
                     Flag Event/Itinerary
                 </Button>
+                <Button variant="info" size="lg" href="/sales-report">
+                    View Sales Report
+                </Button>
             </div>
         </Container>
     );

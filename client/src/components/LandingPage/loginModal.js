@@ -201,7 +201,7 @@ const LoginModal = () => {
       };
   
 
-<<<<<<< Updated upstream
+//<<<<<<< Updated upstream
   return (
     <div style={styles.container}>
       <h1 className='title text-start mb-4' style={styles.header}>Login</h1>
@@ -259,7 +259,7 @@ const LoginModal = () => {
       </div>
     </div>
   );
-=======
+//=======
       return (
         <div style={styles.container}>
           <h1 className="title text-start mb-4" style={styles.header}>Login</h1>
@@ -325,7 +325,7 @@ const LoginModal = () => {
         </div>
       );
       
->>>>>>> Stashed changes
+//>>>>>>> Stashed changes
 };
 
 const styles = {
