@@ -184,6 +184,17 @@ const handleWishlist = () => {
   }
 }
 
+const handleOrders = () => {
+  const user = JSON.parse(localStorage.getItem("user"));
+  const id = user?._id; // Get the user ID
+
+  if (id) {
+      navigate("/orders", { state: { id } });
+  } else {
+      alert("User ID not found.");
+  }
+}
+
   return (
     <div className={styles.container}>
       <div className={styles.imageColumn}>
@@ -341,6 +352,10 @@ const handleWishlist = () => {
 
           <button className={`${styles.btn} ${styles.btnWarning}`} onClick={handleWishlist}>
             WishList
+          </button>
+
+          <button className={`${styles.btn} ${styles.btnWarning}`} onClick={handleOrders}>
+            Orders
           </button>
 
 

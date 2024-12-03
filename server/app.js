@@ -8,6 +8,9 @@ const path = require('path');
 const bodyParser = require("body-parser");
 const nodemailer = require('nodemailer');
 const otpRoutes = require('./routes/otpRoutes');
+const stripe = require("stripe")(
+  "STRIPE_SECRET_REMOVED"
+);
 
 require('dotenv').config();
 const fs = require('fs');
@@ -3773,7 +3776,7 @@ app.put("/itineraries/:id/activate", async (req, res) => {
   
 
 
-  //////////////////////////////// Seif 3 //////////////////////////////////////
+  //////////////////////////////// Seif & H 3 //////////////////////////////////////
   
   app.get('/tourists/wishlist/:id' , async (req,res) => {
 
@@ -4593,6 +4596,437 @@ app.get("/tour-guide-report/:username", async (req, res) => {
 
 app.use('/api', otpRoutes);
 
+app.post("/checkout-cart-with-card", async (req, res) => {
+  console.log(req.body);
+  try {
+    const { username, lineItems, category, totalPrice } = req.body;
+
+    // Find the tourist by username
+    const tourist = await TouristModel.findOne({ username });
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found." });
+    }
+
+    // Prepare the order array with product IDs and quantities
+    const order = await Promise.all(
+      lineItems.map(async (item) => {
+        const productName = item.price_data.product_data.name;
+
+        // Find the product by name
+        const product = await productModel.findOne({ Name: productName });
+        if (!product) {
+          throw new Error(`Product not found: ${productName}`);
+        }
+
+        return {
+          product: product._id,
+          quantity: item.quantity,
+        };
+      })
+    );
+
+    // Create the order object
+    const newOrder = {
+      order: order,
+      totalPrice: totalPrice,
+      date: new Date().toISOString(),
+    };
+
+    // Push the new order into the tourist's orders array
+    tourist.orders.push(newOrder);
+    tourist.cart = [];
+    // Save the updated tourist document
+    await tourist.save();
+
+    res
+      .status(200)
+      .json({ message: "Order successfully added.", order: newOrder });
+  } catch (error) {
+    console.error(error);
+    res
+      .status(500)
+      .json({ message: "An error occurred.", error: error.message });
+  }
+});
+app.post("/checkout-cart-with-wallet", async (req, res) => {
+  console.log(req.body);
+  let totalPrice = 0;
+  try {
+    const { username, cart } = req.body;
+
+    // Find the tourist by username
+    const tourist = await TouristModel.findOne({ username });
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found." });
+    }
+    for (let i = 0; i < cart.length; i++) {
+      totalPrice = cart[i].product.Price * cart[i].quantity + totalPrice;
+    } // Create the order object
+    if (tourist.wallet < totalPrice) {
+      return res.status(400).json("Not enough funds in wallet.");
+    }
+    const arrayOfProductIDs = cart.map((item) => {
+      return {
+        product: item.product._id,
+        quantity: item.quantity,
+      };
+    });
+    const randomDays = [3, 5, 7]; // Possible days
+    const selectedDays =
+      randomDays[Math.floor(Math.random() * randomDays.length)]; // Randomly choose one
+    const today = new Date(); // Get today's date
+    const ETA = new Date(today); // Create a new date object for the ETA
+    ETA.setDate(today.getDate() + selectedDays); // Add the selected days to today's date
+
+    const newOrder = {
+      order: arrayOfProductIDs,
+      totalPrice: totalPrice,
+      date: new Date().toISOString(),
+      ETA: ETA.toISOString(),
+    };
+
+    // Push the new order into the tourist's orders array
+    tourist.orders.push(newOrder);
+    tourist.wallet = tourist.wallet - totalPrice;
+    tourist.cart = [];
+    // Save the updated tourist document
+    await tourist.save();
+
+    res
+      .status(200)
+      .json({ message: "Order successfully added.", order: newOrder });
+  } catch (error) {
+    console.error(error);
+    res
+      .status(500)
+      .json({ message: "An error occurred.", error: error.message });
+  }
+});
+
+app.post("/create-checkout-session", async (req, res) => {
+  console.log("fl checkout");
+  const { products, category, currency } = req.body;
+  let lineItems;
+  let totalPrice = 0;
+  if (category === "cart") {
+    for (let i = 0; i < products.length; i++) {
+      totalPrice =
+        products[i].product.Price * products[i].quantity + totalPrice;
+    }
+    console.log(products);
+    lineItems = products.map((product) => ({
+      price_data: {
+        currency: currency, //7ot el currency el s7
+        product_data: {
+          name: product.product.Name,
+          images: [product.product.image],
+        },
+        unit_amount: Math.round(product.product.Price * 100),
+      },
+      quantity: product.quantity,
+    }));
+  } else {
+    if (category === "activity") {
+      lineItems = [
+        {
+          price_data: {
+            currency: currency, //7ot el currency el s7
+            product_data: { name: products.name, images: [products.image] },
+            unit_amount: Math.round(products.convertedPrice * 100),
+          },
+          quantity: 1,
+        },
+      ];
+      console.log(lineItems);
+    }
+    if (category === "itinerary") {
+      lineItems = [
+        {
+          price_data: {
+            currency: currency, //7ot el currency el s7
+            product_data: {
+              name: products.Itinerary_Name,
+              images: [products.image],
+            },
+            unit_amount: Math.round(products.price * 100),
+          },
+          quantity: 1,
+        },
+      ];
+      console.log(lineItems);
+    }
+  }
+  const session = await stripe.checkout.sessions.create({
+    payment_method_types: ["card"],
+    line_items: lineItems,
+    mode: "payment",
+    success_url: `http://localhost:3000/successPage?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: "http://localhost:3000/tourist-profile", //nfs lklam bs for cancel
+    metadata: {
+      data: JSON.stringify({ lineItems, category, totalPrice }), // Convert to string to store as metadata
+    },
+  });
+  res.json({ id: session.id });
+});
+app.get("/retrieve-line-items", async (req, res) => {
+  const { session_id } = req.query;
+
+  try {
+    const session = await stripe.checkout.sessions.retrieve(session_id);
+
+    // Retrieve lineItems from metadata
+    const data = JSON.parse(session.metadata.data);
+    console.log(data.lineItems[0]);
+    res.status(200).json({ data });
+  } catch (error) {
+    res.status(500).json({ message: "Error retrieving session data", error });
+  }
+});
+
+const calculateOrderStatus = (date) => {
+  const today = new Date();
+  const orderDate = new Date(date);
+
+  today.setHours(0, 0, 0, 0);
+    orderDate.setHours(0, 0, 0, 0);
+
+  // Compare the order date with today's date
+  if (orderDate < today) {
+      return "Arrived";
+  } if(orderDate > today){
+      return "On the way";
+  }
+  else return "Processing" ;
+};
+
+app.get("/touristOrders/:id", async (req, res) => {
+  try {
+      const { id } = req.params; // Get the tourist ID from the request parameters
+
+      // Find the tourist by their ID
+      const tourist = await Tourist.findById(id).populate("orders.order.product");
+
+      if (!tourist) {
+          return res.status(404).json({ message: "Tourist not found" });
+      }
+
+      // Map the orders to include their calculated status
+      const ordersWithStatus = tourist.orders.map(order => ({
+          ...order.toObject(),
+          status: calculateOrderStatus(order.ETA), // Calculate the status dynamically
+      }));
+
+      // Respond with the tourist's orders including status
+      res.status(200).json({ orders: ordersWithStatus });
+  } catch (error) {
+      console.error("Error fetching tourist orders:", error);
+      res.status(500).json({ message: "Error fetching orders", error });
+  }
+});
+
+app.get("/touristCurrentOrders/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // Get today's date as a string in the same format as ETA (assuming ISO string)
+    const today = new Date().toISOString().split("T")[0];
+
+    // Find the orders where ETA > today for the given tourist ID
+    const orders = await Tourist.findById(id)
+      .populate({
+        path: "orders.order.product", // Populate product details
+        model: "Product",
+      })
+      .select("orders")
+      .exec();
+
+    // Filter the orders based on ETA
+    const filteredOrders = orders.orders.filter(order => order.ETA >= today);
+
+    filteredOrders.forEach(order => {
+      order.status = "On the way";
+    });
+
+    res.status(200).json(filteredOrders);
+  } catch (error) {
+    console.error("Error fetching current orders:", error);
+    res.status(500).json({ message: "Error fetching current orders", error });
+  }
+});
+
+app.get("/touristPastOrders/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // Get today's date as a string in the same format as ETA (assuming ISO string)
+    const today = new Date().toISOString().split("T")[0];
+
+    // Find the orders where ETA > today for the given tourist ID
+    const orders = await Tourist.findById(id)
+      .populate({
+        path: "orders.order.product", // Populate product details
+        model: "Product",
+      })
+      .select("orders")
+      .exec();
+
+    // Filter the orders based on ETA
+    const filteredOrders = orders.orders.filter(order => order.ETA < today);
+
+    filteredOrders.forEach(order => {
+      order.status = "Arrived";
+    });
+
+    res.status(200).json(filteredOrders);
+  } catch (error) {
+    console.error("Error fetching current orders:", error);
+    res.status(500).json({ message: "Error fetching current orders", error });
+  }
+});
+
+app.get("/touristOrderDetails/:touristId", async (req, res) => {
+  try {
+    const { touristId } = req.params; // Extract touristId and orderId from URL params
+    const { orderId } = req.query;
+    // Find the tourist by their ID and ensure the order exists in their orders array
+    const tourist = await Tourist.findOne({
+      _id: touristId, // Match the tourist by their ID
+      "orders._id": orderId, // Ensure the order exists in their orders array
+    })
+      .populate({
+        path: "orders.order.product", // Populate product details
+        model: "Product",
+      })
+      .select("orders"); // Select only the orders field
+
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist or order not found" });
+    }
+
+    // Extract the specific order from the orders array
+    const order = tourist.orders.find(order => order._id.toString() === orderId);
+
+    if (!order) {
+      return res.status(404).json({ message: "Order not found" });
+    }
+
+    const today = new Date().toISOString().split("T")[0];
+    if(order.ETA == today){
+      order.status = "processing" ;
+    }
+    if(order.ETA > today){
+      order.status = "On the way"
+    }
+    else {
+      order.status = "Arrived"
+    }
+
+    // Respond with the order details
+    res.status(200).json(order);
+  } catch (error) {
+    console.error("Error fetching order details:", error);
+    res.status(500).json({ message: "Error fetching order details", error });
+  }
+});
+
+app.put("/tourist/cancel-order", async (req, res) => {
+  try {
+    const { orderId, username } = req.body;
+
+    // Find the tourist by username
+    const tourist = await Tourist.findOne({ username });
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found." });
+    }
+
+    // Find the order with the specified ID in the orders array
+    const orderIndex = tourist.orders.findIndex(
+      (o) => o._id.toString() === orderId
+    );
+
+    if (orderIndex === -1) {
+      return res.status(404).json({ message: "Order not found." });
+    }
+
+    const order = tourist.orders[orderIndex];
+
+    // Check if ETA is in the past
+    const currentDateTime = new Date();
+    const orderETA = new Date(order.ETA);
+
+    if (orderETA < currentDateTime) {
+      return res.status(400).json({
+        message: "Order cannot be cancelled as the ETA is in the past.",
+      });
+    }
+
+    // Refund the total price to the tourist's wallet balance
+    tourist.wallet += order.totalPrice;
+
+    // Remove the order from the orders array
+    tourist.orders.splice(orderIndex, 1);
+
+    // Save the updated tourist document
+    await tourist.save();
+
+    res.status(200).json({
+      message: "Order cancelled and refunded successfully.",
+      walletBalance: tourist.wallet,
+    });
+  } catch (error) {
+    console.error("Error cancelling order:", error);
+    res
+      .status(500)
+      .json({ message: "An error occurred while cancelling the order." });
+  }
+});
+
+app.put("/tourist/add-delivery-address", async (req, res) => {
+  try {
+    const { address, username } = req.body;
+
+    if (!address || !username) {
+      return res
+        .status(400)
+        .json({ message: "Address and username are required." });
+    }
+
+    // Normalize the input address (trim and convert to lowercase)
+    const normalizedAddress = address.trim().toLowerCase();
+
+    // Find the tourist by username
+    const tourist = await Tourist.findOne({ username });
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found." });
+    }
+
+    // Check if the normalized address already exists in deliveryAddresses
+    const addressExists = tourist.deliveryAddresses.some(
+      (existingAddress) =>
+        existingAddress.trim().toLowerCase() === normalizedAddress
+    );
+
+    if (addressExists) {
+      return res.status(400).json({ message: "Address already exists." });
+    }
+
+    // Add the new address to deliveryAddresses
+    tourist.deliveryAddresses.push(address.trim());
+
+    // Save the updated tourist document
+    await tourist.save();
+
+    res.status(200).json({
+      message: "Address added successfully.",
+      deliveryAddresses: tourist.deliveryAddresses,
+    });
+  } catch (err) {
+    console.error("Error adding delivery address:", err);
+    res
+      .status(500)
+      .json({ message: "An error occurred while adding the address." });
+  }
+});
 
 // Start the server
 app.listen(3002, () => {

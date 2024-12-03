@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { useLocation } from 'react-router-dom';
+import { useLocation } from "react-router-dom";
+import CardPayment from "./tourist-guest/stripe";
 import "./Cart.css";
 
 const Cart = () => {
@@ -20,7 +21,9 @@ const Cart = () => {
     const fetchCart = async () => {
       try {
         setLoading(true);
-        const response = await axios.get(`http://localhost:3002/tourists/cart/${id}`);
+        const response = await axios.get(
+          `http://localhost:3002/tourists/cart/${id}`
+        );
         setCart(response.data.cart);
         setError("");
       } catch (err) {
@@ -41,10 +44,13 @@ const Cart = () => {
         return;
       }
 
-      const response = await axios.put(`http://localhost:3002/tourists/changeAmountInCart/${id}`, {
-        productId,
-        quantity: newQuantity,
-      });
+      const response = await axios.put(
+        `http://localhost:3002/tourists/changeAmountInCart/${id}`,
+        {
+          productId,
+          quantity: newQuantity,
+        }
+      );
 
       setCart(response.data.cart); // Update cart with new quantities
       setError("");
@@ -53,13 +59,51 @@ const Cart = () => {
       setError("Failed to update quantity.");
     }
   };
+  const handleCheckoutWithCard = async (totalPrice) => {
+    const user = JSON.parse(localStorage.getItem("user"));
+    const username = user ? user.username : null;
 
-  
+    if (!username) {
+      alert(
+        "You must be logged in to checkout bs how r u here lw msh logged in."
+      );
+      return;
+    }
+  };
+  const handleCheckoutWithWallet = async () => {
+    const user = JSON.parse(localStorage.getItem("user"));
+    const username = user ? user.username : null;
 
-const removeFromCart = async (productId) => {
-  const confirmDelete = window.confirm("Are you sure you want to remove this item from your cart?");
-  
-  if (!confirmDelete) return;
+    if (!username) {
+      alert("You must be logged in to checkout. Please log in first.");
+      return;
+    }
+
+    try {
+      const response = await axios.post(
+        "http://localhost:3002/checkout-cart-with-wallet",
+        { cart, username } // Send cart items and username to the backend
+      );
+
+      if (response.status === 200) {
+        alert("Checkout successful! Thank you for your purchase.");
+        setCart([]); // Clear the cart after successful checkout
+      }
+    } catch (err) {
+      console.error("Checkout error:", err);
+
+      alert(
+        "Not enough funds in wallet. Please add more funds or use another payment method."
+      );
+    }
+  };
+
+  const removeFromCart = async (productId) => {
+    const confirmDelete = window.confirm(
+      "Are you sure you want to remove this item from your cart?"
+    );
+
+    if (!confirmDelete) return;
 
   try {
     const response = await axios.delete(`http://localhost:3002/tourists/removeFromCart/${id}`, {
@@ -121,6 +165,19 @@ const removeFromCart = async (productId) => {
                 </div>
               </div>
             ))}
+            <div>
+              <button
+                className="btn-checkout"
+                onClick={handleCheckoutWithWallet}
+              >
+                Proceed to Checkout
+              </button>
+              <CardPayment
+                toBePayedFor={cart}
+                category={"cart"}
+                currency={"USD"}
+              ></CardPayment>
+            </div>
           </div>
         )}
       </div>

@@ -114,6 +114,8 @@ import FlightSearch from "./components/booking/fetchFlights.js";
 import HotelSearch from "./components/booking/bookHotel.js";
 import BookTransportation from "./components/tourist-guest/bookTransportation.js";
 import ProductDetailsPage from "./components/ViewProductDetails.js"
+import SuccessPage from "./components/tourist-guest/successPage.js";
+
 import Cart from "./components/TouristCart.js" ;
 import Wishlist from "./components/TouristWishList.js" ;
 import ProductTouristPage from "./components/ProductTouristPage.js";
@@ -133,6 +135,9 @@ import SalesReport from "./components/SalesReport.js";
 // Inside your routes
 
 import AdminProductPage from "./components/AdminSalesTable.js"
+
+
+import Orders from "./components/TouristOrderr.js" ;
 
 
 const Navigation = () => { 
@@ -384,6 +389,10 @@ const App = () => {
         <Route path="/total-tourist-booked-itinerary" element={<TourGuideReport/>}/>
         <Route path="/products-sales-report" element={<SalesReportS/>}/>
 
+        <Route path="/successPage" element={<SuccessPage />} />
+        <Route path="/orders" element={<Orders/>} />
+
+        
       </Routes>
     </Router>
   );

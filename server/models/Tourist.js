@@ -8,6 +8,19 @@ const calculateAge = (dob) => {
     return Math.abs(ageDate.getUTCFullYear() - 1970);
 };
 
+
+const calculateOrderStatus = (date) => {
+  const today = new Date();
+  const orderDate = new Date(date);
+
+  // Compare the order date with today's date
+  if (orderDate < today) {
+      return "On the way";
+  } else {
+      return "Arrived";
+  }
+};
+
 const TouristSchema = new mongoose.Schema({
       email: {
         type: String,
@@ -115,13 +128,31 @@ notifications: [
         departureDate: String,
         returnDate: String,
         bookingId: String,
-      },
-    ],
-
-   
-      
+    },
+  ],
+orders: [
+  {
+    order: [
+      {
+        product: { type: mongoose.Schema.Types.ObjectId, ref: "Product" },
+        quantity: { type: Number, default: 1 },
+      },
+    ],
+    totalPrice: { type: Number },
+    date: { type: String },
+    ETA: { type: String },
+    status : { type : String }
+  },
+],   
 }, {collection:'Tourists'});
 
+
+TouristSchema.methods.updateOrderStatuses = function () {
+  this.orders.forEach((order) => {
+      order.status = calculateOrderStatus(order.date);
+  });
+  return this.save(); // Save changes to the database
+};
 
 // Method to check if the tourist is eligible to book (age 18 or older)
 TouristSchema.methods.canBook = function() {
