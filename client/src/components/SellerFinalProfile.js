@@ -6,19 +6,26 @@ import defaultProfileImage from "../images/no-profile-picture-icon.jpeg";
 import { FaFacebook, FaInstagram } from "react-icons/fa";
 import { BsPersonSquare } from "react-icons/bs"; // Add this import
 import { Link } from "react-router-dom";
-
+import axios from "axios";
 const SellerFinalProfile = () => {
   const navigate = useNavigate();
   const [profileImage, setProfileImage] = useState(defaultProfileImage);
   const [loading, setLoading] = useState(true);
   const [profileData, setProfileData] = useState(null);
+  const [products, setProducts] = useState([]);
   const [editMode, setEditMode] = useState(false);
-  const [editedData, setEditedData] = useState({});
+  const [editMode2, setEditMode2] = useState(false);
+  const [showTable, setShowTable] = useState(false);
+
   const [showImageModal, setShowImageModal] = useState(false);
   const [showCreateProfileForm, setShowCreateProfileForm] = useState(false);
   const [error, setError] = useState(""); // For error handling
-  
-
+  const [showChangePasswordModal, setShowChangePasswordModal] = useState(false); // Modal state
+const [editedData, setEditedData] = useState({name: '',
+    description: '',
+    username: '',
+    email: ''});
+    
   useEffect(() => {
     const fetchData = async () => {
       const user = JSON.parse(localStorage.getItem("user"));
@@ -33,7 +40,9 @@ const SellerFinalProfile = () => {
           // Ensure description field is always present
           setEditedData({
             ...data,
-            description: data.description || "", // Default to empty string if no description
+            description: data.description || "",
+            email:data.email || "",
+            username:data.username || "" // Default to empty string if no description
           });
 
           const storedImage = localStorage.getItem(`sellerProfileImage_${username}`);
@@ -47,19 +56,39 @@ const SellerFinalProfile = () => {
     };
     fetchData();
   }, []);
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const response = await axios.get("http://localhost:3002/products");
+        if (response.data) {
+          // Filter products to exclude archived ones
+          const filtered = response.data.filter((product) => !product.isArchived);
+          setProducts(filtered);
+        } else {
+          setError("No products found.");
+        }
+      } catch (err) {
+        setError("Error fetching products. Please try again later.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, []);
 
   const handleEditToggle = () => {
     setEditMode(!editMode);
   };
 
-  const handleInputChange = (e) => {
-    const { name,description, value } = e.target;
-    setEditedData((prev) => ({
-      ...prev,
-      [name]: value,
-      [description]:value,
+  const handleInputChange = (event) => {
+    const { name, value } = event.target;
+    setEditedData((prevData) => ({
+      ...prevData,
+      [name]: value, // Dynamically update the field based on the name
     }));
   };
+  
 
   
 
@@ -90,7 +119,7 @@ const SellerFinalProfile = () => {
   };
 
   const handleAddInfo = () => {
-    setEditMode(false); // Make sure edit mode for profile is off
+    setEditMode2(true); // Make sure edit mode for profile is off
     setShowCreateProfileForm(true); // Open the profile creation form
   };
   const handleSave = async () => {
@@ -106,7 +135,7 @@ const SellerFinalProfile = () => {
       if (!response.ok) throw new Error("Failed to save profile data");
   
       setProfileData(editedData); // Update the profile data on success
-      setEditMode(false); // Turn off edit mode after saving
+      setEditMode2(false); // Turn off edit mode after saving
     } catch (err) {
       setError("Error saving profile. Please try again.");
       console.error(err);
@@ -124,7 +153,7 @@ const SellerFinalProfile = () => {
       });
       if (!response.ok) throw new Error("Failed to save profile data");
       setProfileData(newProfileData);
-      setShowCreateProfileForm(false); // Hide the form after saving
+      setEditMode2(false); // Hide the form after saving
     } catch (err) {
       console.error(err);
       setError("Error saving profile info.");
@@ -154,10 +183,39 @@ const SellerFinalProfile = () => {
                 Request Account Deletion
               </Link>
             </li>
+            <li className="nav-item">
+  <Link className="nav-link" onClick={() => setShowTable(!showTable)}>
+    View Sales
+  </Link>
+</li>
+
           </ul>
+          
+
         </div>
       </div>
     </nav>
+    {showTable && (
+  <table style={{ marginTop: "20px", width: "100%", borderCollapse: "collapse" }}>
+    <thead>
+      <tr>
+        <th style={{ border: "1px solid #ddd", padding: "8px" }}>Product Name</th>
+        <th style={{ border: "1px solid #ddd", padding: "8px" }}>Quantity</th>
+        <th style={{ border: "1px solid #ddd", padding: "8px" }}>Sales</th>
+      </tr>
+    </thead>
+    <tbody>
+      {products.map((product) => (
+        <tr key={product._id}>
+          <td style={{ border: "1px solid #ddd", padding: "8px" }}>{product.Name}</td>
+          <td style={{ border: "1px solid #ddd", padding: "8px" }}>{product.Quantity}</td>
+          <td style={{ border: "1px solid #ddd", padding: "8px" }}>{product.Sold}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+)}
+ {!showTable && (
     <div className="container mt-4 mb-4 p-3 d-flex justify-content-center">
       
       <div className="card p-4">
@@ -185,23 +243,22 @@ const SellerFinalProfile = () => {
     accept="image/*"
     onChange={handleImageUpload}
   />
+  
 </div>
 
 
 
-          <span className="idd">{profileData?.username}</span>
+          <span  className="idd">{profileData?.username}</span>
           <div className="d-flex flex-row justify-content-center align-items-center gap-2">
             <span className="idd1">{profileData?.email}</span>
           </div>
 
           <div className="d-flex mt-1 ">
-            <button className="btn1 btn-dark" onClick={handleEditToggle}>
-              {editMode ? "Save" : "Edit Profile"}
-            </button>
-            <button className="btn1 btn-dark ms-2" onClick={handleAddInfo}>
-              Add Info
-            </button>
-          </div>
+  {/* Removed the Edit Profile button */}
+  <button className="btn1 btn-dark" onClick={handleAddInfo}>
+    Edit Profile
+  </button>
+</div>
           <div className="text mt-3">
   <span>
     {editMode ? (
@@ -260,14 +317,30 @@ const SellerFinalProfile = () => {
         </div>
         
       </div>
+ 
 
-
-      {/* Create Profile Form */}
-{showCreateProfileForm && (
+    {/* Create Profile Form */}
+{editMode2 ? (
   <div className="card p-4 ms-3" style={{ width: "500px" }}>
     <h2>Create Profile</h2>
     {error && <div className="alert alert-danger">{error}</div>}
     <form>
+    
+      {/* Email Field */}
+      <div className="mb-3">
+        <label htmlFor="email" className="form-label custom-label">Email</label>
+        <input
+          type="email"
+          className="form-control custom-input"
+          id="email"
+          name="email"
+          value={editedData.email || ""}
+          onChange={handleInputChange}
+          required
+          readOnly={!editMode2}  // Set readOnly based on editMode2
+        />
+      </div>
+      {/* Name Field */}
       <div className="mb-2">
         <label htmlFor="name" className="form-label custom-label">Name</label>
         <input
@@ -278,9 +351,11 @@ const SellerFinalProfile = () => {
           value={editedData.name || ""}
           onChange={handleInputChange}
           required
+          readOnly={!editMode2}  // Set readOnly based on editMode2
         />
       </div>
 
+      {/* Description Field */}
       <div className="mb-3">
         <label htmlFor="description" className="form-label custom-label">Description</label>
         <input
@@ -291,16 +366,74 @@ const SellerFinalProfile = () => {
           value={editedData.description || ""}
           onChange={handleInputChange}
           required
+          readOnly={!editMode2}  // Set readOnly based on editMode2
         />
       </div>
 
-      <button type="button" className="btn1" onClick={() => handleCreateProfileSave(editedData)}>
-        Save Profile
-      </button>
+      
+
+
+      {/* Save Profile Button */}
+      <div style={{ display: 'flex', justifyContent: 'center' }}>
+        <button 
+          type="button" 
+          className="btn1" 
+          onClick={() => handleCreateProfileSave(editedData)} 
+          disabled={!editMode2}
+        >
+          Save Profile
+        </button>
+      </div>
     </form>
   </div>
+) : (
+  <div className="card p-4 ms-3" style={{ width: "500px" }}>
+    <h2>Profile</h2>
+    
+    
+
+    {/* Email Field (Read-Only) */}
+    <div className="mb-3">
+      <label htmlFor="email" className="form-label custom-label">Email</label>
+      <input
+        type="email"
+        className="form-control custom-input"
+        id="email"
+        name="email"
+        value={editedData.email || ""}
+        readOnly
+      />
+    </div>
+    {/* Name Field (Read-Only) */}
+    <div className="mb-2">
+      <label htmlFor="name" className="form-label custom-label">Name</label>
+      <input
+        type="text"
+        className="form-control custom-input"
+        id="name"
+        name="name"
+        value={editedData.name || ""}
+        readOnly
+      />
+    </div>
+
+    {/* Description Field (Read-Only) */}
+    <div className="mb-3">
+      <label htmlFor="description" className="form-label custom-label">Description</label>
+      <input
+        type="text"
+        className="form-control custom-input"
+        id="description"
+        name="description"
+        value={editedData.description || ""}
+        readOnly
+      />
+       </div>
+      </div>
+    )}
   
-)}
+
+
 
 
       <style>
@@ -336,7 +469,7 @@ body {
     border: none;
     cursor: pointer;
     transition: all 0.5s;
-    margin-top:30px;
+    margin-top: 2px;
 }
 
 .image img {
@@ -381,7 +514,7 @@ body {
 
 .btn1 {
     height: 40px;
-    width: 150px;
+    width: 200px;
     border: none;
     background-color: #c2fcef;
     color: #000;
@@ -430,7 +563,9 @@ hr .new1 {
         `}
       </style>
     </div>
+ )}
     </div>
+    
   );
 };
 

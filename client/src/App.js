@@ -113,7 +113,7 @@ import CreatedHistoricalPlacesView from "./components/TourismGovervorProfile.js"
 import FlightSearch from "./components/booking/fetchFlights.js";
 import HotelSearch from "./components/booking/bookHotel.js";
 import BookTransportation from "./components/tourist-guest/bookTransportation.js";
-
+import ProductDetailsPage from "./components/ViewProductDetails.js"
 import Cart from "./components/TouristCart.js" ;
 import Wishlist from "./components/TouristWishList.js" ;
 import ProductTouristPage from "./components/ProductTouristPage.js";
@@ -132,7 +132,7 @@ import SalesReportS from "./components/RevReportS.js"
 import SalesReport from "./components/SalesReport.js";
 // Inside your routes
 
-
+import AdminProductPage from "./components/AdminSalesTable.js"
 
 
 const Navigation = () => { 
@@ -184,6 +184,7 @@ const App = () => {
           path="/update-tour-guide-profile"
           element={<UpdateTourGuideProfile />}
         />
+        <Route path="/admin-productsales-table" element={<AdminProductPage />} />
         <Route path="/create-itinerary" element={<CreateItinerary />} />
         <Route path="/read-itinerary" element={<ReadItinerary />} />
         <Route path="/itineraries-guest" element={<ItinerariesGuest2 />} />
@@ -209,6 +210,7 @@ const App = () => {
           path="/update-seller-profile"
           element={<UpdateSellerProfile />}
         />
+         <Route path="/view-products-details/:id" element={<ProductDetailsPage />} />
         <Route path="/view-products" element={<ViewProduct />} />
         <Route path="/tourist-login" element={<TouristLogin />} />
         <Route path="/tourist-profile" element={<TouristProfile />} />

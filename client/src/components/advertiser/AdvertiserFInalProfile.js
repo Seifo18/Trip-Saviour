@@ -317,9 +317,7 @@ const AdvertiserFinalProfile = () => {
       <button type="button" className="btn1" onClick={() => handleSave(editedData)}>
         Save Profile
       </button>
-      <button type="button" onClick={handleAddInfo}>
-        Close
-      </button>
+      
       </div>
     </form>
   </div>

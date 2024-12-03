@@ -307,6 +307,13 @@ const handleSubmit = async (e) => {
               <span className="nav-text">Change Password</span>
             </a>
           </li>
+          
+          <li>
+            <a href="/admin-productsales-table">
+              <i className="fa fa-info fa-2x"></i>
+              <span className="nav-text">View Product Sales</span>
+            </a>
+          </li>
         </ul>
         <ul className="logout">
           <li>
@@ -324,7 +331,7 @@ const handleSubmit = async (e) => {
           <h1 className="admin-title">Admin Profile</h1>
 
           {/* Render tables for each type */}
-          {renderProductTable(products)} 
+        
           {renderTable(tourGuides, 'Tour Guide')}
           {renderTable(sellers, 'Seller')}
           {renderTable(advertisers, 'Advertiser')}

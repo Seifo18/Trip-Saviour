@@ -1138,6 +1138,8 @@ app.post("/sellers", async (req, res) => {
       // Update the name and description if they are provided
       if (name) existingSeller.name = name;
       if (description) existingSeller.description = description;
+      if (username) existingSeller.username = username;
+      if (email) existingSeller.email = email;
 
       await existingSeller.save(); // Save the updated seller
       console.log("Seller profile updated:", existingSeller);
@@ -1201,30 +1203,53 @@ app.put("/sellers", async (req, res) => {
   try {
     const { username, email, password, name, description } = req.body;
 
-    const existingSeller = await SellerModel.findOne({ username, email });
+    // Find the seller by username
+    const existingSeller = await SellerModel.findOne({ username });
 
-    if (existingSeller) {
-      if (existingSeller.password !== password) {
-        return res.status(401).json({ message: "Incorrect password." });
-      }
-
-      // Update fields if provided
-      if (name !== undefined) existingSeller.name = name;
-      if (description !== undefined) existingSeller.description = description;
-
-      await existingSeller.save();
-      console.log("Seller profile updated:", existingSeller);
-      return res.status(200).json(existingSeller);
+    if (!existingSeller) {
+      return res.status(404).json({
+        message: "Seller does not exist. Please check your credentials.",
+      });
     }
 
-    return res.status(404).json({
-      message: "Seller does not exist. Please check your credentials.",
-    });
+    // Check password match
+    if (existingSeller.password !== password) {
+      return res.status(401).json({ message: "Incorrect password." });
+    }
+
+    // Check if the new email is already taken
+    if (email && email !== existingSeller.email) {
+      const emailExists = await SellerModel.findOne({ email });
+      if (emailExists) {
+        return res.status(400).json({ message: "Email already in use." });
+      }
+      existingSeller.email = email; // Update email if unique
+    }
+
+    // Check if the new username is already taken
+    if (username && username !== existingSeller.username) {
+      const usernameExists = await SellerModel.findOne({ username });
+      if (usernameExists) {
+        return res.status(400).json({ message: "Username already in use." });
+      }
+      existingSeller.username = username; // Update username if unique
+    }
+
+    // Update other fields (name, description)
+    if (name !== undefined) existingSeller.name = name;
+    if (description !== undefined) existingSeller.description = description;
+
+    // Save the updated seller profile
+    await existingSeller.save();
+    console.log("Seller profile updated:", existingSeller);
+
+    return res.status(200).json(existingSeller); // Return the updated seller
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: "Server is not working" });
+    res.status(500).json({ message: "Server error while updating profile" });
   }
 });
+
 app.get("/products", async (req, res) => {
   try {
     const products = await productModel.find();

@@ -117,8 +117,9 @@ const [editedPrice, setEditedPrice] = useState('');
   };
 
   const handleViewDetails = (product) => {
-    setSelectedProduct(product);
-    setModalVisible(true); // Show the modal
+    // Save the product name to localStorage before navigating
+    localStorage.setItem('productName', product.Name);
+    navigate(`/view-products-details/${product._id}`); // Navigate to ProductDetailsPage with the product ID
   };
 
   const handleCloseModal = () => {
@@ -411,7 +412,7 @@ const [editedPrice, setEditedPrice] = useState('');
             </div>
 
             <div className="view-details">
-              <span onClick={() => handleViewDetails(product)}>View Details</span>
+            <span onClick={() => handleViewDetails(product)}>View Details</span>
              
             </div>
             

@@ -117,8 +117,9 @@ const [viewData, setViewData] = useState(false);
   };
 
   const handleViewDetails = (product) => {
-    setSelectedProduct(product);
-    setModalVisible(true); // Show the modal
+    // Save the product name to localStorage before navigating
+    localStorage.setItem('productName', product.Name);
+    navigate(`/view-products-details/${product._id}`); // Navigate to ProductDetailsPage with the product ID
   };
 
   const handleCloseModal = () => {
@@ -177,6 +178,7 @@ const [viewData, setViewData] = useState(false);
   const handleViewDataClick = () => {
     setViewData(!viewData); // Toggle table visibility
   };
+  
 
   if (loading) return <div>Loading...</div>;
   if (error) return <div>{error}</div>;
@@ -199,25 +201,7 @@ const [viewData, setViewData] = useState(false);
 </svg>
 
 
-      <button
-        className="viewDataButton"
-        onClick={handleViewDataClick}
-        style={{
-          position: "absolute",
-          top: "20px",
-          left: "20px",
-          padding: "5px 10px",
-          backgroundColor: "#4ed4b7",
-          border: "none",
-          color: "white",
-          cursor: "pointer",
-          borderRadius: "3px",
-          fontSize: "15px",
-          transition: "background-color 0.3s",
-        }}
-      >
-        {viewData ? "Hide Data" : "View Data"}
-      </button>
+     
       {viewData && (
         <table style={{ marginTop: "80px", width: "100%", borderCollapse: "collapse" }}>
           <thead>

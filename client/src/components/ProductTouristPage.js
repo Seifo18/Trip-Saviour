@@ -2,10 +2,12 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import "../styles/ProductStyle.css";
 import Slider from 'rc-slider';
+import { useNavigate } from 'react-router-dom';
 import 'rc-slider/assets/index.css'; // Import default styles for rc-slider
 function ProductTouristPage() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
   const [error, setError] = useState("");
   const [selectedProduct, setSelectedProduct] = useState(null); // Track the selected product
   const [modalVisible, setModalVisible] = useState(false); // Modal visibility state
@@ -68,8 +70,9 @@ const [wishlist, setWishlist] = useState({});
   };
 
   const handleViewDetails = (product) => {
-    setSelectedProduct(product);
-    setModalVisible(true); // Show the modal
+    // Save the product name to localStorage before navigating
+    localStorage.setItem('productName', product.Name);
+    navigate(`/view-products-details/${product._id}`); // Navigate to ProductDetailsPage with the product ID
   };
 
   const handleCloseModal = () => {
@@ -330,7 +333,7 @@ const [wishlist, setWishlist] = useState({});
               
             </div>
             <div className="view-details">
-              <span onClick={() => handleViewDetails(product)}>View Details</span>
+            <span onClick={() => handleViewDetails(product)}>View Details</span>
             </div>
             
           </div>
