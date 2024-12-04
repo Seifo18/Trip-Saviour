@@ -3415,42 +3415,104 @@ app.post('/request-account-deletion', async (req, res) => {
   });
   
 
-  app.put('/Requests/status', async (req, res) => {
-    const { Username, status } = req.body; // Expect 'Username'
-  
-    // Validation
-    if (!Username || typeof Username !== 'string') {
-      return res.status(400).json({ message: "Invalid or missing Username." });
-    }
-  
-    if (!['pending', 'accepted', 'rejected'].includes(status)) {
-      return res.status(400).json({ message: "Invalid status value." });
-    }
-  
-    try {
-      const request = await AccountDeletionRequest.findOneAndUpdate(
-        {
-          Username: { $regex: new RegExp(`^${Username}$`, 'i') }, // Case-insensitive match
-          status: 'pending',
+ // DELETE ACCOUNT FUNCTION
+ const deleteAccount2 = async (username) => {
+  if (!username || typeof username !== "string") {
+    throw new Error("Invalid or missing username.");
+  }
+
+  try {
+    const models = [
+      {
+        name: "Seller",
+        model: SellerModel,
+        cleanup: async () => {
+          await productModel.deleteMany({ sellerUsername: username });
         },
-        { status, responseDate: new Date() },
-        { new: true }
-      );
-  
-      if (!request) {
-        return res.status(404).json({ message: "Request not found or already processed." });
+      },
+      {
+        name: "Tour Guide",
+        model: TourGuideModel,
+        cleanup: async () => {
+          await ItineraryModel.deleteMany({ tourGuideName: username });
+        },
+      },
+      {
+        name: "Tourism Governor",
+        model: tourismGovernerModel,
+        cleanup: async () => {
+          await placeModel.deleteMany({ governorUsername: username });
+        },
+      },
+      {
+        name: "Advertiser",
+        model: AdvertiserModel,
+        cleanup: async () => {
+          await ActivityModel.deleteMany({ advertiserUsername: username });
+        },
+      },
+      {
+        name: "Guest",
+        model: TouristModel,
+        cleanup: async () => {}, // No additional cleanup for guests
+      },
+    ];
+
+    for (const { name, model, cleanup } of models) {
+      const user = await model.findOneAndDelete({ username });
+      if (user) {
+        await cleanup(); // Perform associated cleanup tasks
+        return `${name} account and associated data deleted successfully.`;
       }
-  
-      res.status(200).json({
-        message: "Request status updated successfully.",
-        request,
-      });
-  
-    } catch (error) {
-      console.error("Error updating request status:", error);
-      res.status(500).json({ message: "Failed to update the request status." });
     }
-  });
+
+    return "User not found in any category.";
+  } catch (error) {
+    console.error("Error deleting account:", error);
+    throw new Error("An error occurred while deleting the account.");
+  }
+};
+
+app.put('/Requests/status', async (req, res) => {
+  const { Username, status } = req.body;
+
+  if (!Username || typeof Username !== "string") {
+    return res.status(400).json({ message: "Invalid or missing Username." });
+  }
+
+  if (!["pending", "accepted", "rejected"].includes(status)) {
+    return res.status(400).json({ message: "Invalid status value." });
+  }
+
+  try {
+    const request = await AccountDeletionRequest.findOneAndUpdate(
+      {
+        Username: { $regex: new RegExp(`^${Username}$`, "i") },
+        status: "pending",
+      },
+      { status, responseDate: new Date() },
+      { new: true }
+    );
+
+    if (!request) {
+      return res.status(404).json({ message: "Request not found or already processed." });
+    }
+
+    if (status === "accepted") {
+      const deleteMessage = await deleteAccount2(Username);
+      return res.status(200).json({
+        message: `Request accepted. ${deleteMessage}`,
+      });
+    }
+
+    res.status(200).json({ message: `Request ${status} successfully.` });
+  } catch (error) {
+    console.error("Error updating request status:", error);
+    res.status(500).json({ message: "Failed to update the request status." });
+  }
+});
+
+
 
   // Redeem Points
 app.post("/tourist/redeem-points", async (req, res) => {
@@ -4595,6 +4657,16 @@ app.get("/tour-guide-report/:username", async (req, res) => {
 
 
 app.use('/api', otpRoutes);
+
+const promoCodeController = require('./controllers/PromoCodeController');
+
+// Route to create a promo code
+app.post("/api/promo-code", promoCodeController.createPromoCode);
+
+const promoCodeController = require('./controllers/PromoCodeController');
+
+// Route to create a promo code
+app.post("/api/promo-code", promoCodeController.createPromoCode);
 
 app.post("/checkout-cart-with-card", async (req, res) => {
   console.log(req.body);

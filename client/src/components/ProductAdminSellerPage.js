@@ -4,6 +4,7 @@ import "../styles/ProductStyle.css";
 import Slider from 'rc-slider';
 import 'rc-slider/assets/index.css'; // Import default styles for rc-slider
 import { useNavigate } from 'react-router-dom';
+import AdminNavigationbar from "./AdminNavigationBar";
 function ProductAdminSellerPage() {
     const navigate = useNavigate();
   const [products, setProducts] = useState([]);
@@ -176,12 +177,13 @@ const [editedPrice, setEditedPrice] = useState('');
   if (error) return <div>{error}</div>;
 
   return (
-   
+    <div>
+      <AdminNavigationbar />
     <div>
       <svg  xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" onClick={handleSort}  class="bi bi-sort-down" viewBox="0 0 16 16 "
      style={{
-        position: "absolute",            // Same position as the search icon
-        top: "20px",                    // Adjust vertical position (distance from top)
+        position: "fixed",            // Same position as the search icon
+        top: "100px",                    // Adjust vertical position (distance from top)
         right: "60px",                 // Adjust horizontal position (distance from right)
         fill: "#4ed4b7",                // Same color as search icon
         cursor: "pointer",             // Make it clickable
@@ -191,25 +193,7 @@ const [editedPrice, setEditedPrice] = useState('');
   <path d="M3.5 2.5a.5.5 0 0 0-1 0v8.793l-1.146-1.147a.5.5 0 0 0-.708.708l2 1.999.007.007a.497.497 0 0 0 .7-.006l2-2a.5.5 0 0 0-.707-.708L3.5 11.293zm3.5 1a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5M7.5 6a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1zm0 3a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1zm0 3a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1z"/>
 </svg>
 
-      <svg
-  className="searchProductBar"
-  onClick={() => setSearchVisible(!searchVisible)} // Toggle search field visibility
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  style={{
-    position: "absolute",           // Position it absolutely within its container
-    top: "20px",                   // Adjust vertical position (distance from top)
-    right: "100px",                 // Adjust horizontal position (distance from right)
-    fill: "#4ed4b7",               // Set the icon color
-    cursor: "pointer",            // Make it clickable if necessary
-    transition: "transform 0.3s ease" // Add transition for hover effect
-    
-  }}
-  viewBox="0 0 16 16"
->
-  <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
-</svg>
+     
 <svg
   className="filterProductBar"
   onClick={() => setFilterVisible(!filterVisible)} // Toggle filter visibility
@@ -217,8 +201,8 @@ const [editedPrice, setEditedPrice] = useState('');
   width="24"
   height="24"
   style={{
-    position: "absolute",
-    top: "20px",
+    position: "fixed",
+    top: "100px", 
     right: "20px",
     fill: "#4ed4b7",
     cursor: "pointer",
@@ -229,7 +213,22 @@ const [editedPrice, setEditedPrice] = useState('');
   <path d="M1.5 1.5A.5.5 0 0 1 2 1h12a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.128.334L10 8.692V13.5a.5.5 0 0 1-.342.474l-3 1A.5.5 0 0 1 6 14.5V8.692L1.628 3.834A.5.5 0 0 1 1.5 3.5zm1 .5v1.308l4.372 4.858A.5.5 0 0 1 7 8.5v5.306l2-.666V8.5a.5.5 0 0 1 .128-.334L13.5 3.308V2z" />
 </svg>
 {filterVisible && (
-  <div className="filter-slider">
+  <div
+    className="filter-slider"
+    style={{
+      position: "absolute",
+      top: "150px", // Adjust this value to move the filter slider further down
+      right: "20px",
+      backgroundColor: "#ffffff",
+      border: "1px solid #ddd",
+      borderRadius: "8px",
+      boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
+      padding: "10px",
+      zIndex: 1000,
+      width: "300px",
+      height: "auto",
+    }}
+  >
     <Slider
       range
       min={0}
@@ -279,6 +278,8 @@ const [editedPrice, setEditedPrice] = useState('');
     </button>
   </div>
 )}
+
+
 <svg
   className="filterProductBar"
   onClick={() =>  navigate('/products')} // Toggle filter visibility
@@ -286,9 +287,9 @@ const [editedPrice, setEditedPrice] = useState('');
   width="24"
   height="24"
   style={{
-    position: "absolute",
-    top: "20px",
-    right: "180px",
+    position: "fixed",
+    top: "100px",   
+    right: "140px",
     fill: "#4ed4b7",
     cursor: "pointer",
     transition: "transform 0.3s ease",
@@ -299,18 +300,31 @@ const [editedPrice, setEditedPrice] = useState('');
   <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
 </svg>
 
-{searchVisible && (
-        <div className="search-containerProduct" style={{ position: "absolute", top: "50px", right: "20px" }}>
+{  (
+        <div className="search-containerProduct" style={{ position: "fixed", top: "100px", right: "500px" }}>
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search by product name"
-            style={{ padding: "5px", fontSize: "14px", borderRadius: "4px" }}
+            style={{ padding: "5px 15px", fontSize: "14px", borderRadius: "4px" }}
           />
-          <button onClick={handleSearch} style={{ padding: "5px 10px", cursor: "pointer" }}>
-            Search
-          </button>
+          <svg
+    onClick={handleSearch}
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    fill="#4ed4b7"
+    style={{
+      cursor: "pointer",
+      marginLeft: "10px",
+      
+      transition: "fill 0.3s ease",
+    }}
+    viewBox="0 0 16 16"
+  >
+    <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.099zm-5.442 1.1a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11z" />
+  </svg>
           
         </div>
         
@@ -319,9 +333,9 @@ const [editedPrice, setEditedPrice] = useState('');
   width="24"
   height="24"
   style={{
-    position: "absolute",          // Position it absolutely within its container
-    top: "20px",                  // Adjust vertical position (distance from top)
-    right: "140px",                // Adjust horizontal position (distance from right)
+    position: "fixed",          // Position it absolutely within its container
+    top: "100px",                  // Adjust vertical position (distance from top)
+    right: "100px",                // Adjust horizontal position (distance from right)
     fill: "#4ed4b7",               // Set the icon color
     cursor: "pointer",            // Make it clickable if necessary
     transition: "transform 0.3s ease",  // Add a smooth transition for any transform changes
@@ -336,9 +350,9 @@ const [editedPrice, setEditedPrice] = useState('');
   />
 </svg>
 
-       <h1 className="productsh1"> Available Products</h1>
+       <h1 className="productsh1"> </h1>
       
-      <div style={{  display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "20px", padding: "20px", justifyContent: "center" }}>
+      <div style={{  display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "20px 0px", padding: "20px", justifyContent: "center" }}>
       {(filteredProducts.length > 0 ? filteredProducts : products).map((product) => (
           <div className="cardproduct" key={product._id} >
            <input
@@ -346,7 +360,7 @@ const [editedPrice, setEditedPrice] = useState('');
         accept="image/*"
         onChange={(e) => handleImageUpload(product._id, e.target.files[0])}
         style={{
-          position: "absolute",
+          position: "fixed",
           width: "30%",
           height: "30%",
           top: 0,
@@ -415,7 +429,7 @@ const [editedPrice, setEditedPrice] = useState('');
             <span onClick={() => handleViewDetails(product)}>View Details</span>
              
             </div>
-            
+           
           </div>
     ))}
        
@@ -503,7 +517,9 @@ const [editedPrice, setEditedPrice] = useState('');
     </div>
   </div>
 </div>
+
       )}
+       </div>
     </div>
   );
 }

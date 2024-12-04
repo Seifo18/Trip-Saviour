@@ -1,443 +1,310 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import './AdminFinal.css';
-import AdminNavbar from './adminNavbar'; // Import the Navbar component
-import { Link } from 'react-router-dom';
+import AdminNavigationbar from './AdminNavigationBar';
+import { Container, Row, Col, Card, Alert } from 'react-bootstrap';
+import { Bar } from 'react-chartjs-2';
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  Title,
+  Tooltip,
+  Legend,
+} from 'chart.js';
+
+ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
 const AdminFinalProfile = () => {
-  const [tourGuides, setTourGuides] = useState([]);
-  const [sellers, setSellers] = useState([]);
-  const [advertisers, setAdvertisers] = useState([]);
-  const [currentDocument, setCurrentDocument] = useState(null);
-  const [modalShow, setModalShow] = useState(false);
-  
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [errorMessage, setErrorMessage] = useState(""); // State for error message
-  const [successMessage, setSuccessMessage] = useState(""); // State for success message
-  const [products, setProducts] = useState([]);
-  const buttonColor = '#5ddec2'; // The color of the button in the navbar and modal
-  const hoverColor = '#51c7ad'; // The hover color of the button in the navbar
+  const [stats, setStats] = useState({
+    total: {
+      total: 0,
+      tourists: 0,
+      tourGuides: 0,
+      advertisers: 0,
+      sellers: 0,
+      tourismGoverners: 0,
+    },
+    newThisMonth: {
+      total: 0,
+      tourists: 0,
+      tourGuides: 0,
+      advertisers: 0,
+      sellers: 0,
+      tourismGoverners: 0,
+    },
+  });
+
+  const [salesReport, setSalesReport] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
   useEffect(() => {
-    const fetchData = async () => {
+    const fetchStats = async () => {
       try {
-        const tourGuideResponse = await axios.get('http://localhost:3002/tour_guide');
-        const sellerResponse = await axios.get('http://localhost:3002/sellers');
-        const advertiserResponse = await axios.get('http://localhost:3002/advertisers');
-        const productResponse = await axios.get('http://localhost:3002/products'); // Fetch product data
-  
-        const pendingTourGuides = tourGuideResponse.data.filter(
-          (guide) => !guide.status || guide.status === 'Pending'
-        );
-        const pendingSellers = sellerResponse.data.filter(
-          (seller) => !seller.status || seller.status === 'Pending'
-        );
-        const pendingAdvertisers = advertiserResponse.data.filter(
-          (advertiser) => !advertiser.status || advertiser.status === 'Pending'
-        );
-  
-        setTourGuides(pendingTourGuides);
-        setSellers(pendingSellers);
-        setAdvertisers(pendingAdvertisers);
-        setProducts(productResponse.data); // Store the fetched product data
+        const response = await axios.get('http://localhost:3002/user-counts');
+        setStats(response.data);
       } catch (error) {
-        console.error('Error fetching data:', error);
+        console.error('Error fetching stats:', error);
       }
     };
-    fetchData();
+
+    const fetchSalesReport = async () => {
+      try {
+        const response = await fetch('http://localhost:3002/admin/sales-report');
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || 'Failed to fetch sales report.');
+        }
+
+        setSalesReport(data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchStats();
+    fetchSalesReport();
   }, []);
-  
-// Handle form submission
-const handleSubmit = async (e) => {
-  e.preventDefault();
-  setErrorMessage('');
-  // Example of sending the data to an API
-  try {
-      const response = await axios.post('http://localhost:3002/createTourismGoverner', {
-          username: username,
-          Password: password
-      });
-      console.log('TourismGoverner created:', response);
-      // Clear the input fields after a successful request
-      setUsername('');
-      setPassword('');
-  } catch (error) {
-      // Display error message if request fails
-      if (error.response && error.response.data && error.response.data.message) {
-          setErrorMessage(error.response.data.message);
-      } else {
-          setErrorMessage("An unexpected error occurred.");
-      }
-  }
-};
 
-   // Function to view a document
-   const viewDocument = (filePath) => {
-    setCurrentDocument(filePath);
+  const chartData = {
+    labels: ['Tourists', 'Tour Guides', 'Advertisers', 'Sellers', 'Tourism Governors'],
+    datasets: [
+      {
+        label: 'Users',
+        data: [
+          stats.total.tourists,
+          stats.total.tourGuides,
+          stats.total.advertisers,
+          stats.total.sellers,
+          stats.total.tourismGoverners,
+        ],
+        backgroundColor: [
+          'rgba(93, 222, 194, 0.6)',
+          'rgba(173, 216, 230, 0.6)',
+          'rgba(144, 238, 144, 0.6)',
+          'rgba(255, 182, 193, 0.6)',
+          'rgba(255, 223, 186, 0.6)',
+        ],
+        borderColor: [
+          'rgba(93, 222, 194, 1)',
+          'rgba(173, 216, 230, 1)',
+          'rgba(144, 238, 144, 1)',
+          'rgba(255, 182, 193, 1)',
+          'rgba(255, 223, 186, 1)',
+        ],
+        borderWidth: 1,
+      },
+    ],
   };
 
-  // Function to close document view
-  const closeDocument = () => {
-    setCurrentDocument(null);
+  const chartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      title: { display: true, text: 'User Distribution', font: { size: 14 } },
+    },
+    scales: {
+      x: { grid: { display: false } },
+      y: { grid: { display: false }, beginAtZero: true },
+    },
   };
 
-
-  const acceptApplication = async (username, type) => {
-    try {
-      const endpoint = type === 'Tour Guide'
-        ? 'updateTourGuideStatus'
-        : type === 'Seller'
-        ? 'updateSellerStatus'
-        : 'updateAdvertiserStatus';
-
-      await axios.put(`http://localhost:3002/${endpoint}`, {
-        username,
-        status: 'Accepted',
-      });
-
-      alert('Application accepted');
-      if (type === 'Tour Guide') {
-        setTourGuides((prev) => prev.filter((guide) => guide.username !== username));
-      } else if (type === 'Seller') {
-        setSellers((prev) => prev.filter((seller) => seller.username !== username));
-      } else if (type === 'Advertiser') {
-        setAdvertisers((prev) => prev.filter((advertiser) => advertiser.username !== username));
-      }
-    } catch (error) {
-      console.error('Error accepting application:', error);
-    }
-  };
-
-  const rejectApplication = async (username, type) => {
-    try {
-      const endpoint = type === 'Tour Guide'
-        ? 'updateTourGuideStatus'
-        : type === 'Seller'
-        ? 'updateSellerStatus'
-        : 'updateAdvertiserStatus';
-
-      await axios.put(`http://localhost:3002/${endpoint}`, {
-        username,
-        status: 'Rejected',
-      });
-
-      alert('Application rejected');
-      if (type === 'Tour Guide') {
-        setTourGuides((prev) => prev.filter((guide) => guide.username !== username));
-      } else if (type === 'Seller') {
-        setSellers((prev) => prev.filter((seller) => seller.username !== username));
-      } else if (type === 'Advertiser') {
-        setAdvertisers((prev) => prev.filter((advertiser) => advertiser.username !== username));
-      }
-    } catch (error) {
-      console.error('Error rejecting application:', error);
-    }
-  };
-
-  const renderTable = (data, type) => (
-    <div className="admin-section">
-      <h2 className="admin-title">{type} Applications</h2>
-      <table className="admin-table">
-        <thead>
-          <tr>
-            <th>Username</th>
-            <th>Documents</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((item) => (
-            <tr key={item._id}>
-              <td>{item.username}</td>
-              <td>
-                {type === 'Tour Guide' && (
-                  <>
-                        <button
-                      className="admin-btn"
-                      onClick={() => viewDocument(item.documents?.idProof)}
-                      disabled={!item.documents || !item.documents.idProof}
-                    >
-                      ID 
-                    </button>
-                    <button
-                      className="admin-btn"
-                      onClick={() => viewDocument(item.documents?.certificates)}
-                      disabled={!item.documents || !item.documents.certificates}
-                    >
-                      Certificates
-                    </button>
-                  </>
-                )}
-                {type === 'Seller' && (
-                  <>
-                     <button
-                      className="admin-btn"
-                      onClick={() => viewDocument(item.documents?.idSellerProof)}
-                      disabled={!item.documents || !item.documents.idSellerProof}
-                    >
-                      ID 
-                    </button>
-                    <button
-                      className="admin-btn"
-                      onClick={() => viewDocument(item.documents?.taxationRegisteryCard)}
-                      disabled={!item.documents || !item.documents.taxationRegisteryCard}
-                    >
-                      Taxation Card
-                    </button>
-                  </>
-                )}
-                {type === 'Advertiser' && (
-                  <>
-                   
-                    <button
-                      className="admin-btn"
-                      onClick={() => viewDocument(item.documents?.idAdvertiserProof)}
-                      disabled={!item.documents || !item.documents.idAdvertiserProof}
-                    >
-                      ID
-                    </button>
-                    <button
-                      className="admin-btn"
-                      onClick={() => viewDocument(item.documents?.taxationRegisteryCardAdvertiser)}
-                      disabled={!item.documents || !item.documents.taxationRegisteryCardAdvertiser}
-                    >
-                      Taxation Card 
-                    </button>
-                  </>
-                )}
-              </td>
-              <td>
-                <button
-                  className="admin-btn admin-btn-success"
-                  onClick={() => acceptApplication(item.username, type)}
-                >
-                  Accept
-                </button>
-                <button
-                  className="admin-btn admin-btn-danger"
-                  onClick={() => rejectApplication(item.username, type)}
-                >
-                  Reject
-                </button>
-              </td>
-            </tr>
+  const renderTable = (data, headers) => (
+    <table style={{
+      marginTop: "20px",
+      width: "100%",
+      borderCollapse: "collapse",
+      backgroundColor: "#ffffff",
+      borderRadius: "8px",
+      overflow: "hidden",
+      boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)"
+    }}>
+      <thead style={{ backgroundColor: "#5ddec2", color: "white" }}>
+        <tr>
+          {headers.map((header, idx) => (
+            <th key={idx} style={{
+              border: "1px solid #ddd",
+              padding: "12px",
+              textAlign: "center",
+              fontSize: "16px",
+              fontWeight: "bold"
+            }}>{header}</th>
           ))}
-        </tbody>
-      </table>
-    </div>
-  );
-  const renderProductTable = (data) => (
-    <div className="admin-section">
-      <h2 className="admin-title">Product Inventory</h2>
-      <table className="admin-table">
-        <thead>
-          <tr>
-            <th>Product Name</th>
-            <th>Quantity</th>
-            <th>Sold</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((item) => (
-            <tr key={item._id}>
-              <td>{item.Name}</td>
-              <td>{item.Quantity}</td>
-              <td>{item.Sold}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-  
-  return (
-    <div className="admin-container">
-      {/* Sidebar */}
-      <nav className="main-menu">
-        <ul>
-          <li>
-          <a href="#" onClick={() => setModalShow(true)}> {/* Button to open modal */}
-              <i className="fa fa-home fa-2x"></i>
-              <span className="nav-text">
-                Add Tourism Governor
-              </span>
-            </a>
-          </li>
-          <li className="has-subnav">
-  <Link to="/categories">
-    <i className="fa fa-globe fa-2x"></i>
-    <span className="nav-text">View Categories </span>
-  </Link>
-</li>
-
-          <li className="has-subnav">
-            <a href="/preferences">
-              <i className="fa fa-comments fa-2x"></i>
-              <span className="nav-text">View Preferences</span>
-            </a>
-          </li>
-          <li className="has-subnav">
-            <a href="/admin-complaints">
-              <i className="fa fa-camera-retro fa-2x"></i>
-              <span className="nav-text">View Complaints</span>
-            </a>
-          </li>
-          <li>
-            <a href="/adminsellerproduct">
-              <i className="fa fa-film fa-2x"></i>
-              <span className="nav-text">View Products</span>
-            </a>
-          </li>
-          <li>
-            <a href="/admin-delete-account">
-              <i className="fa fa-book fa-2x"></i>
-              <span className="nav-text">Delete Users</span>
-            </a>
-          </li>
-          <li>
-            <a href="#">
-              <i className="fa fa-cogs fa-2x"></i>
-              <span className="nav-text">Flag Events</span>
-            </a>
-          </li>
-          
-          <li>
-            <a href="/admin-changepassword">
-              <i className="fa fa-info fa-2x"></i>
-              <span className="nav-text">Change Password</span>
-            </a>
-          </li>
-          
-          <li>
-            <a href="/admin-productsales-table">
-              <i className="fa fa-info fa-2x"></i>
-              <span className="nav-text">View Product Sales</span>
-            </a>
-          </li>
-        </ul>
-        <ul className="logout">
-          <li>
-            <a href="#">
-              <i className="fa fa-power-off fa-2x"></i>
-              <span className="nav-text">Logout</span>
-            </a>
-          </li>
-        </ul>
-      </nav>
-
-      <div className="admin-content">
-        <AdminNavbar /> {/* Include Navbar here */}
-        <div className="admin-profile">
-          <h1 className="admin-title">Admin Profile</h1>
-
-          {/* Render tables for each type */}
-        
-          {renderTable(tourGuides, 'Tour Guide')}
-          {renderTable(sellers, 'Seller')}
-          {renderTable(advertisers, 'Advertiser')}
-          
-      {currentDocument && (
-        <div className="admin-modal">
-          <div className="admin-modal-content">
-            <span
-              className="admin-modal-close"
-              onClick={closeDocument}
-            >
-              &times;
-            </span>
-            <iframe
-              src={`http://localhost:3002/${currentDocument}`}
-              className="admin-iframe"
-              title="Document View"
-            />
-          </div>
-        </div>
-      )}
-        </div>
-      </div>
-      {modalShow && (
-        <div
-          className="modal fade show d-flex align-items-center justify-content-center"
-          tabIndex="-1"
-          style={{
-            display: "block",
-            backgroundColor: "rgba(0, 0, 0, 0.5)",
-            zIndex: 1050,
+        </tr>
+      </thead>
+      <tbody>
+        {data.map((row, index) => (
+          <tr key={index} style={{
+            backgroundColor: index % 2 === 0 ? "#f9f9f9" : "#ffffff",
+            transition: "background-color 0.3s"
           }}
-        >
-          <div
-            className="modal-dialog modal-dialog-centered"
-            style={{
-              maxWidth: "30%",
-              width: "80%",
-            }}
-          >
-            <div className="modal-content">
-              <div className="modal-header">
-                <h5 className="modal-title">Add New Tourism Governor</h5>
-                <button
-                  type="button"
-                  className="btn-close"
-                  onClick={() => setModalShow(false)}
-                  aria-label="Close"
-                ></button>
-              </div>
-              <div className="modal-body">
-                {/* Display error message if it exists */}
-                {errorMessage && (
-                  <div className="alert alert-danger" role="alert">
-                    {errorMessage}
-                  </div>
-                )}
-                {successMessage && (
-                  <div className="alert alert-success" role="alert">
-                    {successMessage}
-                  </div>
-                )}
-                <form onSubmit={handleSubmit}>
-                  <div className="form-group mb-3">
-                    <label htmlFor="username">Username</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      id="username"
-                      placeholder="Enter username"
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div className="form-group mb-3">
-                    <label htmlFor="password">Password</label>
-                    <input
-                      type="password"
-                      className="form-control"
-                      id="password"
-                      placeholder="Enter password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div className="d-flex justify-content-end">
-                    <button type="submit" className="btn" 
-                      style={{
-                        backgroundColor: buttonColor,
-                        color: 'white',
-                        border: `2px solid ${buttonColor}`,
-                        padding: '8px 16px',
-                        borderRadius: '5px',
-                      }}
-                    >
-                      Invite
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#e3f2fd"}
+            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = index % 2 === 0 ? "#f9f9f9" : "#ffffff"}>
+            {Object.values(row).map((value, idx) => (
+              <td key={idx} style={{
+                border: "1px solid #ddd",
+                padding: "12px",
+                fontSize: "14px",
+                color: "#333",
+                textAlign: "center"
+              }}>{value}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+
+  return (
+    <div>
+      <AdminNavigationbar />
+      <Container className="mt-4">
+        <h1 className="text-center mb-3">Admin Dashboard</h1>
+
+        {/* Three Cards Section */}
+        <Row className="gy-3">
+          <Col md={4}>
+            <Card className="text-center" style={{ backgroundColor: '#f7fbfc', color: '#007b83', height: '300px' }}>
+              <Card.Body>
+                <Card.Title>Total Users</Card.Title>
+                <Card.Text className="display-6">{stats.total.total}</Card.Text>
+                <ul className="list-unstyled mt-2">
+                  <Row>
+                    <Col xs={6}>
+                      <li style={{ marginBottom: '10px' }}>• Tourists: {stats.total.tourists}</li>
+                      <li style={{ marginBottom: '10px' }}>• Tour Guides: {stats.total.tourGuides}</li>
+                    </Col>
+                    <Col xs={6}>
+                      <li style={{ marginBottom: '10px' }}>• Advertisers: {stats.total.advertisers}</li>
+                      <li style={{ marginBottom: '10px' }}>• Sellers: {stats.total.sellers}</li>
+                      <li style={{ marginBottom: '10px' }}>• Governors: {stats.total.tourismGoverners}</li>
+                    </Col>
+                  </Row>
+                </ul>
+              </Card.Body>
+            </Card>
+          </Col>
+          <Col md={4}>
+            <Card className="text-center" style={{ backgroundColor: '#fff5e6', color: '#ff8c00', height: '300px' }}>
+              <Card.Body>
+                <Card.Title>New Users This Month</Card.Title>
+                <Card.Text className="display-6">{stats.newThisMonth.total}</Card.Text>
+                <ul className="list-unstyled mt-2">
+                  <Row>
+                    <Col xs={6}>
+                      <li style={{ marginBottom: '10px' }}>• Tourists: {stats.newThisMonth.tourists}</li>
+                      <li style={{ marginBottom: '10px' }}>• Tour Guides: {stats.newThisMonth.tourGuides}</li>
+                    </Col>
+                    <Col xs={6}>
+                      <li style={{ marginBottom: '10px' }}>• Advertisers: {stats.newThisMonth.advertisers}</li>
+                      <li style={{ marginBottom: '10px' }}>• Sellers: {stats.newThisMonth.sellers}</li>
+                      <li style={{ marginBottom: '10px' }}>• Governors: {stats.newThisMonth.tourismGoverners}</li>
+                    </Col>
+                  </Row>
+                </ul>
+              </Card.Body>
+            </Card>
+          </Col>
+          <Col md={4}>
+            <Card className="text-center" style={{ backgroundColor: '#f4f7fc', height: '300px' }}>
+              <Card.Body>
+                <Bar data={chartData} options={chartOptions} />
+              </Card.Body>
+            </Card>
+          </Col>
+        </Row>
+
+      {/* Sales Report Section */}
+<div
+  style={{
+    marginTop: "30px", // Reduced margin for a tighter layout
+    padding: "10px", // Reduced padding to decrease height
+    backgroundColor: "#f7fbfc",
+    borderRadius: "8px",
+    boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
+  }}
+>
+  <h2
+    className="text-center"
+    style={{
+      color: "#007b83",
+      fontSize: "24px",
+      fontWeight: "bold",
+      marginBottom: "10px", // Reduced margin for less space below
+    }}
+  >
+    Sales Report
+  </h2>
+  <div
+    style={{
+      textAlign: "center",
+      backgroundColor: "#e3f8f4",
+      padding: "10px", // Reduced padding for a tighter design
+      borderRadius: "8px",
+      fontSize: "18px", // Slightly smaller font
+      fontWeight: "bold",
+      color: "#005f55",
+      marginBottom: "20px", // Reduced margin for less spacing below
+    }}
+  >
+    Total Revenue: ${salesReport?.totalCommission || 0}
+  </div>
+</div>
+
+
+
+        <h5 className="mt-4">Itineraries</h5>
+        {salesReport?.details?.itineraries?.commissionDetails?.length > 0 ? (
+          renderTable(
+            salesReport.details.itineraries.commissionDetails.map(({ name, price, appCommission }, idx) => ({
+              '#': idx + 1,
+              'Itinerary Name': name,
+              'Price': `$${price}`,
+              'App Commission': `$${appCommission}`,
+            })),
+            ['#', 'Itinerary Name', 'Price', 'App Commission']
+          )
+        ) : (
+          <Alert variant="info">No itineraries found.</Alert>
+        )}
+
+        <h5 className="mt-4">Activities</h5>
+        {salesReport?.details?.activities?.commissionDetails?.length > 0 ? (
+          renderTable(
+            salesReport.details.activities.commissionDetails.map(({ name, price, appCommission }, idx) => ({
+              '#': idx + 1,
+              'Activity Name': name,
+              'Price': `$${price}`,
+              'App Commission': `$${appCommission}`,
+            })),
+            ['#', 'Activity Name', 'Price', 'App Commission']
+          )
+        ) : (
+          <Alert variant="info">No activities found.</Alert>
+        )}
+
+        <h5 className="mt-4">Sales from the Gift Shop</h5>
+        {salesReport?.details?.products?.commissionDetails?.length > 0 ? (
+          renderTable(
+            salesReport.details.products.commissionDetails.map(({ name, price, quantity, total }, idx) => ({
+              '#': idx + 1,
+              'Product Name': name,
+              'Price': `$${price}`,
+              'Quantity': quantity,
+              'Total Revenue': `$${total}`,
+            })),
+            ['#', 'Product Name', 'Price', 'Quantity', 'Total Revenue']
+          )
+        ) : (
+          <Alert variant="info">No purchased products found.</Alert>
+        )}
+      </Container>
     </div>
   );
 };

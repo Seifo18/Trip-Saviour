@@ -105,6 +105,9 @@ import AttendedActivities from "./components/TouristAttendedActivities.js"
 import LoginFinal from "./components/LoginFinal.js";
 import ItinerariesGuest2 from "./components/ItinerariesGuest2.js";
 import ProductAdminSellerPage from "./components/ProductAdminSellerPage.js";
+import AdvertiserDocument from "./components/AdvertiserViewDocument.js";
+import CreatePromoCode from './components/CreatePromoCode'; // Import the new component
+
 ///////////////////////////////////////////////////////////////////////////////////////////
 import TouristPurchases from "./components/TouristPurchases";
 import TouristProfile2 from "./components/Profile/ViewProfile";
@@ -132,10 +135,11 @@ import TouristReportA from "./components/TotalusersAdv.js";
 import TourGuideReport from "./components/TotalusersIti.js";
 import SalesReportS from "./components/RevReportS.js"
 import SalesReport from "./components/SalesReport.js";
+import SellerQuantitySales from "./components/SellerSalesTable.js";
 // Inside your routes
-
 import AdminProductPage from "./components/AdminSalesTable.js"
-
+import TourGuideDocument from "./components/TourGuideDocuments.js"
+import SellerViewDocument from "./components/SellerViewDocument.js";
 
 import Orders from "./components/TouristOrderr.js" ;
 
@@ -185,10 +189,14 @@ const App = () => {
           path="/read-tour-guide-profile"
           element={<ReadTourGuideProfile />}
         />
+        <Route path="/create-promo-code" element={<CreatePromoCode />} />
         <Route
           path="/update-tour-guide-profile"
           element={<UpdateTourGuideProfile />}
         />
+        <Route path="/adv-viewdocuments" element={<AdvertiserDocument/>} />
+          <Route path="/seller-viewdocuments" element={<SellerViewDocument/>} />
+           <Route path="/tourguide-viewdocuments" element={<TourGuideDocument />} />
         <Route path="/admin-productsales-table" element={<AdminProductPage />} />
         <Route path="/create-itinerary" element={<CreateItinerary />} />
         <Route path="/read-itinerary" element={<ReadItinerary />} />
@@ -372,7 +380,8 @@ const App = () => {
         <Route path="/book-transportation" element={<BookTransportation />} />
         <Route path="/attended-activites" element={<AttendedActivities />} />
         <Route path="/login-final" element={<LoginFinal />} />
-
+       
+        <Route path="/seller-productsales-table" element={<SellerQuantitySales />} />
         <Route path="/cart" element={<Cart />} />
         <Route path="/wishlist" element={<Wishlist />} />
         <Route path="/product-tourist-page" element={<ProductTouristPage/>}/>

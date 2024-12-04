@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const nodemailer = require('nodemailer');
 const crypto = require('crypto');
@@ -9,10 +10,10 @@ const otpStore = {};
 
 // Configure nodemailer
 const transporter = nodemailer.createTransport({
-  service: 'gmail', // Replace with your email provider
+  service: 'gmail',
   auth: {
-    user: 'bopw2003@gmail.com', // Your email
-    pass: 'fqbngjuzpeoaehaz', // Your email password or app-specific password
+    user: process.env.EMAIL_USER,  // Email from environment variable
+    pass: process.env.EMAIL_PASS,  // App-specific password from environment variable
   },
 });
 
@@ -20,8 +21,10 @@ const transporter = nodemailer.createTransport({
 router.post('/send-otp', async (req, res) => {
   const { email } = req.body;
 
-  if (!email) {
-    return res.status(400).json({ success: false, message: 'Email is required.' });
+  // Validate email format
+  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  if (!email || !emailRegex.test(email)) {
+    return res.status(400).json({ success: false, message: 'Invalid email format.' });
   }
 
   // Generate a random 4-digit OTP
@@ -36,7 +39,7 @@ router.post('/send-otp', async (req, res) => {
   try {
     // Send the OTP via email
     await transporter.sendMail({
-      from: '"Trip Saviour" <bopw2003@gmail.com>', // Sender address
+      from: `"Trip Saviour" <${process.env.EMAIL_USER}>`, // Sender address
       to: email, // Recipient's email
       subject: 'Your OTP Code', // Subject line
       text: `Your OTP is ${otp}. It is valid for 5 minutes.`, // Plain text body
@@ -45,6 +48,9 @@ router.post('/send-otp', async (req, res) => {
     res.status(200).json({ success: true, message: 'OTP sent to email.' });
   } catch (error) {
     console.error('Error sending email:', error);
+    if (error.code === 'EAUTH') {
+      return res.status(500).json({ success: false, message: 'Authentication error with email provider.' });
+    }
     res.status(500).json({ success: false, message: 'Failed to send OTP.' });
   }
 });
@@ -54,7 +60,7 @@ router.post('/verify-otp', (req, res) => {
   const { email, otp } = req.body;
 
   if (!email || !otp) {
-    return res.status(400).json({ success: false, message: 'Email and OTP are required.' });
+    return res.status(400).json({ success: false, message: 'Both email and OTP are required.' });
   }
 
   // Check if the OTP exists and has not expired
@@ -76,5 +82,14 @@ router.post('/verify-otp', (req, res) => {
   delete otpStore[email]; // Clean up after successful verification
   res.status(200).json({ success: true, message: 'OTP verified successfully.' });
 });
+
+// Set up a cleanup interval to remove expired OTPs every minute
+setInterval(() => {
+  for (const email in otpStore) {
+    if (otpStore[email].expiresAt < Date.now()) {
+      delete otpStore[email]; // Remove expired OTP
+    }
+  }
+}, 60 * 1000); // Run every minute
 
 module.exports = router;

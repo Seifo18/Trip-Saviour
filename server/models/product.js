@@ -47,8 +47,6 @@ const productSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
   },
-  date: { type: Date, required: true }, 
-
   },
   { timestamps: true }
 );

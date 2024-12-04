@@ -254,12 +254,23 @@ const LoginModal = () => {
             </div>
             {error && <div className="alert alert-danger">{error}</div>}
             <button type="submit" style={styles.submitButton}>Login</button>
+            <p style={styles.forgotPassword}>
+  <a
+    href="#"
+    onClick={() => navigate('/forgot-password')}
+    style={styles.link}
+    onMouseEnter={(e) => e.target.style.textDecoration = 'underline'}
+    onMouseLeave={(e) => e.target.style.textDecoration = 'none'}
+  >
+    Forgot Password?
+  </a>
+</p>
           </form>
         )}
       </div>
     </div>
   );
-//=======
+
       return (
         <div style={styles.container}>
           <h1 className="title text-start mb-4" style={styles.header}>Login</h1>
@@ -310,15 +321,7 @@ const LoginModal = () => {
                 <button type="submit" style={styles.submitButton}>Login</button>
       
                 {/* Forgot Password Link */}
-                <p style={styles.forgotPassword}>
-                  <a
-                    href="#"
-                    onClick={() => navigate('/forgot-password')}
-                    style={styles.link}
-                  >
-                    Forgot Password?
-                  </a>
-                </p>
+                
               </form>
             )}
           </div>
@@ -398,15 +401,15 @@ const styles = {
   forgotPassword: {
     textAlign: 'center',
     marginTop: '10px',
+    color: '#5ddec2',  // Set the color to #5ddec2
   },
   link: {
-    color: '#FFFFF', // White color
     textDecoration: 'none',
     fontWeight: 'bold',
+    color: '#A0522D', // Set the initial color of the link to #5ddec2
   },
-  
   linkHover: {
-    textDecoration: 'underline',
+    textDecoration: 'underline', // Underline on hover
   },
 };
 
