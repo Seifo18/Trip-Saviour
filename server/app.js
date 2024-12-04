@@ -2767,6 +2767,7 @@ app.post('/tourist/purchase', async (req, res) => {
     await tourist.save();
 
     const seller = await SellerModel.findById(product.sellerId) ;
+    const admins = await adminModel.find() ;
 
     if (product.Quantity === 0) {
       const transporter = nodemailer.createTransport({
@@ -2777,15 +2778,32 @@ app.post('/tourist/purchase', async (req, res) => {
         },
       });
 
+      const adminEmails = admins.map(admin => admin.email);
+
+      const mailOptionsForAdmins = {
+        from: process.env.EMAIL_USER,
+        to: adminEmails.join(','), // Join emails into a comma-separated string
+        subject: `Admin Alert: Product "${product.Name}" is out of stock`,
+        text: `Dear Admins,\n\nThe product "${product.Name}" is now out of stock. Please coordinate with the seller (${seller.name}, ${seller.email}) to restock it as soon as possible.\n\nRegards,\nYour Store Team`,
+      };
+
       const mailOptions = {
         from: process.env.EMAIL_USER,
         to: seller.email, // Assuming `sellerEmail` is part of the Product model
         subject: `Stock Alert: ${product.Name} is out of stock`,
-        text: `Dear ${seller.name}, \n\nThe product "${product.Name}" is now out of stock. Please restock it as soon as possible.\n\nRegards,\nYour Store Team`,
-      };
+        html: `
+        <p style="color: #333333; font-size: 16px;">Dear <strong>${seller.name}</strong>,</p>
+        <p style="color: #ff0000;">The product "<strong>${product.Name}</strong>" is now out of stock.</p>
+        <p>Please restock it as soon as possible.</p>
+        <p style="color: #333333;">Regards,</p>
+        <p style="color: #333333;">Your Store Team</p>
+      `,      };
 
       await transporter.sendMail(mailOptions);
       console.log('Stock alert email sent to seller.');
+
+      await transporter.sendMail(mailOptionsForAdmins);
+      console.log('Emails sent to admins successfully.')
     }
     return res.status(200).json({ message: "Purchase successful", product, purchasedItems: tourist.purchasedItems });
 
@@ -4654,7 +4672,6 @@ app.get("/tour-guide-report/:username", async (req, res) => {
     res.status(500).json({ message: "Failed to fetch tour guide report." });
   }
 });
-
 
 app.use('/api', otpRoutes);
 
