@@ -13,7 +13,7 @@ const HistoricalPlaceSchema = new mongoose.Schema(
     name: { type: String, default: "placeholder" }, //should be unique
     description: { type: String, default: "placeholder" },
     location: { type: String, default: "placeholder" },
-    // historicalSignificance: { type: String, default: "placeholder" }, // Information on the history of the place
+    historicalSignificance: { type: String, default: "very important" }, // Information on the history of the place
     // established: { type: Date }, // Date when the historical site was established
     entryFeeForeign: { type: Number, default: 250 },
     entryFeeNative: { type: Number, default: 200 },

@@ -1,22 +1,30 @@
-import React, { useState } from 'react';
-import axios from 'axios';
+import React, { useState } from "react";
+import axios from "axios";
 
 function CreateHistoricalPlace() {
   const [formData, setFormData] = useState({
-    name: '',
-    description: '',
-    location: '',
+    name: "",
+    description: "",
+    location: "",
     entryFeeForeign: 250,
     entryFeeNative: 200,
     entryFeeStudent: 150,
-    openingHours: '',
-    category: '',
+    openingHours: "",
+    category: "",
     pictures: [],
-    governorUsername: '',
   });
 
-  const [pictureUrl, setPictureUrl] = useState('');
-  const [message, setMessage] = useState('');
+  const [pictureUrl, setPictureUrl] = useState("");
+  const [message, setMessage] = useState("");
+  const user = JSON.parse(localStorage.getItem("user"));
+  const username = user ? user.username : null;
+
+  if (!username) {
+    alert(
+      "You must be logged in to do ay haga bs how r u here lw msh logged in."
+    );
+    return;
+  }
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -25,60 +33,62 @@ function CreateHistoricalPlace() {
 
   const handleAddPictureUrl = () => {
     if (pictureUrl.trim()) {
-      const urls = pictureUrl.split(',').map((url) => url.trim());
+      const urls = pictureUrl.split(",").map((url) => url.trim());
       setFormData({ ...formData, pictures: [...formData.pictures, ...urls] });
-      setPictureUrl('');
+      setPictureUrl("");
     }
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
     axios
-      .post('http://localhost:3002/tourismGovernor/createHistoricalPlace', formData)
+      .post("http://localhost:3002/tourismGovernor/createHistoricalPlace", {
+        ...formData,
+        governorUsername: username,
+      })
       .then((response) => {
         if (response.status === 200) {
-          setMessage('Historical place created successfully!');
+          setMessage("Historical place created successfully!");
           setFormData({
-            name: '',
-            description: '',
-            location: '',
+            name: "",
+            description: "",
+            location: "",
             entryFeeForeign: 250,
             entryFeeNative: 200,
             entryFeeStudent: 150,
-            openingHours: '',
-            category: '',
+            openingHours: "",
+            category: "",
             pictures: [],
-            governorUsername: '',
           });
         } else {
-          setMessage('Failed to create historical place.');
+          setMessage("Failed to create historical place.");
         }
       })
       .catch((error) => {
-        setMessage('Error occurred while creating historical place.');
+        setMessage("Error occurred while creating historical place.");
         console.error(error);
       });
   };
 
   const inputStyle = {
-    borderColor: '#5ddec2',
-    borderWidth: '2px',
-    borderRadius: '8px',
-    padding: '10px',
-    width: '100%',
-    marginBottom: '20px',
+    borderColor: "#5ddec2",
+    borderWidth: "2px",
+    borderRadius: "8px",
+    padding: "10px",
+    width: "100%",
+    marginBottom: "20px",
   };
 
   const buttonStyle = {
-    backgroundColor: '#5ddec2',
-    borderColor: '#5ddec2',
-    padding: '12px 30px',
-    fontSize: '16px',
-    color: '#fff',
-    borderRadius: '8px',
-    cursor: 'pointer',
-    width: '50%',
-    textAlign: 'center',
+    backgroundColor: "#5ddec2",
+    borderColor: "#5ddec2",
+    padding: "12px 30px",
+    fontSize: "16px",
+    color: "#fff",
+    borderRadius: "8px",
+    cursor: "pointer",
+    width: "50%",
+    textAlign: "center",
   };
 
   return (
@@ -180,18 +190,7 @@ function CreateHistoricalPlace() {
                   <option value="Castle">Castle</option>
                 </select>
               </div>
-              <div className="form-group">
-                <label>Governor Username</label>
-                <input
-                  type="text"
-                  name="governorUsername"
-                  value={formData.governorUsername}
-                  onChange={handleInputChange}
-                  placeholder="Enter your username"
-                  required
-                  style={inputStyle}
-                />
-              </div>
+              <div className="form-group"></div>
               <div className="form-group">
                 <label>Picture URLs (comma-separated)</label>
                 <input
@@ -201,7 +200,6 @@ function CreateHistoricalPlace() {
                   placeholder="Enter picture URLs"
                   style={inputStyle}
                 />
-                
               </div>
               <div className="form-group text-center">
                 <button type="submit" style={buttonStyle}>

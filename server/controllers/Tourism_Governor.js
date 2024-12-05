@@ -1,4 +1,5 @@
 const HistoricalPlaceSchema = require("../models/HistoricalPlace.js");
+const HistoricalPlaceTagsSchema = require("../models/HistoricalPlaceTags.js");
 // fl frontend el user hy7ot name el hta el 3ayz y3mlha
 // tag gdeed wyktb type w period whna n7otaha f json form
 // wnsend it as a put request 3shan update
@@ -14,6 +15,17 @@ const createTags = async (req, res) => {
     res.status(200).json(updated);
   } catch (err) {
     res.status(500).json(err);
+  }
+};
+const createTagsForHistoricalPlaces = async (req, res) => {
+  try {
+    const newTag = new HistoricalPlaceTagsSchema(req.body);
+    const savedtag = await newTag.save();
+  } catch (err) {
+    console.error("Error occurred while saving:", err); // Log the error details
+    res
+      .status(500)
+      .json({ message: "Internal Server Error", error: err.message });
   }
 };
 const createHistoricalPlace = async (req, res) => {
@@ -112,6 +124,7 @@ const getHistoricalPlacesByGovernorUsername = async (req, res) => {
 };
 
 module.exports = {
+  createTagsForHistoricalPlaces,
   createTags,
   createHistoricalPlace,
   updateHistoricalPlace,
