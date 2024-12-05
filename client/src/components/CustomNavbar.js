@@ -3,7 +3,7 @@ import logo from "../images/logo.jpg";
 
 function CustomNavbar({ handleSignup, handleLogin }) {
 return (
-    <nav className="container-fluid navbar navbar-expand-lg navbar-light bg-white">
+    <nav className="container-fluid shadow-sm navbar navbar-expand-lg navbar-light bg-white">
             <a className="navbar-brand ms- fs-3" href="/" style={{color: '#9095A1'}}>
                     <img  alt="Logo" className="logo"/>
             </a>
@@ -11,18 +11,18 @@ return (
                     <span className="navbar-toggler-icon"></span>
             </button>
             <div className="collapse navbar-collapse ms-1 mb-lg-0 mb-4 mt-lg-0 mt-4" id="navbarNav">
-                    <ul className="navbar-nav fs-5 ms-0">
+                    <ul className="navbar-nav ms-0" style={{fontSize: '18px'}}>
                             <li className="nav-item">
-                                    <a className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3" style={{color: '#9095A1'}}>Home</a>
+                                    <a className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3" >Home</a>
                             </li>
                             <li className="nav-item">
-                            <a className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3" href="#intro-section" style={{color: '#9095A1'}}>Itineraries</a>
+                            <a className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3" href="#intro-section" >Itineraries</a>
                             </li>
                             <li className="nav-item">
-                                    <a className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"  href="#activities-section" style={{color: '#9095A1'}} >Activities</a>
+                                    <a className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"  href="#activities-section" >Activities</a>
                             </li>
                             <li className="nav-item">
-                                    <a className="nav-link navbar-link me-lg-3 ms-lg-0 ms-3"  href="#historical-section" style={{color: '#9095A1'}} >Historical Places</a>
+                                    <a className="nav-link navbar-link me-lg-3 ms-lg-0 ms-3"  href="#historical-section" >Historical Places</a>
                             </li>
                     </ul>
                     <div className="d-flex ms-auto">

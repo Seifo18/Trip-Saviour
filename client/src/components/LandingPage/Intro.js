@@ -15,6 +15,7 @@ const Intro = () => {
 
   const handleSignup = () => {
     setShowSignup(true);
+    setShowLogin(false);
   };
 
   const closeSignup = () => {
@@ -23,6 +24,7 @@ const Intro = () => {
 
   const handleLogin = () => {
     setShowLogin(true);
+    setShowSignup(false);
     //navigate('/select-role');
   };
 

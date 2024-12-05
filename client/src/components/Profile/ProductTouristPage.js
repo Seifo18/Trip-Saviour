@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import "../styles/ProductStyle.css";
+import "../../styles/ProductStyle.css";
 import Slider from 'rc-slider';
 import { useNavigate } from 'react-router-dom';
 import 'rc-slider/assets/index.css'; // Import default styles for rc-slider
+import TouristNavbar from "./TouristNavbar";
+
 function ProductTouristPage() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -165,11 +167,13 @@ const [wishlist, setWishlist] = useState({});
   if (error) return <div>{error}</div>;
 
   return (
-   
+    <>
+      <TouristNavbar />
     <div>
+      <div className="d-flex flex-row justify-content-end">
       <svg  xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" onClick={handleSort}  class="bi bi-sort-down" viewBox="0 0 16 16 "
      style={{
-        position: "absolute",            // Same position as the search icon
+                 // Same position as the search icon
         top: "20px",                    // Adjust vertical position (distance from top)
         right: "60px",                 // Adjust horizontal position (distance from right)
         fill: "#4ed4b7",                // Same color as search icon
@@ -187,7 +191,7 @@ const [wishlist, setWishlist] = useState({});
   width="24"
   height="24"
   style={{
-    position: "absolute",           // Position it absolutely within its container
+          // Position it absolutely within its container
     top: "20px",                   // Adjust vertical position (distance from top)
     right: "100px",                 // Adjust horizontal position (distance from right)
     fill: "#4ed4b7",               // Set the icon color
@@ -206,7 +210,6 @@ const [wishlist, setWishlist] = useState({});
   width="24"
   height="24"
   style={{
-    position: "absolute",
     top: "20px",
     right: "20px",
     fill: "#4ed4b7",
@@ -239,15 +242,7 @@ const [wishlist, setWishlist] = useState({});
           height: 20,
           width: 20,
           marginTop: -8,
-        },
-        {
-          backgroundColor: "#5ddec2",
-          border: "none",
-          boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
-          height: 20,
-          width: 20,
-          marginTop: -8,
-        },
+        }
       ]}
     />
     <div className="d-flex justify-content-between mt-3 text-sm text-gray-600">
@@ -284,7 +279,7 @@ const [wishlist, setWishlist] = useState({});
           </button>
         </div>
       )}
-
+</div>
        <h1 className="productsh1"> Available Products</h1>
       
       <div style={{  display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "20px", padding: "20px", justifyContent: "center" }}>
@@ -387,6 +382,7 @@ const [wishlist, setWishlist] = useState({});
 </div>
       )}
     </div>
+    </>
   );
 }
 
