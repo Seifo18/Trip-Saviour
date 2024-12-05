@@ -2,13 +2,15 @@
 .cardproduct {
     width: 240px; /* Increased width for a balanced layout */
     height: 320px; /* Adjusted height for uniformity */
-    padding: 1em;
+    padding: 0.5em;
     background: #fbfeff;
     border-radius: 0px;
     position: relative;
     overflow: hidden;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.06);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
+    margin-left: 35px;
+   
 }
 
 .cardproduct:hover {
@@ -217,7 +219,7 @@
   }
   
   .close-icon {
-    position: absolute;
+    position: fixed;
     top: 10px;
     right: 10px;
     
@@ -279,14 +281,16 @@
     font-weight: bold;            /* Make the text bold */
     color: #2C3E50;               /* Dark color for the text */
     text-align: center;           /* Center the title */
-    margin-top: 20px;             /* Add some space above */
-    margin-bottom: 20px;          /* Add some space below */
+    margin-top: 180px; 
+                /* Add some space above */
+    margin-bottom: 40px;          /* Add some space below */
     font-family: 'Arial', sans-serif; /* Choose a modern font */
-    letter-spacing: 2px;          /* Add some spacing between letters */
+    letter-spacing: 2px;  
+    margin:"90px auto";        /* Add some spacing between letters */
   }
   
   .search-containerProduct {
-    position: absolute;
+    position: fixed;
     top: 50px;
     right: 20px;
     background-color: #ffffff; /* White background */
@@ -297,23 +301,24 @@
     display: flex; /* Flexbox for alignment */
     gap: 10px; /* Space between input and button */
     z-index: 1000; /* Ensure it stays on top */
-  }
-  
-  .search-containerProduct input {
+    width: 400px; /* Increased width for the entire container */
+}
+
+.search-containerProduct input {
     flex: 1; /* Input takes all available space */
-    padding: 8px 12px; /* Inner padding for input */
+    padding: 10px 14px; /* Increased padding inside input */
     font-size: 14px; /* Font size for better readability */
     border: 1px solid #ccc; /* Light gray border */
     border-radius: 4px; /* Rounded corners for input */
     outline: none; /* Remove default outline */
     transition: border-color 0.3s; /* Smooth border transition */
-  }
-  
-  .search-containerProduct input:focus {
+}
+
+.search-containerProduct input:focus {
     border-color: #4ed4b7; /* Green border on focus */
-  }
-  
-  .search-containerProduct button {
+}
+
+.search-containerProduct button {
     background-color: #4ed4b7; /* Green background */
     color: #fff; /* White text */
     border: none; /* Remove border */
@@ -322,15 +327,16 @@
     font-size: 14px; /* Font size for readability */
     cursor: pointer; /* Pointer cursor for hover */
     transition: background-color 0.3s; /* Smooth hover effect */
-  }
-  
-  .search-containerProduct button:hover {
+}
+
+.search-containerProduct button:hover {
     background-color: #3aa98b; /* Darker green on hover */
-  }
-  
-  .search-containerProduct button:active {
+}
+
+.search-containerProduct button:active {
     background-color: #358474; /* Even darker green on click */
-  }
+}
+
   .filter-slider {
     position: absolute;
     top: 70px;

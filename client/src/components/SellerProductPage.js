@@ -203,24 +203,71 @@ const [viewData, setViewData] = useState(false);
 
      
       {viewData && (
-        <table style={{ marginTop: "80px", width: "100%", borderCollapse: "collapse" }}>
-          <thead>
+        <table style={{
+          marginTop: "80px",
+          width: "100%",
+          borderCollapse: "collapse",
+          backgroundColor: "#fff",
+          borderRadius: "8px",
+          overflow: "hidden",
+          boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)"
+        }}>
+          <thead style={{ backgroundColor: "#4CAF50", color: "white" }}>
             <tr>
-              <th style={{ border: "1px solid #ddd", padding: "8px" }}>Product Name</th>
-              <th style={{ border: "1px solid #ddd", padding: "8px" }}>Quantity</th>
-              <th style={{ border: "1px solid #ddd", padding: "8px" }}>Sales</th>
+              <th style={{
+                border: "1px solid #ddd",
+                padding: "12px",
+                textAlign: "left",
+                fontSize: "16px"
+              }}>Product Name</th>
+              <th style={{
+                border: "1px solid #ddd",
+                padding: "12px",
+                textAlign: "left",
+                fontSize: "16px"
+              }}>Quantity</th>
+              <th style={{
+                border: "1px solid #ddd",
+                padding: "12px",
+                textAlign: "left",
+                fontSize: "16px"
+              }}>Sales</th>
             </tr>
           </thead>
           <tbody>
             {products.map((product) => (
-              <tr key={product._id}>
-                <td style={{ border: "1px solid #ddd", padding: "8px" }}>{product.Name}</td>
-                <td style={{ border: "1px solid #ddd", padding: "8px" }}>{product.Quantity}</td>
-                <td style={{ border: "1px solid #ddd", padding: "8px" }}>{product.Sold}</td>
+              <tr key={product._id} style={{
+                backgroundColor: "#f9f9f9",
+                transition: "background-color 0.2s"
+              }}
+              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#f1f1f1"}
+              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "#f9f9f9"}
+              >
+                <td style={{
+                  border: "1px solid #ddd",
+                  padding: "12px",
+                  fontSize: "14px",
+                  color: "#333"
+                }}>{product.Name}</td>
+                <td style={{
+                  border: "1px solid #ddd",
+                  padding: "12px",
+                  fontSize: "14px",
+                  color: "#333",
+                  textAlign: "center"
+                }}>{product.Quantity}</td>
+                <td style={{
+                  border: "1px solid #ddd",
+                  padding: "12px",
+                  fontSize: "14px",
+                  color: "#333",
+                  textAlign: "center"
+                }}>{product.Sold}</td>
               </tr>
             ))}
           </tbody>
         </table>
+        
          )}
       <svg
   className="searchProductBar"

@@ -69,6 +69,8 @@ const TouristSchema = new mongoose.Schema(
       },
     ],
 
+    preferences: [{ type: mongoose.Schema.Types.ObjectId, ref: "Preference" }],
+
     attendedActivities: [
       { type: mongoose.Schema.Types.ObjectId, ref: "Activity" },
     ],

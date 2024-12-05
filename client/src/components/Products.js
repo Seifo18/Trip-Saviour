@@ -12,7 +12,7 @@ function Products() {
         Reviews: '',
         Price: '',
         Quantity: '',
-        Picture: ''
+       
     });
 
     const handleInputChange = (e) => {
@@ -20,25 +20,27 @@ function Products() {
         setNewProduct({ ...newProduct, [name]: value });
     };
 
-    const handleCreateProduct = () => {
-        axios.post('http://localhost:3002/createProduct', newProduct)
-            .then(response => {
-                setProducts([...products, response.data]);
-                setNewProduct({
-                    Name: '',
-                    Description: '',
-                    sellerUsername: '', 
-                    Ratings: '',
-                    Reviews: '',
-                    Price: '',
-                    Quantity: '',
-                    Picture: ''
-                });
-            })
-            .catch(error => {
-                console.error('There was an error creating the product!', error);
-            });
-    };
+    const handleCreateProduct = async () => {
+        try {
+          const response = await axios.post("http://localhost:3002/createProduct", newProduct);
+          console.log("Product created successfully:", response.data);
+          setProducts([...products, response.data]);
+          setNewProduct({
+            Name: "",
+            Description: "",
+            sellerUsername: "",
+            Ratings: "",
+            Reviews: "",
+            Price: "",
+            Quantity: "",
+          
+          });
+        } catch (error) {
+          console.error("Error creating product:", error);
+          alert("Failed to create product. Please try again.");
+        }
+      };
+      
 
     const inputStyle = {
         borderColor: '#5ddec2',
@@ -62,7 +64,7 @@ function Products() {
     };
 
     return (
-        <div className='container'>
+        <div className='container'  >
             <div className='row'>
                 <div className='col-lg-8 offset-lg-2 col-md-10 offset-md-1'>
                     <div className='card shadow-sm mt-5 p-4'>
@@ -141,19 +143,7 @@ function Products() {
                                     style={inputStyle}
                                 />
                             </div>
-                            <div className='form-group'>
-                                <label htmlFor='Picture'>Product Image URL</label>
-                                <input
-                                    type='text'
-                                    className='form-control'
-                                    id='Picture'
-                                    name='Picture'
-                                    placeholder='Enter product image URL'
-                                    value={newProduct.Picture}
-                                    onChange={handleInputChange}
-                                    style={inputStyle}
-                                />
-                            </div>
+                           
                             <div className='form-group text-center'>
                                 <button type='submit' style={buttonStyle}>
                                     Create Product

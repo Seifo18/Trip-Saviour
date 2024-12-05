@@ -2823,6 +2823,7 @@ app.post("/tourist/purchase", async (req, res) => {
     await tourist.save();
 
     const seller = await SellerModel.findById(product.sellerId);
+    const admins = await adminModel.find();
 
     if (product.Quantity === 0) {
       const transporter = nodemailer.createTransport({
@@ -2833,15 +2834,33 @@ app.post("/tourist/purchase", async (req, res) => {
         },
       });
 
+      const adminEmails = admins.map((admin) => admin.email);
+
+      const mailOptionsForAdmins = {
+        from: process.env.EMAIL_USER,
+        to: adminEmails.join(","), // Join emails into a comma-separated string
+        subject: `Admin Alert: Product "${product.Name}" is out of stock`,
+        text: `Dear Admins,\n\nThe product "${product.Name}" is now out of stock. Please coordinate with the seller (${seller.name}, ${seller.email}) to restock it as soon as possible.\n\nRegards,\nYour Store Team`,
+      };
+
       const mailOptions = {
         from: process.env.EMAIL_USER,
         to: seller.email, // Assuming `sellerEmail` is part of the Product model
         subject: `Stock Alert: ${product.Name} is out of stock`,
-        text: `Dear ${seller.name}, \n\nThe product "${product.Name}" is now out of stock. Please restock it as soon as possible.\n\nRegards,\nYour Store Team`,
+        html: `
+        <p style="color: #333333; font-size: 16px;">Dear <strong>${seller.name}</strong>,</p>
+        <p style="color: #ff0000;">The product "<strong>${product.Name}</strong>" is now out of stock.</p>
+        <p>Please restock it as soon as possible.</p>
+        <p style="color: #333333;">Regards,</p>
+        <p style="color: #333333;">Your Store Team</p>
+      `,
       };
 
       await transporter.sendMail(mailOptions);
       console.log("Stock alert email sent to seller.");
+
+      await transporter.sendMail(mailOptionsForAdmins);
+      console.log("Emails sent to admins successfully.");
     }
     return res.status(200).json({
       message: "Purchase successful",
@@ -3636,10 +3655,67 @@ app.get("/Requests", async (req, res) => {
   }
 });
 
-app.put("/Requests/status", async (req, res) => {
-  const { Username, status } = req.body; // Expect 'Username'
+// DELETE ACCOUNT FUNCTION
+const deleteAccount2 = async (username) => {
+  if (!username || typeof username !== "string") {
+    throw new Error("Invalid or missing username.");
+  }
 
-  // Validation
+  try {
+    const models = [
+      {
+        name: "Seller",
+        model: SellerModel,
+        cleanup: async () => {
+          await productModel.deleteMany({ sellerUsername: username });
+        },
+      },
+      {
+        name: "Tour Guide",
+        model: TourGuideModel,
+        cleanup: async () => {
+          await ItineraryModel.deleteMany({ tourGuideName: username });
+        },
+      },
+      {
+        name: "Tourism Governor",
+        model: tourismGovernerModel,
+        cleanup: async () => {
+          await placeModel.deleteMany({ governorUsername: username });
+        },
+      },
+      {
+        name: "Advertiser",
+        model: AdvertiserModel,
+        cleanup: async () => {
+          await ActivityModel.deleteMany({ advertiserUsername: username });
+        },
+      },
+      {
+        name: "Guest",
+        model: TouristModel,
+        cleanup: async () => {}, // No additional cleanup for guests
+      },
+    ];
+
+    for (const { name, model, cleanup } of models) {
+      const user = await model.findOneAndDelete({ username });
+      if (user) {
+        await cleanup(); // Perform associated cleanup tasks
+        return `${name} account and associated data deleted successfully.`;
+      }
+    }
+
+    return "User not found in any category.";
+  } catch (error) {
+    console.error("Error deleting account:", error);
+    throw new Error("An error occurred while deleting the account.");
+  }
+};
+
+app.put("/Requests/status", async (req, res) => {
+  const { Username, status } = req.body;
+
   if (!Username || typeof Username !== "string") {
     return res.status(400).json({ message: "Invalid or missing Username." });
   }
@@ -3651,7 +3727,7 @@ app.put("/Requests/status", async (req, res) => {
   try {
     const request = await AccountDeletionRequest.findOneAndUpdate(
       {
-        Username: { $regex: new RegExp(`^${Username}$`, "i") }, // Case-insensitive match
+        Username: { $regex: new RegExp(`^${Username}$`, "i") },
         status: "pending",
       },
       { status, responseDate: new Date() },
@@ -3664,10 +3740,14 @@ app.put("/Requests/status", async (req, res) => {
         .json({ message: "Request not found or already processed." });
     }
 
-    res.status(200).json({
-      message: "Request status updated successfully.",
-      request,
-    });
+    if (status === "accepted") {
+      const deleteMessage = await deleteAccount2(Username);
+      return res.status(200).json({
+        message: `Request accepted. ${deleteMessage}`,
+      });
+    }
+
+    res.status(200).json({ message: `Request ${status} successfully.` });
   } catch (error) {
     console.error("Error updating request status:", error);
     res.status(500).json({ message: "Failed to update the request status." });
@@ -4892,6 +4972,13 @@ app.get("/tour-guide-report/:username", async (req, res) => {
 });
 
 app.use("/api", otpRoutes);
+
+const promoCodeController = require("./controllers/PromoCodeController");
+// Route to create a promo code
+app.post("/api/promo-code", promoCodeController.createPromoCode);
+
+// Route to create a promo code
+app.post("/api/promo-code", promoCodeController.createPromoCode);
 
 app.post("/checkout-cart-with-card", async (req, res) => {
   console.log(req.body);

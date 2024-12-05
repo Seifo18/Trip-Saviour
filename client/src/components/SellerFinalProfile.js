@@ -6,6 +6,8 @@ import defaultProfileImage from "../images/no-profile-picture-icon.jpeg";
 import { FaFacebook, FaInstagram } from "react-icons/fa";
 import { BsPersonSquare } from "react-icons/bs"; // Add this import
 import { Link } from "react-router-dom";
+import SellerNavigationBar from "./SellerNavBar";
+
 import axios from "axios";
 const SellerFinalProfile = () => {
   const navigate = useNavigate();
@@ -21,11 +23,13 @@ const SellerFinalProfile = () => {
   const [showCreateProfileForm, setShowCreateProfileForm] = useState(false);
   const [error, setError] = useState(""); // For error handling
   const [showChangePasswordModal, setShowChangePasswordModal] = useState(false); // Modal state
-const [editedData, setEditedData] = useState({name: '',
+  const [editedData, setEditedData] = useState({
+    name: '',
     description: '',
     username: '',
-    email: ''});
-    
+    email: ''
+  });
+
   useEffect(() => {
     const fetchData = async () => {
       const user = JSON.parse(localStorage.getItem("user"));
@@ -41,8 +45,8 @@ const [editedData, setEditedData] = useState({name: '',
           setEditedData({
             ...data,
             description: data.description || "",
-            email:data.email || "",
-            username:data.username || "" // Default to empty string if no description
+            email: data.email || "",
+            username: data.username || "" // Default to empty string if no description
           });
 
           const storedImage = localStorage.getItem(`sellerProfileImage_${username}`);
@@ -88,9 +92,9 @@ const [editedData, setEditedData] = useState({name: '',
       [name]: value, // Dynamically update the field based on the name
     }));
   };
-  
 
-  
+
+
 
   const handleImageUpload = (event) => {
     const file = event.target.files[0];
@@ -131,9 +135,9 @@ const [editedData, setEditedData] = useState({name: '',
         },
         body: JSON.stringify(editedData), // Send updated name and description
       });
-  
+
       if (!response.ok) throw new Error("Failed to save profile data");
-  
+
       setProfileData(editedData); // Update the profile data on success
       setEditMode2(false); // Turn off edit mode after saving
     } catch (err) {
@@ -141,7 +145,7 @@ const [editedData, setEditedData] = useState({name: '',
       console.error(err);
     }
   };
-  
+
   const handleCreateProfileSave = async (newProfileData) => {
     try {
       const response = await fetch(`http://localhost:3002/sellers`, {
@@ -162,282 +166,323 @@ const [editedData, setEditedData] = useState({name: '',
 
   return (
     <div>
-    {/* Navbar */}
-    <nav className="navbar navbar-expand-lg navbar-light bg-light">
-      <div className="container-fluid">
-        <Link className="navbar-brand" to="/adminsellerproduct2">
-          Seller Dashboard
-        </Link>
-        <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-          <span className="navbar-toggler-icon"></span>
-        </button>
-        <div className="collapse navbar-collapse" id="navbarNav">
-          <ul className="navbar-nav">
-            <li className="nav-item">
-              <Link className="nav-link" to="/sellerchange-password">
-                Change Password
-              </Link>
-            </li>
-            <li className="nav-item">
-              <Link className="nav-link" to="/request-account-deletion">
-                Request Account Deletion
-              </Link>
-            </li>
-            <li className="nav-item">
-  <Link className="nav-link" onClick={() => setShowTable(!showTable)}>
-    View Sales
-  </Link>
-</li>
-
-          </ul>
-          
-
-        </div>
-      </div>
-    </nav>
-    {showTable && (
-  <table style={{ marginTop: "20px", width: "100%", borderCollapse: "collapse" }}>
-    <thead>
+       
+       <SellerNavigationBar />
+      
+      
+      {showTable && (
+  <table
+    style={{
+      marginTop: "20px",
+      margin: "20px auto", 
+      width: "90%",
+      borderCollapse: "collapse",
+      backgroundColor: "#ffffff",
+      borderRadius: "8px",
+      overflow: "hidden",
+      boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
+    }}
+  >
+    <thead style={{ backgroundColor: "#5ddec2", color: "white" }}>
       <tr>
-        <th style={{ border: "1px solid #ddd", padding: "8px" }}>Product Name</th>
-        <th style={{ border: "1px solid #ddd", padding: "8px" }}>Quantity</th>
-        <th style={{ border: "1px solid #ddd", padding: "8px" }}>Sales</th>
+        <th
+          style={{
+            border: "1px solid #ddd",
+            padding: "12px",
+            textAlign: "center",
+            fontSize: "16px",
+            fontWeight: "bold",
+          }}
+        >
+          Product Name
+        </th>
+        <th
+          style={{
+            border: "1px solid #ddd",
+            padding: "12px",
+            textAlign: "center",
+            fontSize: "16px",
+            fontWeight: "bold",
+          }}
+        >
+          Quantity
+        </th>
+        <th
+          style={{
+            border: "1px solid #ddd",
+            padding: "12px",
+            textAlign: "center",
+            fontSize: "16px",
+            fontWeight: "bold",
+          }}
+        >
+          Sales
+        </th>
       </tr>
     </thead>
     <tbody>
-      {products.map((product) => (
-        <tr key={product._id}>
-          <td style={{ border: "1px solid #ddd", padding: "8px" }}>{product.Name}</td>
-          <td style={{ border: "1px solid #ddd", padding: "8px" }}>{product.Quantity}</td>
-          <td style={{ border: "1px solid #ddd", padding: "8px" }}>{product.Sold}</td>
+      {products.map((product, index) => (
+        <tr
+          key={product._id}
+          style={{
+            backgroundColor: index % 2 === 0 ? "#f9f9f9" : "#ffffff",
+            transition: "background-color 0.3s",
+          }}
+          onMouseEnter={(e) =>
+            (e.currentTarget.style.backgroundColor = "#e3f2fd")
+          }
+          onMouseLeave={(e) =>
+            (e.currentTarget.style.backgroundColor =
+              index % 2 === 0 ? "#f9f9f9" : "#ffffff")
+          }
+        >
+          <td
+            style={{
+              border: "1px solid #ddd",
+              padding: "12px",
+              fontSize: "14px",
+              color: "#333",
+            }}
+          >
+            {product.Name}
+          </td>
+          <td
+            style={{
+              border: "1px solid #ddd",
+              padding: "12px",
+              fontSize: "14px",
+              color: "#333",
+              textAlign: "center",
+            }}
+          >
+            {product.Quantity}
+          </td>
+          <td
+            style={{
+              border: "1px solid #ddd",
+              padding: "12px",
+              fontSize: "14px",
+              color: "#333",
+              textAlign: "center",
+            }}
+          >
+            {product.Sold}
+          </td>
         </tr>
       ))}
     </tbody>
   </table>
 )}
- {!showTable && (
-    <div className="container mt-4 mb-4 p-3 d-flex justify-content-center">
-      
-      <div className="card p-4">
-        <div className="image d-flex flex-column justify-content-center align-items-center">
-          <button className="btn btn-secondary">
-          <img
-  src={profileImage}
-  alt="Profile"
-  height="100"
-  width="100"
-  onClick={() => setShowImageModal(true)}
-  style={{ borderRadius: "50%" }} // Make image circular
-/>
 
-          </button>
-             {/* Upload Icon next to profile image */}
-<div className="upload-icon" style={{ position: 'relative', marginTop: '-25px' ,marginLeft:'100px'}}>
-  <label htmlFor="file-upload" style={{ cursor: 'pointer' }}>
-    <BsPersonSquare size={18} color="#5ddec2" /> {/* Updated icon */}
-  </label>
-  <input
-    type="file"
-    id="file-upload"
-    style={{ display: 'none' }}
-    accept="image/*"
-    onChange={handleImageUpload}
-  />
-  
-</div>
+      {!showTable && (
+        <div className="container mt-4 mb-4 p-3 d-flex justify-content-center">
+
+          <div className="card p-4">
+            <div className="image d-flex flex-column justify-content-center align-items-center">
+              <button className="btn btn-secondary">
+                <img
+                  src={profileImage}
+                  alt="Profile"
+                  height="100"
+                  width="100"
+                  onClick={() => setShowImageModal(true)}
+                  style={{ borderRadius: "50%" }} // Make image circular
+                />
+
+              </button>
+              {/* Upload Icon next to profile image */}
+              <div className="upload-icon" style={{ position: 'relative', marginTop: '-25px', marginLeft: '100px' }}>
+                <label htmlFor="file-upload" style={{ cursor: 'pointer' }}>
+                  <BsPersonSquare size={18} color="#5ddec2" /> {/* Updated icon */}
+                </label>
+                <input
+                  type="file"
+                  id="file-upload"
+                  style={{ display: 'none' }}
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                />
+
+              </div>
 
 
 
-          <span  className="idd">{profileData?.username}</span>
-          <div className="d-flex flex-row justify-content-center align-items-center gap-2">
-            <span className="idd1">{profileData?.email}</span>
+              <span className="idd">{profileData?.username}</span>
+              <div className="d-flex flex-row justify-content-center align-items-center gap-2">
+                <span className="idd1">{profileData?.email}</span>
+              </div>
+
+              <div className="d-flex mt-1 ">
+                {/* Removed the Edit Profile button */}
+                <button className="btn1 btn-dark" onClick={handleAddInfo}>
+                  Edit Profile
+                </button>
+              </div>
+              <div className="text mt-3">
+                <span>
+                  {editMode ? (
+                    <textarea
+                      style={{
+                        width: "100%",
+                        padding: "10px",
+                        margin: "10px 0",
+                        borderRadius: "5px",
+                        border: "1px solid #ccc",
+                        alignItems: "left",
+                      }}
+                      name="name"
+                      value={editedData.name || ""} // Default to empty string if no description
+                      onChange={handleInputChange}
+                      placeholder="Name"
+                    />
+                  ) : (
+                    <>{profileData?.name}</> // Display updated name
+                  )}
+                </span>
+              </div>
+
+              <div className="text mt-3">
+                <span>
+                  {editMode ? (
+                    <textarea
+                      style={{
+                        width: "100%",
+                        padding: "10px",
+                        margin: "10px 0",
+                        borderRadius: "5px",
+                        border: "1px solid #ccc",
+                        alignItems: "left",
+                      }}
+                      name="description"
+                      value={editedData.description || ""} // Default to empty string if no description
+                      onChange={handleInputChange}
+                      placeholder="Description"
+                    />
+                  ) : (
+                    <>{profileData?.description}</> // Display updated description
+                  )}
+                </span>
+              </div>
+
+              {/* Footer with social media icons */}
+              <div className="social-media-icons">
+                <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer">
+                  <FaFacebook size={24} style={{ marginRight: "10px" }} />
+                </a>
+                <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer">
+                  <FaInstagram size={24} />
+                </a>
+              </div>
+            </div>
+
           </div>
 
-          <div className="d-flex mt-1 ">
-  {/* Removed the Edit Profile button */}
-  <button className="btn1 btn-dark" onClick={handleAddInfo}>
-    Edit Profile
-  </button>
-</div>
-          <div className="text mt-3">
-  <span>
-    {editMode ? (
-      <textarea
-        style={{
-          width: "100%",
-          padding: "10px",
-          margin: "10px 0",
-          borderRadius: "5px",
-          border: "1px solid #ccc",
-          alignItems: "left",
-        }}
-        name="name"
-        value={editedData.name || ""} // Default to empty string if no description
-        onChange={handleInputChange}
-        placeholder="Name"
-      />
-    ) : (
-      <>{profileData?.name}</> // Display updated name
-    )}
-  </span>
-</div>
 
-<div className="text mt-3">
-  <span>
-    {editMode ? (
-      <textarea
-        style={{
-          width: "100%",
-          padding: "10px",
-          margin: "10px 0",
-          borderRadius: "5px",
-          border: "1px solid #ccc",
-          alignItems: "left",
-        }}
-        name="description"
-        value={editedData.description || ""} // Default to empty string if no description
-        onChange={handleInputChange}
-        placeholder="Description"
-      />
-    ) : (
-      <>{profileData?.description}</> // Display updated description
-    )}
-  </span>
-</div>
+          {/* Create Profile Form */}
+          {editMode2 ? (
+            <div className="card p-4 ms-3" style={{ width: "500px" }}>
+              <h2>Create Profile</h2>
+              {error && <div className="alert alert-danger">{error}</div>}
+              <form>
 
-           {/* Footer with social media icons */}
-        <div className="social-media-icons">
-          <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer">
-            <FaFacebook size={24} style={{ marginRight: "10px" }} />
-          </a>
-          <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer">
-            <FaInstagram size={24} />
-          </a>
-        </div>
-        </div>
-        
-      </div>
- 
+                {/* Email Field */}
+                <div className="mb-3">
+                  <label htmlFor="email" className="form-label custom-label" style={{ color: "#5ddec2" }}>Email</label>
+                  <input
+                    type="email"
+                    className="form-control custom-input"
+                    id="email"
+                    name="email"
+                    value={editedData.email || ""}
+                    onChange={handleInputChange}
+                    required
+                    readOnly={!editMode2}  // Set readOnly based on editMode2
+                  />
+                </div>
+                {/* Name Field */}
+                <div className="mb-2">
+                  <label htmlFor="name" className="form-label custom-label" style={{ color: "#5ddec2" }}>Name</label>
+                  <input
+                    type="text"
+                    className="form-control custom-input"
+                    id="name"
+                    name="name"
+                    value={editedData.name || ""}
+                    onChange={handleInputChange}
+                    required
+                    readOnly={!editMode2}  // Set readOnly based on editMode2
+                  />
+                </div>
 
-    {/* Create Profile Form */}
-{editMode2 ? (
-  <div className="card p-4 ms-3" style={{ width: "500px" }}>
-    <h2>Create Profile</h2>
-    {error && <div className="alert alert-danger">{error}</div>}
-    <form>
-    
-      {/* Email Field */}
-      <div className="mb-3">
-        <label htmlFor="email" className="form-label custom-label">Email</label>
-        <input
-          type="email"
-          className="form-control custom-input"
-          id="email"
-          name="email"
-          value={editedData.email || ""}
-          onChange={handleInputChange}
-          required
-          readOnly={!editMode2}  // Set readOnly based on editMode2
-        />
-      </div>
-      {/* Name Field */}
-      <div className="mb-2">
-        <label htmlFor="name" className="form-label custom-label">Name</label>
-        <input
-          type="text"
-          className="form-control custom-input"
-          id="name"
-          name="name"
-          value={editedData.name || ""}
-          onChange={handleInputChange}
-          required
-          readOnly={!editMode2}  // Set readOnly based on editMode2
-        />
-      </div>
-
-      {/* Description Field */}
-      <div className="mb-3">
-        <label htmlFor="description" className="form-label custom-label">Description</label>
-        <input
-          type="text"
-          className="form-control custom-input"
-          id="description"
-          name="description"
-          value={editedData.description || ""}
-          onChange={handleInputChange}
-          required
-          readOnly={!editMode2}  // Set readOnly based on editMode2
-        />
-      </div>
-
-      
-
-
-      {/* Save Profile Button */}
-      <div style={{ display: 'flex', justifyContent: 'center' }}>
-        <button 
-          type="button" 
-          className="btn1" 
-          onClick={() => handleCreateProfileSave(editedData)} 
-          disabled={!editMode2}
-        >
-          Save Profile
-        </button>
-      </div>
-    </form>
-  </div>
-) : (
-  <div className="card p-4 ms-3" style={{ width: "500px" }}>
-    <h2>Profile</h2>
-    
-    
-
-    {/* Email Field (Read-Only) */}
-    <div className="mb-3">
-      <label htmlFor="email" className="form-label custom-label">Email</label>
-      <input
-        type="email"
-        className="form-control custom-input"
-        id="email"
-        name="email"
-        value={editedData.email || ""}
-        readOnly
-      />
-    </div>
-    {/* Name Field (Read-Only) */}
-    <div className="mb-2">
-      <label htmlFor="name" className="form-label custom-label">Name</label>
-      <input
-        type="text"
-        className="form-control custom-input"
-        id="name"
-        name="name"
-        value={editedData.name || ""}
-        readOnly
-      />
-    </div>
-
-    {/* Description Field (Read-Only) */}
-    <div className="mb-3">
-      <label htmlFor="description" className="form-label custom-label">Description</label>
-      <input
-        type="text"
-        className="form-control custom-input"
-        id="description"
-        name="description"
-        value={editedData.description || ""}
-        readOnly
-      />
-       </div>
-      </div>
-    )}
-  
+                {/* Description Field */}
+                <div className="mb-3">
+                  <label htmlFor="description" className="form-label custom-label" style={{ color: "#5ddec2" }}>Description</label>
+                  <input
+                    type="text"
+                    className="form-control custom-input"
+                    id="description"
+                    name="description"
+                    value={editedData.description || ""}
+                    onChange={handleInputChange}
+                    required
+                    readOnly={!editMode2}  // Set readOnly based on editMode2
+                  />
+                </div>
 
 
 
 
-      <style>
-        {`
+                {/* Save Profile Button */}
+                <div style={{ display: 'flex', justifyContent: 'center' }}>
+                  <button
+                    type="button"
+                    className="btn1"
+                    onClick={() => handleCreateProfileSave(editedData)}
+                    disabled={!editMode2}
+                  >
+                    Save Profile
+                  </button>
+                </div>
+              </form>
+            </div>
+          ) : (
+            <div className="card p-4 ms-3" style={{ width: "500px" }}>
+              <h2 className="mb-4">Profile</h2>
+
+
+
+              {/* Email Field (Read-Only) */}
+              <div className="mb-3">
+                <label htmlFor="email" className="form-label custom-label " style={{ color: "#5ddec2" }}>Email</label>
+                <p>
+                  {editedData.email || ""}
+                </p>
+
+              </div>
+              {/* Name Field (Read-Only) */}
+              <div className="mb-2">
+                <label htmlFor="name" className="form-label custom-label" style={{ color: "#5ddec2" }}>Name</label>
+                <p>
+                  {editedData.name || ""}
+                </p>
+              </div>
+
+              {/* Description Field (Read-Only) */}
+              <div className="mb-3">
+                <label htmlFor="description" className="form-label custom-label" style={{ color: "#5ddec2" }}>Description</label>
+                <p >{editedData.description || ""}
+
+                </p>
+              </div>
+            </div>
+          )}
+
+
+
+
+
+          <style>
+            {`
           * * {
     margin: 0;
     padding: 0
@@ -452,7 +497,7 @@ const [editedData, setEditedData] = useState({name: '',
           }
 
 body {
-    background-color: #f2f2f2
+    background-color: #ffffff
 }
     .social-media-icons {
   display: flex;  /* Align icons in a row */
@@ -469,7 +514,7 @@ body {
     border: none;
     cursor: pointer;
     transition: all 0.5s;
-    margin-top: 2px;
+    margin-top: 70px;
 }
 
 .image img {
@@ -516,7 +561,7 @@ body {
     height: 40px;
     width: 200px;
     border: none;
-    background-color: #c2fcef;
+    background-color: #5ddec2;
     color: #000;
     font-size: 15px;
     margin-top:5px;
@@ -558,14 +603,17 @@ hr .new1 {
 }
 
           .btn1:hover {
-            background-color: #fff;
+            
+    background-color: #5ddec2;
+    color: white;
+    box-shadow: #5ddec2 0px 0px 10px;
           }
         `}
-      </style>
+          </style>
+        </div>
+      )}
     </div>
- )}
-    </div>
-    
+
   );
 };
 
