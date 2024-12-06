@@ -108,6 +108,7 @@ import ItinerariesGuest2 from "./components/ItinerariesGuest2.js";
 import ProductAdminSellerPage from "./components/ProductAdminSellerPage.js";
 import AdvertiserDocument from "./components/AdvertiserViewDocument.js";
 import CreatePromoCode from './components/CreatePromoCode'; // Import the new component
+import ActivityFlaggedDetails from './components/ActivitiesFlaggedDetails.js'; // Adjust the path as necessary
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 import TouristPurchases from "./components/TouristPurchases";
@@ -151,7 +152,7 @@ import TourGuideDocument from "./components/TourGuideDocuments.js"
 import SellerViewDocument from "./components/SellerViewDocument.js";
 
 import Orders from "./components/TouristOrderr.js" ;
-
+import ItineraryFlagedDetails from "./components/ItineraryFlagedDetails"; // Import the new component
 
 const Navigation = () => {
   const location = useLocation();
@@ -422,8 +423,8 @@ const App = () => {
 
         <Route path="/successPage" element={<SuccessPage />} />
         <Route path="/orders" element={<Orders/>} />
-
-        
+        <Route path="/itinerary-flagged/:id" element={<ItineraryFlagedDetails />} />
+        <Route path="/activity-flagged/:id" element={<ActivityFlaggedDetails />} />
       </Routes>
     </Router>
   );

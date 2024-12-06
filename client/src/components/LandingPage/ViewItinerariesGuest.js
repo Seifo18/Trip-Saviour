@@ -59,6 +59,11 @@ const ViewItinerariesGuest = () => {
       setLoading(false);
     }
   };
+   // Filter itineraries to exclude flagged ones
+   const filteredItineraries = itineraries.filter(
+    (itinerary) => !itinerary.isFlagged
+  );
+
 
   const handleItineraryBooking = async (itineraryName) => {
     const user = JSON.parse(localStorage.getItem("user")); // Get the logged-in user details
@@ -289,7 +294,7 @@ const ViewItinerariesGuest = () => {
         {/* Itineraries Section */}
         <div className="container my-5">
           <div className="row text-center">
-            {itineraries.map((itinerary, index) => (
+          {filteredItineraries.map((itinerary, index) => (
               <div
                 key={itinerary._id || index}
                 className="col-lg-4 col-md-6 col-sm-12 mb-4 text-start d-flex"

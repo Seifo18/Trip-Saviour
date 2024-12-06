@@ -44,8 +44,9 @@ const ActivityGuest = () => {
         "http://localhost:3002/getUpcomingActivities"
       );
       const fetchedActivities = response.data;
+      const filteredActivities = fetchedActivities.filter(activity => !activity.isFlagged);
 
-      setActivities(fetchedActivities);
+      setActivities(filteredActivities);
 
       // Extract unique categories after fetching activities
       const uniqueCategories = [
@@ -234,7 +235,9 @@ const ActivityGuest = () => {
         {/* Itineraries Section */}
         <div className="container my-5">
           <div className="row text-center">
-            {activities.map((activity, index) => (
+          {activities
+        .filter(activity => !activity.isFlagged) // Filter out flagged activities
+        .map((activity, index) => (
               <div
                 key={activity._id || index}
                 className="col-lg-4 col-md-6 col-sm-12 mb-4 text-start d-flex"

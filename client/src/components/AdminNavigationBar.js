@@ -314,7 +314,7 @@ function AdminNavigationbar() {
               <li className="nav-item me-2">
                 <a
                   className="nav-link text-secondary"
-                  href="#"
+                  href="/admin-flag"
                   style={{ fontSize: '16px' }}
                 >
                   

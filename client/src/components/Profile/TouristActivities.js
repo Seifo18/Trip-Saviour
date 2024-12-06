@@ -46,7 +46,10 @@ const TouristActivites = () => {
       const response = await axios.get(
         "http://localhost:3002/getUpcomingActivities"
       );
-      setActivities(response.data);
+      const fetchedActivities = response.data;
+      const filteredActivities = fetchedActivities.filter(activity => !activity.isFlagged);
+
+      setActivities(filteredActivities);
       const uniqueCategories = [
         ...new Set(activities.map((activity) => activity.category)),
       ];
@@ -370,7 +373,9 @@ const TouristActivites = () => {
         {/* Itineraries Section */}
         <div className="container my-5">
           <div className="row text-center">
-            {activities.map((activity, index) => (
+          {activities
+        .filter(activity => !activity.isFlagged) // Filter out flagged activities
+        .map((activity, index) => (
               <div
                 key={activity._id || index}
                 className="col-lg-4 col-md-6 col-sm-12 mb-4 text-start d-flex"
