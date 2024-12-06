@@ -150,6 +150,7 @@ import SellerQuantitySales from "./components/SellerSalesTable.js";
 import AdminProductPage from "./components/AdminSalesTable.js"
 import TourGuideDocument from "./components/TourGuideDocuments.js"
 import SellerViewDocument from "./components/SellerViewDocument.js";
+import TourGuideProfileFinal from "./components/tourguideProfile.js"
 
 import Orders from "./components/TouristOrderr.js" ;
 import ItineraryFlagedDetails from "./components/ItineraryFlagedDetails"; // Import the new component
@@ -312,6 +313,8 @@ const App = () => {
         />
         <Route path="/reset-password" element={<ResetPassword />} />
 
+        
+
         <Route path="/tourist-itinerary" element={<TouristItinerary />} />
         <Route path="/guest-itinerary" element={<ViewItinerariesGuest />} />
         <Route path="/tourist-profile2" element={<TouristProfile2 />} />
@@ -423,7 +426,8 @@ const App = () => {
 
         <Route path="/successPage" element={<SuccessPage />} />
         <Route path="/orders" element={<Orders/>} />
-        <Route path="/itinerary-flagged/:id" element={<ItineraryFlagedDetails />} />
+        <Route path="/itinerary-flagged/:id" element={<ItineraryFlagedDetails />} />        <Route path="/tour-guide-profile-final" element={<TourGuideProfileFinal />} />
+
         <Route path="/activity-flagged/:id" element={<ActivityFlaggedDetails />} />
       </Routes>
     </Router>

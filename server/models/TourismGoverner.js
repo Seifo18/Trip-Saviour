@@ -15,6 +15,7 @@ const TourismGovernerSchema = new Schema({
     required: true,
     unique: true,
   }
+
 }, { timestamps: true });
 
 const TourismGoverner = mongoose.model('TourismGoverner', TourismGovernerSchema);

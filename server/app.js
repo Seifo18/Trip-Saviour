@@ -4988,7 +4988,6 @@ app.get("/tour-guide-report/:username", async (req, res) => {
 app.use("/api", otpRoutes);
 
 
-const promoCodeController = require('./controllers/PromoCodeController');
 
 // Route to create a promo code
 app.post("/api/promo-code", promoCodeController.createPromoCode);
