@@ -17,7 +17,7 @@ const fs = require("fs");
 
 ///////////////////////////////////////////////////////////////////////////////////////
 const tourGuideRoutes = require("./routes/tourGuideRoutes"); //Ahmed
-const TermsAndConditions = require('./models/TermsAndConditions');
+const TermsAndConditions = require("./models/TermsAndConditions");
 
 const tourismGovernorRoutes = require("./routes/tourismGovernorRoutes"); //Ahmed
 const advertiserRoutes = require("./routes/advertiserRoutes"); //Ahmed
@@ -1958,8 +1958,7 @@ const createProduct = async (req, res) => {
 
 const createAdmin = async (req, res) => {
   try {
-    
-    const { username, Password,email } = req.body;
+    const { username, Password, email } = req.body;
 
     const isUnique = await checkUsernameUnique(username);
     if (!isUnique) {
@@ -1972,11 +1971,11 @@ const createAdmin = async (req, res) => {
     // Check if the email already exists
     const isEmailUnique = await adminModel.findOne({ email });
     if (isEmailUnique) {
-      return res.status(400).json({ 
-        message: 'Email already exists. Please choose a different one.' 
+      return res.status(400).json({
+        message: "Email already exists. Please choose a different one.",
       });
     }
-    const newAdmin = new adminModel({ username, Password,email });
+    const newAdmin = new adminModel({ username, Password, email });
     await newAdmin.save();
     res.status(201).json(newAdmin);
   } catch (error) {
@@ -2040,10 +2039,9 @@ const deletePreference = async (req, res) => {
   }
 };
 
-
 const createTourismGoverner = async (req, res) => {
   try {
-    const { username, Password,email } = req.body;
+    const { username, Password, email } = req.body;
 
     // Check if the username already exists
     const isUnique = await checkUsernameUnique(username);
@@ -2053,10 +2051,12 @@ const createTourismGoverner = async (req, res) => {
           "Username already exists across stakeholders. Please choose a different one.",
       });
     }
-   
 
-
-    const newTourismGoverner = new tourismGovernerModel({ username, Password ,email});
+    const newTourismGoverner = new tourismGovernerModel({
+      username,
+      Password,
+      email,
+    });
     await newTourismGoverner.save();
     res.status(201).json(newTourismGoverner);
   } catch (error) {
@@ -5097,8 +5097,6 @@ app.get("/tour-guide-report/:username", async (req, res) => {
 
 app.use("/api", otpRoutes);
 
-
-
 // Route to create a promo code
 app.post("/api/promo-code", promoCodeController.createPromoCode);
 
@@ -5865,8 +5863,6 @@ app.post("/accept-terms", async (req, res) => {
       .json({ message: "An error occurred while accepting the terms." });
   }
 });
-
-
 
 // Start the server
 app.listen(3002, () => {
