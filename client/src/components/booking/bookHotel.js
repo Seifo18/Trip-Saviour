@@ -156,40 +156,50 @@ export default function HotelSearch() {
   };
 
   return (
-    <div>
-      <form onSubmit={handleSubmit}>
-        <label>
-          City Code:
-          <input
-            type="text"
-            name="cityCode"
-            value={formData.cityCode}
-            onChange={handleChange}
-            required
-          />
-        </label>
-        <label>
-          Check-In Date:
-          <input
-            type="date"
-            name="checkInDate"
-            value={formData.checkInDate}
-            onChange={handleChange}
-            required
-          />
-        </label>
-        <label>
-          Check-Out Date:
-          <input
-            type="date"
-            name="checkOutDate"
-            value={formData.checkOutDate}
-            onChange={handleChange}
-            required
-          />
-        </label>
-        <button type="submit">Search Hotels</button>
-      </form>
+    <div style={styles.container}>
+  <h2 style={styles.header}>Search Hotels</h2>
+  <form onSubmit={handleSubmit} style={styles.form}>
+    <div style={styles.row}>
+      <div style={styles.inputContainer}>
+        <label style={styles.label}>City Code:</label>
+        <input
+          type="text"
+          name="cityCode"
+          value={formData.cityCode}
+          onChange={handleChange}
+          required
+          style={styles.input}
+        />
+      </div>
+      <div style={styles.inputContainer}>
+        <label style={styles.label}>Check-In Date:</label>
+        <input
+          type="date"
+          name="checkInDate"
+          value={formData.checkInDate}
+          onChange={handleChange}
+          required
+          style={styles.input}
+        />
+      </div>
+      <div style={styles.inputContainer}>
+        <label style={styles.label}>Check-Out Date:</label>
+        <input
+          type="date"
+          name="checkOutDate"
+          value={formData.checkOutDate}
+          onChange={handleChange}
+          required
+          style={styles.input}
+        />
+      </div>
+    </div>
+    <div style={styles.buttonContainer}>
+      <button type="submit" style={styles.button}>
+        Search Hotels
+      </button>
+    </div>
+  </form>
 
       {loading ? (
         <p>Loading...</p>
@@ -241,3 +251,63 @@ export default function HotelSearch() {
     </div>
   );
 }
+const styles = {
+  container: {
+    width: "90%",
+    margin: "50px auto",
+    padding: "20px",
+    borderRadius: "8px",
+    boxShadow: "0 4px 8px rgba(0,0,0,0.2)",
+    backgroundColor: "#ffffff",
+  },
+  header: {
+    textAlign: "center",
+    marginBottom: "20px",
+    color: "#2c3e50",
+    fontSize: "24px",
+    fontWeight: "bold",
+  },
+  form: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "20px",
+  },
+  row: {
+    display: "flex",
+    justifyContent: "space-between",
+    gap: "20px",
+  },
+  inputContainer: {
+    flex: 1,
+    display: "flex",
+    flexDirection: "column",
+  },
+  label: {
+    fontWeight: "bold",
+    marginBottom: "8px",
+    color: "#2c3e50",
+  },
+  input: {
+    padding: "10px",
+    borderRadius: "4px",
+    border: "1px solid #bdc3c7",
+    fontSize: "16px",
+    outline: "none",
+    boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
+    transition: "border-color 0.3s",
+  },
+  buttonContainer: {
+    textAlign: "center",
+  },
+  button: {
+    padding: "10px 20px",
+    fontSize: "16px",
+    fontWeight: "bold",
+    color: "#ffffff",
+    backgroundColor: "#5ddec2",
+    border: "none",
+    borderRadius: "4px",
+    cursor: "pointer",
+    transition: "background-color 0.3s",
+  },
+};

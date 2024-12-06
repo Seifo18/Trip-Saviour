@@ -89,7 +89,7 @@ const LoginModal = () => {
                 localStorage.setItem("sellerName", seller.username); // Store username for later comparison
                 localStorage.setItem("sellerGuidePassword", seller.password);
       
-                navigate('/adminsellerproduct2');
+                navigate('/terms-and-conditions');
                 // Redirect to Seller Profile page with seller's data
                // navigate("/seller-profile", { state: seller });
               } else if (seller.status === "Pending" || !seller.status) {
@@ -142,7 +142,7 @@ const LoginModal = () => {
               localStorage.setItem("user", JSON.stringify(response.data.tourist));
               localStorage.setItem("username", JSON.stringify(response.data.tourist.username));
               // Redirect to Profile page
-              navigate("/tourist-profile2");
+              navigate("/tourist-itinerary");
           } else {
               setError("Invalid credentials. Please try again.");
           }

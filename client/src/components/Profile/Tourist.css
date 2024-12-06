@@ -163,8 +163,7 @@
   .itinerary-container {
     width: 100%;
     max-width: 1200px;
-    margin: 0 auto;
-    padding: 20px;
+
   }
   
   .header {
@@ -246,7 +245,6 @@
     margin: 0 auto;
     display: flex;
     flex-wrap: wrap;
-    gap: 20px;
   }
   
   /* Filters Section */
@@ -346,7 +344,6 @@
     font-weight: bold;
     color: #ffffff;
     background-color: #5ddec2;
-
   }
   
   /* Sidebar */
@@ -356,8 +353,107 @@
     gap: 15px;
   }
   
-
+  .itinerary-img {
+    position: relative; /* Ensure the pseudo-element is positioned correctly */
+    background-image: url("https://img.freepik.com/free-photo/beautiful-wide-shot-eiffel-tower-paris-surrounded-by-water-with-ships-colorful-sky_181624-5118.jpg");
+    background-size: cover;
+    background-position: center;
+    height: 300px;
+    z-index: 1; 
+  }
   
+  .itinerary-img::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5); /* Adjust opacity for the shade */
+    z-index: 2; /* Overlay stays under the text */
+  }
+  .activity-img {
+    position: relative; /* Ensure the pseudo-element is positioned correctly */
+    background-size: cover;
+    background-position: center;
+    height: 300px;
+    z-index: 1; 
+  }
+  
+  .activity-img::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5); /* Adjust opacity for the shade */
+    z-index: 2; /* Overlay stays under the text */
+  }
+
+  .itinerary-details-img {
+    position: relative; /* Ensure the pseudo-element is positioned correctly */
+    background-image: url("https://img.freepik.com/free-photo/beautiful-wide-shot-eiffel-tower-paris-surrounded-by-water-with-ships-colorful-sky_181624-5118.jpg");
+    background-size: cover;
+    background-position: center;
+    height: 450px;
+    z-index: 1; 
+  }
+  .activity-details-img {
+    position: relative; /* Ensure the pseudo-element is positioned correctly */
+    background-size: cover;
+    background-position: center;
+    height: 450px;
+    z-index: 1; 
+  }
+  
+  .activity-details-img::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5); /* Adjust opacity for the shade */
+    z-index: 2; /* Overlay stays under the text */
+  }
+  .itinerary-details-img::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5); /* Adjust opacity for the shade */
+    z-index: 2; /* Overlay stays under the text */
+  }
+
+  a{
+    cursor: pointer;
+  }
+
+  .navbar-link{
+    color: #020203;
+  }
+  .navbar-link:hover{
+    color: #5ddec2;
+  }
+  
+  .itinerary-title {
+    position: relative;
+    z-index: 3; /* Ensure it appears above the overlay */
+    text-shadow: none; /* Remove any shading */
+  }
+
+  .itinerary-img h2{
+    z-index: 1000;
+  }
+
+.back-img {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
   .sidebar-tourist ul {
     list-style: none;
     padding: 0;

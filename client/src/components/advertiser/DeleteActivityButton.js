@@ -27,43 +27,20 @@ function DeleteActivity({ activityNameParam }) {  // Destructure the prop correc
 
   return (
     <div>
-        <button className="TrashButton-button" onClick={handleDelete}>
-      <svg
-        className="TrashButton-top"
-        viewBox="0 0 39 7"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <line y1="5" x2="39" y2="5" stroke="white" strokeWidth="4"></line>
-        <line
-          x1="12"
-          y1="1.5"
-          x2="26.0357"
-          y2="1.5"
-          stroke="white"
-          strokeWidth="3"
-        ></line>
-      </svg>
-      <svg
-        className="TrashButton-bottom"
-        viewBox="0 0 33 39"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <mask id="path-1-inside-1_8_19" fill="white">
-          <path
-            d="M0 0H33V35C33 37.2091 31.2091 39 29 39H4C1.79086 39 0 37.2091 0 35V0Z"
-          ></path>
-        </mask>
-        <path
-          d="M0 0H33H0ZM37 35C37 39.4183 33.4183 43 29 43H4C-0.418278 43 -4 39.4183 -4 35H4H29H37ZM4 43C-0.418278 43 -4 39.4183 -4 35V0H4V35V43ZM37 0V35C37 39.4183 33.4183 43 29 43V35V0H37Z"
-          fill="white"
-          mask="url(#path-1-inside-1_8_19)"
-        ></path>
-        <path d="M12 6L12 29" stroke="white" strokeWidth="4"></path>
-        <path d="M21 6V29" stroke="white" strokeWidth="4"></path>
-      </svg>
-    </button>
+          <svg 
+            onClick={handleDelete} 
+            xmlns="http://www.w3.org/2000/svg" 
+            width="16" 
+            height="16" 
+            fill="red" 
+            class="bi bi-trash" 
+            viewBox="0 0 16 16"
+            style={{ cursor: "pointer" }}
+          >
+            <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/>
+            <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/>
+          </svg>
+
     </div>
   );
 }

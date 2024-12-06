@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Table, Container, Spinner, Alert, Form, Button } from "react-bootstrap";
+import { Table, Container, Spinner, Alert, Form, Button, Dropdown } from "react-bootstrap";
+import SellerNavigationBar from "./SellerNavBar"; // Include the Admin Navigation Bar
 
 const SalesReportS = () => {
   const [products, setProducts] = useState([]);
@@ -8,12 +9,10 @@ const SalesReportS = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [loggedInUsername, setLoggedInUsername] = useState("");
-
-  const [filterName, setFilterName] = useState(""); // Filter for product name
+  const [selectedProductName, setSelectedProductName] = useState(""); // Store the selected product name
   const [filterDate, setFilterDate] = useState(""); // Filter for product date
   const [filterMonth, setFilterMonth] = useState(""); // Filter for product month
 
-  // Fetch the logged-in user and username from localStorage
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem("user")); // Parse the user object
     const username = user?.username || ""; // Extract the username
@@ -66,18 +65,21 @@ const SalesReportS = () => {
   const applyFilters = () => {
     let filtered = [...products];
 
-    if (filterName) {
+    // Filter based on product name
+    if (selectedProductName) {
       filtered = filtered.filter((product) =>
-        product.name.toLowerCase().includes(filterName.toLowerCase())
+        product.name.toLowerCase().includes(selectedProductName.toLowerCase())
       );
     }
 
+    // Filter based on date
     if (filterDate) {
       filtered = filtered.filter(
         (product) => product.date && product.date.includes(filterDate)
       );
     }
 
+    // Filter based on month
     if (filterMonth) {
       filtered = filtered.filter((product) => {
         const productMonth = new Date(product.date).getMonth() + 1; // Month is zero-indexed
@@ -100,9 +102,13 @@ const SalesReportS = () => {
 
   const handleFilterChange = (e) => {
     const { name, value } = e.target;
-    if (name === "name") setFilterName(value);
     if (name === "date") setFilterDate(value);
     if (name === "month") setFilterMonth(value);
+  };
+
+  const handleProductNameSelect = (name) => {
+    setSelectedProductName(name);
+    applyFilters(); // Reapply filters after selection
   };
 
   if (loading) {
@@ -120,83 +126,208 @@ const SalesReportS = () => {
   }
 
   return (
-    <Container className="mt-5">
-      <h1 className="text-center mb-4">Sales Report</h1>
-      <p>Logged in as: <strong>{loggedInUsername}</strong></p> {/* Display the username */}
-      <h3>Total Revenue: ${totalRevenue.toFixed(2)}</h3>
+    <div>
+      <SellerNavigationBar />
+      <Container className="mt-10" style={{marginTop:"100px"}}>
+      <div
+    style={{
+      textAlign: "center",
+      backgroundColor: "#e3f8f4",
+      padding: "10px", // Reduced padding for a tighter design
+      borderRadius: "8px",
+      fontSize: "18px", // Slightly smaller font
+      fontWeight: "bold",
+      color: "#005f55",
+      marginBottom: "20px", // Reduced margin for less spacing below
+    }}
+  >
+    Total Revenue: ${totalRevenue.toFixed(2)}
+  </div>
+      
 
-      {/* Filter Inputs */}
-      <Form className="mb-4">
-        <Form.Group controlId="filterName">
-          <Form.Label>Product Name</Form.Label>
-          <Form.Control
-            type="text"
-            name="name"
-            value={filterName}
-            onChange={handleFilterChange}
-            placeholder="Filter by product name"
-          />
-        </Form.Group>
+        {/* Filter Inputs */}
+        <Form className="mb-4">
+          <Form.Group controlId="filterDate">
+            <Form.Label>Date</Form.Label>
+            <Form.Control
+              type="text"
+              name="date"
+              value={filterDate}
+              onChange={handleFilterChange}
+              placeholder="Filter by exact date (YYYY-MM-DD)"
+            />
+          </Form.Group>
 
-        <Form.Group controlId="filterDate">
-          <Form.Label>Date</Form.Label>
-          <Form.Control
-            type="text"
-            name="date"
-            value={filterDate}
-            onChange={handleFilterChange}
-            placeholder="Filter by exact date (YYYY-MM-DD)"
-          />
-        </Form.Group>
+          <Form.Group controlId="filterMonth">
+            <Form.Label>Month</Form.Label>
+            <Form.Control
+              type="number"
+              name="month"
+              value={filterMonth}
+              onChange={handleFilterChange}
+              placeholder="Filter by month (1-12)"
+            />
+          </Form.Group>
 
-        <Form.Group controlId="filterMonth">
-          <Form.Label>Month</Form.Label>
-          <Form.Control
-            type="number"
-            name="month"
-            value={filterMonth}
-            onChange={handleFilterChange}
-            placeholder="Filter by month (1-12)"
-          />
-        </Form.Group>
+          {/* Apply Filters Button */}
+          <Button onClick={applyFilters} variant="primary">
+            Apply Filters
+          </Button>
+        </Form>
 
-        {/* Apply Filters Button */}
-        <Button onClick={applyFilters} variant="primary">
-          Apply Filters
-        </Button>
-      </Form>
-
-      {filteredProducts.length > 0 ? (
-        <Table striped bordered hover className="mt-3">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Product Name</th>
-              <th>Price</th>
-              <th>Quantity</th>
-              <th>Date</th>
-              <th>Total Revenue</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredProducts.map((product, index) => (
-              <tr key={index}>
-                <td>{index + 1}</td>
-                <td>{product.name}</td>
-                <td>${product.price}</td>
-                <td>{product.quantity}</td>
-                <td>
-  {product.date ? new Date(product.date).toLocaleDateString() : "Date not available"}
-</td>
-                <td>${product.totalRevenue ? product.totalRevenue.toFixed(2) : '0.00'}</td>
+        {/* Table with Styled Rows and Hover Effect */}
+        {filteredProducts.length > 0 ? (
+          <table style={{
+            marginTop: "50px",
+            width: "100%",
+            borderCollapse: "collapse",
+            backgroundColor: "#ffffff",
+            borderRadius: "8px",
+            overflow: "hidden",
+            boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)"
+          }}>
+            <thead style={{ backgroundColor: "#5ddec2", color: "white" }}>
+              <tr>
+                <th style={{
+              border: "1px solid #ddd",
+              padding: "4px 12px",
+              textAlign: "center",
+              fontSize: "16px",
+              fontWeight: "bold"
+            }}>
+                  # 
+                </th>
+                <th style={{
+                   border: "1px solid #ddd",
+                   padding: "4px 12px",
+                   textAlign: "center",
+                   fontSize: "16px",
+                   fontWeight: "bold",
+                   display: "flex", // Enable flexbox for better alignment
+                   justifyContent: "center", // Center-align the content
+                   alignItems: "center", // Vertically center the content
+                   gap: "5px", // Add space between the text and the dropdown icon
+                }}>
+                  Product Name
+                
+                  {/* Dropdown Icon for Product Name */}
+<Dropdown style={{ marginLeft: "5px" }}>
+  <Dropdown.Toggle 
+    variant="link" 
+    id="dropdown-basic"
+    style={{
+      fontSize: "19px",  // Increase the size of the icon
+      color: "#ffffff",  // Set the color to white
+      border: "none",    // Remove border
+      backgroundColor: "transparent", // Make the background transparent
+    }}
+  >
+  </Dropdown.Toggle>
+  <Dropdown.Menu>
+  {Array.from(new Set(products.map(product => product.name))) // Remove duplicates by product name
+      .map((productName, index) => {
+        // Find the product by name
+        const product = products.find(p => p.name === productName);
+        return (
+          <Dropdown.Item 
+            key={product._id} 
+            onClick={() => handleProductNameSelect(product.name)}
+          >
+            {product.name}
+            </Dropdown.Item>
+        );
+      })
+    }
+  </Dropdown.Menu>
+</Dropdown>
+                </th>
+                <th style={{
+                  border: "1px solid #ddd",
+                  padding: "4px 12px",
+                  textAlign: "center",
+                  fontSize: "16px",
+                  fontWeight: "bold"
+                }}>Price</th>
+                <th style={{
+                  border: "1px solid #ddd",
+                  padding: "4px 12px",
+                  textAlign: "center",
+                  fontSize: "16px",
+                  fontWeight: "bold"
+                }}>Quantity</th>
+                <th style={{
+                  border: "1px solid #ddd",
+                  padding: "4px 12px",
+                  textAlign: "center",
+                  fontSize: "16px",
+                  fontWeight: "bold"
+                }}>Date</th>
+                <th style={{
+                  border: "1px solid #ddd",
+                  padding: "4px 12px",
+                  textAlign: "center",
+                  fontSize: "16px",
+                  fontWeight: "bold"
+                }}>Total Revenue</th>
               </tr>
-            ))}
-          </tbody>
-        </Table>
-      ) : (
-        <Alert variant="info">No products found.</Alert>
-      )}
-    </Container>
+            </thead>
+            <tbody>
+              {filteredProducts.map((product, index) => (
+                <tr 
+                  key={index} 
+                  style={{
+                    backgroundColor: index % 2 === 0 ? "#f9f9f9" : "#ffffff",
+                    transition: "background-color 0.3s"
+                  }}
+                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#e3f2fd"} // Hover effect
+                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = index % 2 === 0 ? "#f9f9f9" : "#ffffff"} // Reset hover effect
+                >
+                  <td style={{
+                    border: "1px solid #ddd",
+                    padding: "12px",
+                    textAlign: "center",
+                    fontSize: "14px",
+                    color: "#333"
+                  }}>{index + 1}</td>
+                  <td style={{
+                    border: "1px solid #ddd",
+                    padding: "12px",
+                    fontSize: "14px",
+                    color: "#333"
+                  }}>{product.name}</td>
+                  <td style={{
+                    border: "1px solid #ddd",
+                    padding: "12px",
+                    fontSize: "14px",
+                    color: "#333"
+                  }}>${product.price}</td>
+                  <td style={{
+                    border: "1px solid #ddd",
+                    padding: "12px",
+                    fontSize: "14px",
+                    color: "#333"
+                  }}>{product.quantity}</td>
+                  <td style={{
+                    border: "1px solid #ddd",
+                    padding: "12px",
+                    fontSize: "14px",
+                    color: "#333"
+                  }}>{product.date ? new Date(product.date).toLocaleDateString() : "Date not available"}</td>
+                  <td style={{
+                    border: "1px solid #ddd",
+                    padding: "12px",
+                    fontSize: "14px",
+                    color: "#333"
+                  }}>${product.totalRevenue ? product.totalRevenue.toFixed(2) : "0.00"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <Alert variant="info">No products found.</Alert>
+        )}
+      </Container>
+    </div>
   );
 };
 

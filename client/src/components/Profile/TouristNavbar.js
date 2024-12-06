@@ -1,11 +1,11 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from 'react-router-dom';
 
-function TouristNavbar() {
+function TouristCustomNavbar({ handleSignup, handleLogin }) {
   const navigate = useNavigate();
 
   return (
-    <nav className="container-fluid navbar navbar-expand-lg navbar-light bg-white mb-5">
+    <nav className="container-fluid navbar navbar-expand-lg navbar-light bg-white ">
       <a
         className="navbar-brand ms- fs-3"
         href="/"
@@ -24,18 +24,26 @@ function TouristNavbar() {
       >
         <span className="navbar-toggler-icon"></span>
       </button>
+
+      {/* Navbar Items */}
       <div
-        className="collapse navbar-collapse ms-1 mb-lg-0 mb-4 mt-lg-0 mt-4"
+        className="collapse navbar-collapse justify-content-end" // Align navbar items to the right
         id="navbarNav"
       >
-        <ul className="navbar-nav fs-5 ms-0">
+        <ul className="navbar-nav me-3" style={{ fontSize: "1rem" }}> {/* Adjust font size */}
           <li className="nav-item">
-            <a className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3" style={{color: '#9095A1'}}>Home</a>
+            <a
+              className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"
+              style={{ color: "#9095A1" }}
+              onClick={() => navigate("/tourist-itinerary")}
+            >
+              Home
+            </a>
           </li>
           <li className="nav-item dropdown">
             <a
               className="nav-link dropdown-toggle me-lg-4"
-              style={{color: '#9095A1'}}
+              style={{ color: "#9095A1" }}
               href="#"
               id="navbarDropdownMenuLink"
               role="button"
@@ -49,27 +57,35 @@ function TouristNavbar() {
               aria-labelledby="navbarDropdownMenuLink"
             >
               <li>
-                <a className="dropdown-item"  onClick={() => navigate("/tourist-itinerary")}>
+                <a
+                  style={{ cursor: "pointer" }}
+                  className="dropdown-item"
+                  onClick={() => navigate("/tourist-itinerary")}
+                >
                   Itinerary
                 </a>
               </li>
               <li>
-                <a className="dropdown-item" href="#">
+                <a
+                  className="dropdown-item"
+                  href="#"
+                  onClick={() => navigate("/tourist-activitypage")}
+                >
                   Activity
                 </a>
               </li>
               <li>
-                <a className="dropdown-item" href="#">
+                <a className="dropdown-item" href="/book-flight">
                   Flight
                 </a>
               </li>
               <li>
-                <a className="dropdown-item" href="#">
+                <a className="dropdown-item" href="/book-hotel">
                   Hotel
                 </a>
               </li>
               <li>
-                <a className="dropdown-item" href="#">
+                <a className="dropdown-item" href="/book-transportation">
                   Transportation
                 </a>
               </li>
@@ -78,7 +94,7 @@ function TouristNavbar() {
           <li className="nav-item dropdown">
             <a
               className="nav-link dropdown-toggle me-lg-4"
-              style={{color: '#9095A1'}}
+              style={{ color: "#9095A1" }}
               href="#"
               id="navbarDropdownMenuLink"
               role="button"
@@ -92,7 +108,11 @@ function TouristNavbar() {
               aria-labelledby="navbarDropdownMenuLink"
             >
               <li>
-                <a className="dropdown-item" onClick={() => navigate("/tourist-itinerary")}>
+                <a
+                  className="dropdown-item"
+                  style={{ cursor: "pointer" }}
+                  onClick={() => navigate("/product-tourist-page")}
+                >
                   Products
                 </a>
               </li>
@@ -106,7 +126,7 @@ function TouristNavbar() {
           <li className="nav-item dropdown">
             <a
               className="nav-link dropdown-toggle me-lg-4"
-              style={{color: '#9095A1'}}
+              style={{ color: "#9095A1" }}
               href="#"
               id="navbarDropdownMenuLink"
               role="button"
@@ -120,9 +140,7 @@ function TouristNavbar() {
               aria-labelledby="navbarDropdownMenuLink"
             >
               <li>
-                <a className="dropdown-item" >
-                  Itineraries
-                </a>
+                <a className="dropdown-item">Itineraries</a>
               </li>
               <li>
                 <a className="dropdown-item" href="#">
@@ -149,7 +167,7 @@ function TouristNavbar() {
           <li className="nav-item dropdown">
             <a
               className="nav-link dropdown-toggle"
-              style={{color: '#9095A1'}}
+              style={{ color: "#9095A1" }}
               href="#"
               id="navbarDropdownMenuLink"
               role="button"
@@ -163,14 +181,10 @@ function TouristNavbar() {
               aria-labelledby="navbarDropdownMenuLink"
             >
               <li>
-                <a className="dropdown-item" >
-                  File a Complaint
-                </a>
+                <a className="dropdown-item">File a Complaint</a>
               </li>
               <li>
-                <a className="dropdown-item" >
-                  My Complaints
-                </a>
+                <a className="dropdown-item">My Complaints</a>
               </li>
             </ul>
           </li>
@@ -202,19 +216,9 @@ function TouristNavbar() {
             <a
               className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"
               onClick={() => navigate("/cart")}
-              style={{ cursor: "pointer" }}
+              style={{ color: "#9095A1" }}
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="16"
-                height="16"
-                fill="currentColor"
-                class="bi bi-cart3"
-                viewBox="0 0 16 16"
-                style={{ color: "#5ddec2" }}
-              >
-                <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .49.598l-1 5a.5.5 0 0 1-.465.401l-9.397.472L4.415 11H13a.5.5 0 0 1 0 1H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5M3.102 4l.84 4.479 9.144-.459L13.89 4zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4m-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2m7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2" />
-              </svg>
+              My Cart
             </a>
           </li>
           <li className="nav-item dropdown">
@@ -232,17 +236,25 @@ function TouristNavbar() {
               aria-labelledby="navbarDropdownMenuLink"
             >
               <li>
-                <a className="dropdown-item" href="#" onClick={() => navigate("/tourist-profile2")}>
+                <a
+                  className="dropdown-item"
+                  href="#"
+                  onClick={() => navigate("/tourist-profile2")}
+                >
                   View Profile
                 </a>
               </li>
               <li>
-                <a className="dropdown-item" href="#" onClick={() => navigate("/wishlist")}>
+                <a
+                  className="dropdown-item"
+                  href="#"
+                  onClick={() => navigate("/wishlist")}
+                >
                   Change Password
                 </a>
               </li>
               <li>
-                <a className="dropdown-item" href="#" style={{ color: "red" }} >
+                <a className="dropdown-item" href="#" style={{ color: "red" }}>
                   Delete account
                 </a>
               </li>
@@ -253,4 +265,5 @@ function TouristNavbar() {
     </nav>
   );
 }
-export default TouristNavbar;
+
+export default TouristCustomNavbar;

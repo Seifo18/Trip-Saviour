@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import axios from 'axios';
 import sendButton from '../styles/sendButton.css';
 import { BsExclamationCircle, BsCalendarDate, BsSend } from 'react-icons/bs';
-import "../styles/AddComplaintButton.css";
 
 const FileComplaintModal = () => {
   const [Title, setTitle] = useState('');
@@ -40,13 +39,17 @@ const FileComplaintModal = () => {
 
   return (
     <div>
-    <div className='d-flex justify-content-center mb-4'>
-      {/* Trigger Button */}
-      <button onClick={() => setModalShow(true)} className="icon-btn add-complaint-btn">
-      <div className="add-complaint-icon"></div>
-      <div className="btn-txt">Add Complaint</div>
-    </button>
-      </div>
+    <div className='d-flex justify-content-center mb-4' style={{ height: '40%' }}>
+  {/* Trigger Button */}
+  <button 
+    onClick={() => setModalShow(true)} 
+    style={{ border: '1px solid red', color: 'red', paddingTop: '0.5rem', paddingBottom: '0.5rem' }} 
+    className="btn bg-white rounded-pill px-3 mt-md-3 mt-2 d-flex flex-row align-items-center"
+  >
+    File Complaint
+  </button>
+</div>
+
 
       {/* Modal */}
       {modalShow && (
@@ -79,6 +82,7 @@ const FileComplaintModal = () => {
       <div className="modal-body">
         <input
           type="text"
+          style={{border:"1px solid #5ddec2"}}
           className="form-control"
           id="title"
           placeholder="Enter title"
@@ -89,6 +93,7 @@ const FileComplaintModal = () => {
       </div>
       <div className="modal-body">
         <textarea
+          style={{border:"1px solid #5ddec2"}}
           placeholder="Body"
           className="form-control mb-3"
           rows="6"
@@ -98,6 +103,7 @@ const FileComplaintModal = () => {
         ></textarea>
         <div className="form-floating mb-3">
           <input
+            style={{border:"1px solid #5ddec2"}}
             type="date"
             className="form-control"
             id="date"
@@ -107,7 +113,7 @@ const FileComplaintModal = () => {
           />
           <label htmlFor="date">Date</label>
         </div>
-        <div className="d-flex justify-content-end">
+        <div onClick={handleSubmit} className="d-flex justify-content-end">
           <button className="send-button d-flex align-items-center justify-content-center">
             <div className="svg-wrapper-1">
               <div className="svg-wrapper">
@@ -120,7 +126,7 @@ const FileComplaintModal = () => {
                 </svg>
               </div>
             </div>
-            <span onClick={handleSubmit}>Send</span>
+            <span>Send</span>
           </button>
         </div>
       </div>

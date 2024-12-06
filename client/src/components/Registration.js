@@ -1,8 +1,11 @@
 // src/components/Registration.js
 import React, { useState } from 'react';
 import './LandingPage/csstest.css'
+import { useNavigate } from "react-router-dom";
 
 const Registration = () => {
+  const navigate = useNavigate();
+
   const [role, setRole] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
@@ -131,6 +134,8 @@ const Registration = () => {
           });
         const data = await response.json();
         alert(data.message || data.error); // Display success or error message
+        if (role === "tourist")
+          navigate("/tourist-itinerary");
       } catch (error) {
         console.error("Error:", error);
         alert('An error occurred. Please try again.');

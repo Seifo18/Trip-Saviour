@@ -126,50 +126,58 @@ export default function FlightSearch() {
   };
 
   return (
-    <div>
-      <form onSubmit={handleSubmit}>
-        <label>
-          Origin:
+    <div style={styles.container}>
+    <h2 style={styles.header}>Search Flights</h2>
+    <form onSubmit={handleSubmit} style={styles.form}>
+      <div style={styles.row}>
+        <div style={styles.inputContainer}>
+          <label style={styles.label}>Origin:</label>
           <input
             type="text"
             name="origin"
             value={formData.origin}
             onChange={handleChange}
             required
+            style={styles.input}
           />
-        </label>
-        <label>
-          Destination:
+        </div>
+        <div style={styles.inputContainer}>
+          <label style={styles.label}>Destination:</label>
           <input
             type="text"
             name="destination"
             value={formData.destination}
             onChange={handleChange}
             required
+            style={styles.input}
           />
-        </label>
-        <label>
-          Departure Date:
+        </div>
+      </div>
+      <div style={styles.row}>
+        <div style={styles.inputContainer}>
+          <label style={styles.label}>Departure Date:</label>
           <input
             type="date"
             name="departureDate"
             value={formData.departureDate}
             onChange={handleChange}
             required
+            style={styles.input}
           />
-        </label>
-        <label>
-          Return Date:
+        </div>
+        <div style={styles.inputContainer}>
+          <label style={styles.label}>Return Date:</label>
           <input
             type="date"
             name="returnDate"
             value={formData.returnDate}
             onChange={handleChange}
             required
+            style={styles.input}
           />
-        </label>
-        <label>
-          Adults:
+        </div>
+        <div style={styles.inputContainer}>
+          <label style={styles.label}>Adults:</label>
           <input
             type="number"
             name="adults"
@@ -177,87 +185,161 @@ export default function FlightSearch() {
             onChange={handleChange}
             min="1"
             required
+            style={styles.input}
           />
-        </label>
-        <button type="submit">Search Flights</button>
-      </form>
-
-      {loading ? (
-        <p>Loading...</p>
-      ) : (
-        <div>
-          {flights.length > 0 ? (
-            flights.map((flight, index) => (
-              <div
-                key={index}
-                style={{
-                  border: "1px solid black",
-                  padding: "10px",
-                  margin: "10px 0",
-                }}
-              >
-                <h3>
-                  Offer ID: {flight.id} | Source: {flight.source}
-                </h3>
-                <p>
-                  Total Price: {flight.price.grandTotal} {flight.price.currency}
-                </p>
-                {flight.itineraries.map((itinerary, i) => (
-                  <div key={i}>
-                    <table
-                      border="1"
-                      cellPadding="5"
-                      style={{ borderCollapse: "collapse", marginTop: "10px" }}
-                    >
-                      <thead>
-                        <tr>
-                          <th>Segment</th>
-                          <th>Flight Number</th>
-                          <th>Departure Time</th>
-                          <th>Arrival Time</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {itinerary.segments.map((segment, j) => (
-                          <tr key={j}>
-                            <td>
-                              {segment.departure.iataCode} -{" "}
-                              {segment.arrival.iataCode}
-                            </td>
-                            <td>
-                              {segment.carrierCode} {segment.number}
-                            </td>
-                            <td>
-                              {new Date(segment.departure.at).toLocaleString()}
-                            </td>
-                            <td>
-                              {new Date(segment.arrival.at).toLocaleString()}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+        </div>
+      </div>
+      <div style={styles.buttonContainer}>
+        <button type="submit" style={styles.button}>
+          Search Flights
+        </button>
+      </div>
+    </form>
+  
+    {loading ? (
+  <p>Loading...</p>
+) : (
+  <div>
+    {flights.length > 0 ? (
+      flights.map((flight, index) => (
+        <div className="ticket-container" key={index}>
+          <div className="ticket">
+            <ul className="left">
+              {Array(14)
+                .fill(null)
+                .map((_, i) => (
+                  <li key={i}></li>
                 ))}
-                {flight.travelerPricings.map((traveler, k) => (
-                  <p key={k}>
-                    Traveler {traveler.travelerId} - {traveler.travelerType}:{" "}
-                    {traveler.price.total} {traveler.price.currency}
-                  </p>
+            </ul>
+            <ul className="right">
+              {Array(14)
+                .fill(null)
+                .map((_, i) => (
+                  <li key={i}></li>
                 ))}
-                <button onClick={() => handleBook(flight)}>Book</button>
-                {bookingMessages[flight.id] && (
-                  <p style={{ color: "red", fontWeight: "bold" }}>
-                    {bookingMessages[flight.id]}
-                  </p>
-                )}
+            </ul>
+            <div className="ticket-header">
+              <h3 className="airline">{flight.source}</h3>
+              <p className="boarding">Boarding Pass</p>
+            </div>
+            <div className="content">
+              <div className="main-details">
+                <span className="departure">
+                  {flight.itineraries[0]?.segments[0]?.departure.iataCode}
+                </span>
+                <span className="plane">✈️</span>
+                <span className="arrival">
+                  {flight.itineraries[0]?.segments.slice(-1)[0]?.arrival.iataCode}
+                </span>
               </div>
-            ))
-          ) : (
-            <p>No flights available</p>
+              <div className="sub-content">
+                <span className="name">
+                  Price<br />
+                  <span>
+                    {flight.price.grandTotal} {flight.price.currency}
+                  </span>
+                </span>
+                <span className="flight">
+                  Offer ID<br />
+                  <span>{flight.id}</span>
+                </span>
+                <span className="gate">
+                  Travelers<br />
+                  <span>{flight.travelerPricings.length}</span>
+                </span>
+                <span className="boardingtime">
+                  Departure<br />
+                  <span>{new Date(flight.itineraries[0]?.segments[0]?.departure.at).toLocaleString()}</span>
+                </span>
+                <span className="seat">
+                  Arrival<br />
+                  <span>{new Date(flight.itineraries[0]?.segments.slice(-1)[0]?.arrival.at).toLocaleString()}</span>
+                </span>
+                <div>
+                <button onClick={() => handleBook(flight)} className="book-button">
+            Book
+          </button>
+          </div>
+              </div>
+             
+            </div>
+            <div className="barcode"></div>
+          </div>
+          
+          {bookingMessages[flight.id] && (
+            <p className="booking-message">{bookingMessages[flight.id]}</p>
           )}
         </div>
-      )}
+      ))
+    ) : (
+      <p>No flights available</p>
+    )}
+  </div>
+)}
+
+
     </div>
+    
   );
+  
+}
+const styles = {
+  container: {
+    width: "100%",
+    margin: "50px auto",
+    padding: "20px",
+    borderRadius: "8px",
+    boxShadow: "0 4px 8px rgba(0,0,0,0.2)",
+    backgroundColor: "#ffffff",
+  },
+  header: {
+    textAlign: "center",
+    marginBottom: "20px",
+    color: "#2c3e50",
+    fontSize: "24px",
+    fontWeight: "bold",
+  },
+  form: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "20px",
+  },
+  row: {
+    display: "flex",
+    justifyContent: "space-between",
+    gap: "20px",
+  },
+  inputContainer: {
+    flex: 1,
+    display: "flex",
+    flexDirection: "column",
+  },
+  label: {
+    fontWeight: "bold",
+    marginBottom: "8px",
+    color: "#2c3e50",
+  },
+  input: {
+    padding: "10px",
+    borderRadius: "4px",
+    border: "1px solid #bdc3c7",
+    fontSize: "16px",
+    outline: "none",
+    boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
+    transition: "border-color 0.3s",
+  },
+  buttonContainer: {
+    textAlign: "center",
+  },
+  button: {
+    padding: "10px 20px",
+    fontSize: "16px",
+    fontWeight: "bold",
+    color: "#ffffff",
+    backgroundColor: "#5ddec2",
+    border: "none",
+    borderRadius: "4px",
+    cursor: "pointer",
+    transition: "background-color 0.3s",
+  }
 }

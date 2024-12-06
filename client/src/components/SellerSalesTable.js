@@ -36,8 +36,9 @@ const SellerQuantitySales = () => {
        
       </h1>
       <table style={{
-        marginTop: "20px",
-        width: "100%",
+         marginTop: "50px",
+        width: "112%",
+        marginLeft:"-70px",
         borderCollapse: "collapse",
         backgroundColor: "#ffffff",
         borderRadius: "8px",

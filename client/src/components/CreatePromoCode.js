@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import axios from "axios";
-
+import AdminNavigationbar from "./AdminNavigationBar";
 const CreatePromoCode = () => {
   const [promoCode, setPromoCode] = useState({
     code: "",
@@ -9,8 +9,7 @@ const CreatePromoCode = () => {
     usageLimit: 1,
   });
 
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
+  const [message, setMessage] = useState(""); // Success message state
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -27,13 +26,16 @@ const CreatePromoCode = () => {
       );
 
       if (response.status === 201) {
-        alert("Promo code created successfully!");
+        setMessage("Promo code created successfully!"); // Set success message
         setPromoCode({
           code: "",
           discount: "",
           expiryDate: "",
           usageLimit: 1,
         });
+
+        // Clear the message after 3 seconds
+        setTimeout(() => setMessage(""), 3000);
       }
     } catch (err) {
       if (err.response && err.response.data) {
@@ -65,79 +67,91 @@ const CreatePromoCode = () => {
     textAlign: "center",
   };
 
+  const messageStyle = {
+    color: "#4caf50", // Green color
+    textAlign: "center",
+    fontWeight: "bold",
+    marginBottom: "20px",
+  };
+
   return (
-    <div className="container" >
-      <div className="row">
-        <div className="col-lg-8 offset-lg-2 col-md-10 offset-md-1">
-          <div className="card shadow-sm mt-5 p-4">
-            <h2 className="text-center mb-4">Create Promo Code</h2>
-            <form onSubmit={handleCreatePromoCode}>
-              <div className="form-row">
-                <div className="form-group col-md-12">
-                  <label htmlFor="code">Promo Code</label>
-                  <input
-                    type="text"
-                    className="form-control"
-                    id="code"
-                    name="code"
-                    placeholder="Enter promo code"
-                    value={promoCode.code}
-                    onChange={handleChange}
-                    required
-                    style={inputStyle}
-                  />
+    <>
+      <AdminNavigationbar />
+      <div className="container" style={{ marginTop: "40px" }}>
+        <div className="row">
+          <div className="col-lg-8 offset-lg-2 col-md-10 offset-md-1">
+            <div className="card shadow-sm mt-5 p-4">
+              <h2 className="text-center mb-4">Create Promo Code</h2>
+              <form onSubmit={handleCreatePromoCode}>
+                <div className="form-row">
+                  <div className="form-group col-md-12">
+                    <label htmlFor="code">Promo Code</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      id="code"
+                      name="code"
+                      placeholder="Enter promo code"
+                      value={promoCode.code}
+                      onChange={handleChange}
+                      required
+                      style={inputStyle}
+                    />
+                  </div>
+                  <div className="form-group col-md-12">
+                    <label htmlFor="discount">Discount (%)</label>
+                    <input
+                      type="number"
+                      className="form-control"
+                      id="discount"
+                      name="discount"
+                      placeholder="Enter discount percentage"
+                      value={promoCode.discount}
+                      onChange={handleChange}
+                      required
+                      style={inputStyle}
+                    />
+                  </div>
+                  <div className="form-group col-md-12">
+                    <label htmlFor="expiryDate">Expiry Date</label>
+                    <input
+                      type="date"
+                      className="form-control"
+                      id="expiryDate"
+                      name="expiryDate"
+                      value={promoCode.expiryDate}
+                      onChange={handleChange}
+                      required
+                      style={inputStyle}
+                    />
+                  </div>
+                  <div className="form-group col-md-12">
+                    <label htmlFor="usageLimit">Usage Limit</label>
+                    <input
+                      type="number"
+                      className="form-control"
+                      id="usageLimit"
+                      name="usageLimit"
+                      placeholder="Enter usage limit"
+                      value={promoCode.usageLimit}
+                      onChange={handleChange}
+                      style={inputStyle}
+                    />
+                  </div>
                 </div>
-                <div className="form-group col-md-12">
-                  <label htmlFor="discount">Discount (%)</label>
-                  <input
-                    type="number"
-                    className="form-control"
-                    id="discount"
-                    name="discount"
-                    placeholder="Enter discount percentage"
-                    value={promoCode.discount}
-                    onChange={handleChange}
-                    required
-                    style={inputStyle}
-                  />
+                {/* Display success message */}
+                {message && <div style={messageStyle}>{message}</div>}
+                <div className="form-group text-center">
+                  <button type="submit" style={buttonStyle}>
+                    Create Promo Code
+                  </button>
                 </div>
-                <div className="form-group col-md-12">
-                  <label htmlFor="expiryDate">Expiry Date</label>
-                  <input
-                    type="date"
-                    className="form-control"
-                    id="expiryDate"
-                    name="expiryDate"
-                    value={promoCode.expiryDate}
-                    onChange={handleChange}
-                    required
-                    style={inputStyle}
-                  />
-                </div>
-                <div className="form-group col-md-12">
-                  <label htmlFor="usageLimit">Usage Limit</label>
-                  <input
-                    type="number"
-                    className="form-control"
-                    id="usageLimit"
-                    name="usageLimit"
-                    placeholder="Enter usage limit"
-                    value={promoCode.usageLimit}
-                    onChange={handleChange}
-                    style={inputStyle}
-                  />
-                </div>
-              </div>
-              <div className="form-group text-center">
-                <button type="submit" style={buttonStyle}>
-                  Create Promo Code
-                </button>
-              </div>
-            </form>
+              </form>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 
