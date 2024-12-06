@@ -91,12 +91,12 @@ import ReadActivities from "./components/advertiser/ActivitiesList";
 import TermsAndConditions from "./components/termsAndCond.js";
 import BookedItineraries from "./components/bookedItineraries.js";
 import BookedActivities from "./components/bookedActivities.js";
-import CreateHistoricalPlace from "./components/tourismGovernor/createHistoricalPlace.js"
+import CreateHistoricalPlace from "./components/tourismGovernor/createHistoricalPlace.js";
 import TourGuideFinalProfile from "./components/TourGuideFinalProfile.js";
 //import AccountDeletionRequest from "./components/deleteAcc.js";
 import FileComplaint from "./components/FileComplaint";
 import AdminFlag from "./components/ActivityandItinerary.js";
-import UserStats from './components/UserStats';
+import UserStats from "./components/UserStats";
 import RateCommentItinerary from "./components/RateCommentItineraryTourguide.js";
 import AccountDeletionRequest from "./components/deleteAcc.js";
 import ActivityDetail from "./components/ActivityDetail";
@@ -107,8 +107,8 @@ import LoginFinal from "./components/LoginFinal.js";
 import ItinerariesGuest2 from "./components/ItinerariesGuest2.js";
 import ProductAdminSellerPage from "./components/ProductAdminSellerPage.js";
 import AdvertiserDocument from "./components/AdvertiserViewDocument.js";
-import CreatePromoCode from './components/CreatePromoCode'; // Import the new component
-import ActivityFlaggedDetails from './components/ActivitiesFlaggedDetails.js'; // Adjust the path as necessary
+import CreatePromoCode from "./components/CreatePromoCode"; // Import the new component
+import ActivityFlaggedDetails from "./components/ActivitiesFlaggedDetails.js"; // Adjust the path as necessary
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 import TouristPurchases from "./components/TouristPurchases";
@@ -126,7 +126,7 @@ import CreatedHistoricalPlacesView from "./components/TourismGovervorProfile.js"
 import FlightSearch from "./components/booking/fetchFlights.js";
 import HotelSearch from "./components/booking/bookHotel.js";
 import BookTransportation from "./components/tourist-guest/bookTransportation.js";
-import ProductDetailsPage from "./components/ViewProductDetails.js"
+import ProductDetailsPage from "./components/ViewProductDetails.js";
 import SuccessPage from "./components/tourist-guest/successPage.js";
 
 import Cart from "./components/TouristCart.js";
@@ -136,23 +136,23 @@ import TouristActivity from "./components/TouristActivity.js";
 import SellerFinalProfile from "./components/SellerFinalProfile.js";
 import SellerProductPage from "./components/SellerProductPage.js";
 import AdvertiserFinalProfile from "./components/advertiser/AdvertiserFInalProfile.js";
-import ForgotPassword from './components/forgotPassword.js';
-import OtpVerification from './components/otpVerification.js';
+import ForgotPassword from "./components/forgotPassword.js";
+import OtpVerification from "./components/otpVerification.js";
 import ResetPassword from "./components/Profile/ResetPassword.js";
 import RevReportT from "./components/RevenueReport.js";
 import RevReportA from "./components/RevenueReportAd.js";
 import TouristReportA from "./components/TotalusersAdv.js";
 import TourGuideReport from "./components/TotalusersIti.js";
-import SalesReportS from "./components/RevReportS.js"
+import SalesReportS from "./components/RevReportS.js";
 import SalesReport from "./components/SalesReport.js";
 import SellerQuantitySales from "./components/SellerSalesTable.js";
 // Inside your routes
-import AdminProductPage from "./components/AdminSalesTable.js"
-import TourGuideDocument from "./components/TourGuideDocuments.js"
+import AdminProductPage from "./components/AdminSalesTable.js";
+import TourGuideDocument from "./components/TourGuideDocuments.js";
 import SellerViewDocument from "./components/SellerViewDocument.js";
-import TourGuideProfileFinal from "./components/tourguideProfile.js"
+import TourGuideFinalProfile from "./components/tourguideProfile.js";
 
-import Orders from "./components/TouristOrderr.js" ;
+import Orders from "./components/TouristOrderr.js";
 import ItineraryFlagedDetails from "./components/ItineraryFlagedDetails"; // Import the new component
 
 const Navigation = () => {
@@ -190,7 +190,10 @@ const App = () => {
         <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/create-profile" element={<CreateProfile />} />
-        <Route path="/tourguide-finalprofile" element={<TourGuideFinalProfile />} />
+        <Route
+          path="/tourguide-finalprofile"
+          element={<TourGuideFinalProfile />}
+        />
         <Route
           path="/profile-creation-success"
           element={<ProfileCreationSuccess />}
@@ -203,15 +206,21 @@ const App = () => {
           path="/read-tour-guide-profile"
           element={<ReadTourGuideProfile />}
         />
-        <Route path="/create-promo-code" element={<CreatePromoCode />} />
+        <Route path="/create-promo-code" element={<CreatePromoCode />} />
         <Route
           path="/update-tour-guide-profile"
           element={<UpdateTourGuideProfile />}
         />
-        <Route path="/adv-viewdocuments" element={<AdvertiserDocument/>} />
-          <Route path="/seller-viewdocuments" element={<SellerViewDocument/>} />
-           <Route path="/tourguide-viewdocuments" element={<TourGuideDocument />} />
-        <Route path="/admin-productsales-table" element={<AdminProductPage />} />
+        <Route path="/adv-viewdocuments" element={<AdvertiserDocument />} />
+        <Route path="/seller-viewdocuments" element={<SellerViewDocument />} />
+        <Route
+          path="/tourguide-viewdocuments"
+          element={<TourGuideDocument />}
+        />
+        <Route
+          path="/admin-productsales-table"
+          element={<AdminProductPage />}
+        />
         <Route path="/create-itinerary" element={<CreateItinerary />} />
         <Route path="/read-itinerary" element={<ReadItinerary />} />
         <Route path="/itineraries-guest" element={<ItinerariesGuest2 />} />
@@ -240,7 +249,10 @@ const App = () => {
           path="/update-seller-profile"
           element={<UpdateSellerProfile />}
         />
-         <Route path="/view-products-details/:id" element={<ProductDetailsPage />} />
+        <Route
+          path="/view-products-details/:id"
+          element={<ProductDetailsPage />}
+        />
         <Route path="/view-products" element={<ViewProduct />} />
         <Route path="/tourist-login" element={<TouristLogin />} />
         <Route path="/tourist-profile" element={<TouristProfile />} />
@@ -312,14 +324,14 @@ const App = () => {
           element={<TouristChangePassword />}
         />
         <Route path="/reset-password" element={<ResetPassword />} />
-
-        
-
         <Route path="/tourist-itinerary" element={<TouristItinerary />} />
         <Route path="/guest-itinerary" element={<ViewItinerariesGuest />} />
         <Route path="/tourist-profile2" element={<TouristProfile2 />} />
         <Route path="/activity-guest/:id" element={<ActivityGuestDetails />} />
-        <Route path="/itinerary-guest/:id" element={<ItineraryGuestDetails />} />
+        <Route
+          path="/itinerary-guest/:id"
+          element={<ItineraryGuestDetails />}
+        />
         <Route
           path="/tourismGovernor/changePassword"
           element={<TourismGovernorChangePassword />}
@@ -402,7 +414,10 @@ const App = () => {
         <Route path="/book-transportation" element={<BookTransportation />} />
         <Route path="/attended-activites" element={<AttendedActivities />} />
         <Route path="/login-final" element={<LoginFinal />} />
-               <Route path="/seller-productsales-table" element={<SellerQuantitySales />} />
+        <Route
+          path="/seller-productsales-table"
+          element={<SellerQuantitySales />}
+        />
         <Route path="/cart" element={<Cart />} />
         <Route path="/wishlist" element={<Wishlist />} />
         <Route path="/product-tourist-page" element={<ProductTouristPage />} />
@@ -420,15 +435,26 @@ const App = () => {
         <Route path="/admin-user-stats" element={<UserStats />} />
         <Route path="/revf-report" element={<RevReportT />} />
         <Route path="/revA-report" element={<RevReportA />} />
-        <Route path="/total-tourist-booked-act" element={<TouristReportA/>}/>
-        <Route path="/total-tourist-booked-itinerary" element={<TourGuideReport/>}/>
-        <Route path="/products-sales-report" element={<SalesReportS/>}/>
-
-        <Route path="/successPage" element={<SuccessPage />} />
-        <Route path="/orders" element={<Orders/>} />
-        <Route path="/itinerary-flagged/:id" element={<ItineraryFlagedDetails />} />        <Route path="/tour-guide-profile-final" element={<TourGuideProfileFinal />} />
-
-        <Route path="/activity-flagged/:id" element={<ActivityFlaggedDetails />} />
+        <Route path="/total-tourist-booked-act" element={<TouristReportA />} />
+        <Route
+          path="/total-tourist-booked-itinerary"
+          element={<TourGuideReport />}
+        />
+        <Route path="/products-sales-report" element={<SalesReportS />} />
+        <Route path="/successPage" element={<SuccessPage />} />
+        <Route path="/orders" element={<Orders />} />
+        <Route
+          path="/itinerary-flagged/:id"
+          element={<ItineraryFlagedDetails />}
+        />{" "}
+        <Route
+          path="/tour-guide-profile-final"
+          element={<TourGuideProfileFinal />}
+        />
+        <Route
+          path="/activity-flagged/:id"
+          element={<ActivityFlaggedDetails />}
+        />
       </Routes>
     </Router>
   );
