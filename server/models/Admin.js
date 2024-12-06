@@ -10,11 +10,12 @@ const adminSchema = new Schema({
     type: String,
     required: true
   },
-  email: {
+  email:{
     type: String,
     required: true,
     unique: true,
-  },
+  }
+  
 }, { timestamps: true } , {collection: 'admin'});
 
 const Admin = mongoose.model('Admin', adminSchema);

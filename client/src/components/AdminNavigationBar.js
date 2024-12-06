@@ -15,7 +15,7 @@ import axios from 'axios';
 
 function AdminNavigationbar() {
   const navigate = useNavigate();
- 
+  const [messageType, setMessageType] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmNewPassword, setConfirmNewPassword] = useState(""); // State for confirming the new password
@@ -23,7 +23,7 @@ function AdminNavigationbar() {
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmNewPassword, setShowConfirmNewPassword] = useState(false); // State for toggling password visibility
-
+  const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
@@ -41,12 +41,14 @@ function AdminNavigationbar() {
     try {
         const response = await axios.post('http://localhost:3002/createTourismGoverner', {
             username: username,
-            Password: password
+            Password: password,
+            email:email
         });
         console.log('TourismGoverner created:', response);
         // Clear the input fields after a successful request
         setUsername('');
         setPassword('');
+        setEmail('');
     } catch (error) {
         // Display error message if request fails
         if (error.response && error.response.data && error.response.data.message) {
@@ -65,12 +67,14 @@ function AdminNavigationbar() {
       try {
           const response = await axios.post('http://localhost:3002/createAdmin', {
               username: username,
-              Password: password
+              Password: password,
+              email:email
           });
           console.log('Admin created:', response);
           // Clear the input fields after a successful request
           setUsername('');
           setPassword('');
+          setEmail('');
       } catch (error) {
           // Display error message if request fails
           if (error.response && error.response.data && error.response.data.message) {
@@ -86,6 +90,7 @@ function AdminNavigationbar() {
 
     if (newPassword !== confirmNewPassword) {
       setMessage("New password and confirmation do not match.");
+      setMessageType("error"); 
       return;
     }
 
@@ -101,8 +106,9 @@ function AdminNavigationbar() {
       // Check response data for success
       if (response.ok) {
         setMessage("Password changed successfully!");
+        setMessageType("success"); 
         setTimeout(() => {
-          navigate("/admin-login"); // Change this to your actual login route
+          navigate("/adminfinalprofile"); // Change this to your actual login route
         }, 2000); // Redirect after 2 seconds
       } else {
         setMessage("Current password is incorrect or something went wrong.");
@@ -392,6 +398,18 @@ function AdminNavigationbar() {
       />
     </div>
     <div className="form-group mb-3">
+      <label htmlFor="email">Email</label> {/* Step 2: Add an email input field */}
+      <input
+        type="email"
+        className="form-control"
+        id="email"
+        placeholder="Enter email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        required
+      />
+    </div>
+    <div className="form-group mb-3">
       <label htmlFor="password">Password</label>
       <input
         type="password"
@@ -435,6 +453,18 @@ function AdminNavigationbar() {
       />
     </div>
     <div className="form-group mb-3">
+      <label htmlFor="email">Email</label> {/* Step 2: Add an email input field */}
+      <input
+        type="email"
+        className="form-control"
+        id="email"
+        placeholder="Enter email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        required
+      />
+    </div>
+    <div className="form-group mb-3">
       <label htmlFor="password">Password</label>
       <input
         type="password"
@@ -446,6 +476,7 @@ function AdminNavigationbar() {
         required
       />
     </div>
+   
     <button
   type="submit"
   className="btn btn-primary"
@@ -477,7 +508,7 @@ function AdminNavigationbar() {
     <div
       className="modal-dialog modal-dialog-centered"
       style={{
-        maxWidth: modalType === 'change-password' ? '40%' : '30%',
+        maxWidth: modalType === 'change-password' ? '35%' : '30%',
         width: '80%',
         
       }}
@@ -535,6 +566,23 @@ function AdminNavigationbar() {
                   }}
                 />
               </div>
+              <div className="form-group mb-3">
+      <label htmlFor="email">Email</label> {/* Step 2: Add an email input field */}
+      <input
+        type="email"
+        className="form-control"
+        id="email"
+        placeholder="Enter email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        required
+        style={{
+          padding: '10px',
+          borderRadius: '5px',
+          border: '1px dashed #ccc',
+        }}
+      />
+    </div>
               <div className="form-group">
                 <label htmlFor="password">Password</label>
                 <input
@@ -596,6 +644,23 @@ function AdminNavigationbar() {
                   }}
                 />
               </div>
+              <div className="form-group mb-3">
+      <label htmlFor="email">Email</label> {/* Step 2: Add an email input field */}
+      <input
+        type="email"
+        className="form-control"
+        id="email"
+        placeholder="Enter email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        required
+        style={{
+          padding: '10px',
+          borderRadius: '5px',
+          border: '1px dashed #ccc',
+        }}
+      />
+    </div>
               <div className="form-group">
                 <label htmlFor="password">Password</label>
                 <input
@@ -734,7 +799,18 @@ function AdminNavigationbar() {
         {showConfirmNewPassword ? '👁️' : '🙈'}
       </span>
     </div>
-
+ {/* Message Display */}
+ {message && (
+            <div
+              style={{
+                color: messageType === "success" ? "green" : "red",
+                textAlign: "center",
+                marginTop: "10px",
+              }}
+            >
+              {message}
+            </div>
+          )}
     <button
   type="submit"
   className="btn btn-primary"

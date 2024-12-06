@@ -91,7 +91,8 @@ import ReadActivities from "./components/advertiser/ActivitiesList";
 import TermsAndConditions from "./components/termsAndCond.js";
 import BookedItineraries from "./components/bookedItineraries.js";
 import BookedActivities from "./components/bookedActivities.js";
-import CreateHistoricalPlace from "./components/tourismGovernor/createHistoricalPlace.js";
+import CreateHistoricalPlace from "./components/tourismGovernor/createHistoricalPlace.js"
+import TourGuideFinalProfile from "./components/TourGuideFinalProfile.js";
 //import AccountDeletionRequest from "./components/deleteAcc.js";
 import FileComplaint from "./components/FileComplaint";
 import AdminFlag from "./components/ActivityandItinerary.js";
@@ -187,6 +188,7 @@ const App = () => {
         <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/create-profile" element={<CreateProfile />} />
+        <Route path="/tourguide-finalprofile" element={<TourGuideFinalProfile />} />
         <Route
           path="/profile-creation-success"
           element={<ProfileCreationSuccess />}

@@ -89,7 +89,7 @@ const LoginModal = () => {
                 localStorage.setItem("sellerName", seller.username); // Store username for later comparison
                 localStorage.setItem("sellerGuidePassword", seller.password);
       
-                navigate('/adminsellerproduct2');
+                navigate('/terms-and-conditions');
                 // Redirect to Seller Profile page with seller's data
                // navigate("/seller-profile", { state: seller });
               } else if (seller.status === "Pending" || !seller.status) {

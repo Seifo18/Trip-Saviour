@@ -380,7 +380,7 @@ const SellerFinalProfile = () => {
 
           {/* Create Profile Form */}
           {editMode2 ? (
-            <div className="card p-4 ms-3" style={{ width: "500px" }}>
+            <div className="card p-4 ms-3" style={{ width: "450px" }}>
               <h2>Create Profile</h2>
               {error && <div className="alert alert-danger">{error}</div>}
               <form>
@@ -446,7 +446,7 @@ const SellerFinalProfile = () => {
               </form>
             </div>
           ) : (
-            <div className="card p-4 ms-3" style={{ width: "500px" }}>
+            <div className="card p-4 ms-3" style={{ width: "450px" }}>
               <h2 className="mb-4">Profile</h2>
 
 
@@ -476,11 +476,6 @@ const SellerFinalProfile = () => {
               </div>
             </div>
           )}
-
-
-
-
-
           <style>
             {`
           * * {
@@ -497,7 +492,7 @@ const SellerFinalProfile = () => {
           }
 
 body {
-    background-color: #ffffff
+    background-color: #f2f2f2
 }
     .social-media-icons {
   display: flex;  /* Align icons in a row */

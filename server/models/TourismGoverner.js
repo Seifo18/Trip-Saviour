@@ -9,6 +9,11 @@ const TourismGovernerSchema = new Schema({
   Password: {
     type: String,
     required: true
+  },
+  email: {
+    type: String,
+    required: true,
+    unique: true,
   }
 }, { timestamps: true });
 

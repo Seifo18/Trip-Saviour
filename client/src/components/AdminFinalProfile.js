@@ -35,11 +35,15 @@ const AdminFinalProfile = () => {
       tourismGoverners: 0,
     },
   });
-
+  const [products, setProducts] = useState([]);
   const [salesReport, setSalesReport] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-
+  const [selectedProductName, setSelectedProductName] = useState(""); // Store the selected product name
+  const [filterDate, setFilterDate] = useState(""); // Filter for product date
+  const [filterMonth, setFilterMonth] = useState(""); // Filter for product month
+  const [filteredProducts, setFilteredProducts] = useState([]);
+  const [totalRevenue, setTotalRevenue] = useState(0);
   useEffect(() => {
     const fetchStats = async () => {
       try {
@@ -114,7 +118,55 @@ const AdminFinalProfile = () => {
       y: { grid: { display: false }, beginAtZero: true },
     },
   };
+// Apply filters based on the entered values
+const applyFilters = () => {
+  let filtered = [...products];
 
+  // Filter based on product name
+  if (selectedProductName) {
+    filtered = filtered.filter((product) =>
+      product.name.toLowerCase().includes(selectedProductName.toLowerCase())
+    );
+  }
+
+  // Filter based on date
+  if (filterDate) {
+    filtered = filtered.filter(
+      (product) => product.date && product.date.includes(filterDate)
+    );
+  }
+
+  // Filter based on month
+  if (filterMonth) {
+    filtered = filtered.filter((product) => {
+      const productMonth = new Date(product.date).getMonth() + 1; // Month is zero-indexed
+      return productMonth === parseInt(filterMonth);
+    });
+  }
+
+  setFilteredProducts(filtered);
+  calculateTotalRevenue(filtered);
+};
+
+// Calculate total revenue based on filtered products
+const calculateTotalRevenue = (filtered) => {
+  const revenue = filtered.reduce(
+    (total, item) => total + (item.totalRevenue || 0),
+    0
+  );
+  setTotalRevenue(revenue);
+};
+
+const handleFilterChange = (e) => {
+  const { name, value } = e.target;
+  if (name === "date") setFilterDate(value);
+  if (name === "month") setFilterMonth(value);
+};
+
+const handleProductNameSelect = (name) => {
+  setSelectedProductName(name);
+  applyFilters(); // Reapply filters after selection
+};
   const renderTable = (data, headers) => (
     <table style={{
       marginTop: "20px",
@@ -256,9 +308,6 @@ const AdminFinalProfile = () => {
     Total Revenue: ${salesReport?.totalCommission || 0}
   </div>
 </div>
-
-
-
         <h5 className="mt-4">Itineraries</h5>
         {salesReport?.details?.itineraries?.commissionDetails?.length > 0 ? (
           renderTable(

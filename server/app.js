@@ -17,6 +17,8 @@ const fs = require("fs");
 
 ///////////////////////////////////////////////////////////////////////////////////////
 const tourGuideRoutes = require("./routes/tourGuideRoutes"); //Ahmed
+const TermsAndConditions = require('./models/TermsAndConditions');
+
 const tourismGovernorRoutes = require("./routes/tourismGovernorRoutes"); //Ahmed
 const advertiserRoutes = require("./routes/advertiserRoutes"); //Ahmed
 const sendEmail = require("./utils/emailService"); // mailer
@@ -439,7 +441,7 @@ app.put("/tour_guide", async (req, res) => {
     } = req.body;
 
     // Find the existing tour guide based on username or email
-    const existingTourGuide = await TourGuideModel.findOne({ username, email });
+    const existingTourGuide = await TourGuideModel.findOne({ username });
 
     if (existingTourGuide) {
       // Verify the password
@@ -448,6 +450,7 @@ app.put("/tour_guide", async (req, res) => {
       }
 
       // Update fields
+      if (email !== undefined) existingTourGuide.email = email;
       if (age !== undefined) existingTourGuide.age = age;
       if (mobileNumber !== undefined)
         existingTourGuide.mobileNumber = mobileNumber;
@@ -1955,7 +1958,8 @@ const createProduct = async (req, res) => {
 
 const createAdmin = async (req, res) => {
   try {
-    const { username, Password } = req.body;
+    
+    const { username, Password,email } = req.body;
 
     const isUnique = await checkUsernameUnique(username);
     if (!isUnique) {
@@ -1965,7 +1969,14 @@ const createAdmin = async (req, res) => {
       });
     }
 
-    const newAdmin = new adminModel({ username, Password });
+    // Check if the email already exists
+    const isEmailUnique = await adminModel.findOne({ email });
+    if (isEmailUnique) {
+      return res.status(400).json({ 
+        message: 'Email already exists. Please choose a different one.' 
+      });
+    }
+    const newAdmin = new adminModel({ username, Password,email });
     await newAdmin.save();
     res.status(201).json(newAdmin);
   } catch (error) {
@@ -2029,9 +2040,10 @@ const deletePreference = async (req, res) => {
   }
 };
 
+
 const createTourismGoverner = async (req, res) => {
   try {
-    const { username, Password } = req.body;
+    const { username, Password,email } = req.body;
 
     // Check if the username already exists
     const isUnique = await checkUsernameUnique(username);
@@ -2041,8 +2053,10 @@ const createTourismGoverner = async (req, res) => {
           "Username already exists across stakeholders. Please choose a different one.",
       });
     }
+   
 
-    const newTourismGoverner = new tourismGovernerModel({ username, Password });
+
+    const newTourismGoverner = new tourismGovernerModel({ username, Password ,email});
     await newTourismGoverner.save();
     res.status(201).json(newTourismGoverner);
   } catch (error) {
@@ -4977,7 +4991,10 @@ const promoCodeController = require("./controllers/PromoCodeController");
 // Route to create a promo code
 app.post("/api/promo-code", promoCodeController.createPromoCode);
 
+const promoCodeController = require('./controllers/PromoCodeController');
 
+// Route to create a promo code
+app.post("/api/promo-code", promoCodeController.createPromoCode);
 
 app.post("/checkout-cart-with-card", async (req, res) => {
   console.log(req.body);
@@ -5559,6 +5576,48 @@ app.put("/tourist/add-delivery-address", async (req, res) => {
       .json({ message: "An error occurred while adding the address." });
   }
 });
+// Route to accept terms and conditions
+app.post("/accept-terms", async (req, res) => {
+  try {
+    const { username, role } = req.body;
+
+    if (!username || !role) {
+      return res
+        .status(400)
+        .json({ message: "Username and role are required." });
+    }
+
+    // Find the terms and conditions entry for the user
+    let termsEntry = await TermsAndConditions.findOne({ username });
+
+    // If terms entry does not exist, create a new one
+    if (!termsEntry) {
+      termsEntry = new TermsAndConditions({
+        username,
+        role,
+        accepted: true,
+        acceptanceDate: Date.now(),
+      });
+    } else {
+      // Update the accepted status and date if entry exists
+      termsEntry.accepted = true;
+      termsEntry.acceptanceDate = Date.now();
+    }
+
+    // Save the updated or newly created terms entry
+    await termsEntry.save();
+
+    // Also update the user's localStorage status
+    res.status(200).json({ message: "Terms accepted successfully." });
+  } catch (err) {
+    console.error("Error accepting terms:", err);
+    res
+      .status(500)
+      .json({ message: "An error occurred while accepting the terms." });
+  }
+});
+
+
 
 // Start the server
 app.listen(3002, () => {
