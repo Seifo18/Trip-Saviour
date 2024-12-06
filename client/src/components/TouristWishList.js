@@ -7,11 +7,11 @@ const Wishlist = () => {
   const [wishlist, setWishlist] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const id = location.state?.id;
+
   const [selectedProduct, setSelectedProduct] = useState(null); // Track the selected product
   const [modalVisible, setModalVisible] = useState(false); // Modal visibility state
   const [sellerName, setSellerName] = useState(""); 
-
+  const id = location.state?.id || JSON.parse(localStorage.getItem("user"))?._id;
   useEffect(() => {
     if (!id) {
       setError("No Tourist ID provided.");

@@ -75,17 +75,17 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
                 </a>
               </li>
               <li>
-                <a className="dropdown-item" href="#">
+                <a className="dropdown-item" href="/book-flight">
                   Flight
                 </a>
               </li>
               <li>
-                <a className="dropdown-item" href="#">
+                <a className="dropdown-item" href="/book-hotel">
                   Hotel
                 </a>
               </li>
               <li>
-                <a className="dropdown-item" href="#">
+                <a className="dropdown-item" href="/book-transportation">
                   Transportation
                 </a>
               </li>
@@ -215,7 +215,7 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
           <li className="nav-item">
             <a
               className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"
-             
+              onClick={() => navigate("/cart")}
               style={{ color: "#9095A1" }}
             >
               My Cart
