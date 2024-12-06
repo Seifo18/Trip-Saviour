@@ -130,6 +130,14 @@ const TouristSchema = new mongoose.Schema(
         bookingId: String,
       },
     ],
+    bookedTransportations: [
+      {
+        name: String,
+        city: String,
+        price: Number,
+        bookingId: String,
+      },
+    ],
     orders: [
       {
         order: [

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import axios from "axios";
+import { loadStripe } from "@stripe/stripe-js";
 
 export default function BookTransportation() {
   const [formData, setFormData] = useState({ city: "" });
@@ -27,7 +28,7 @@ export default function BookTransportation() {
   };
 
   // Handle booking action
-  const handleBook = async (transportation) => {
+  const handleBookWithWallet = async (transportation) => {
     const user = JSON.parse(localStorage.getItem("user"));
     const username = user ? user.username : null;
     if (!username) {
@@ -43,10 +44,13 @@ export default function BookTransportation() {
         bookingId: bookingID,
       };
       try {
-        const response = await axios.put("http://localhost:3002/addTransport", {
-          username: username, // Removes extra quotes
-          transportationDetails: transportationDetails,
-        });
+        const response = await axios.put(
+          "http://localhost:3002/addTransportWithWallet",
+          {
+            username: username,
+            transportationDetails: transportationDetails,
+          }
+        );
 
         if (response.status === 200) {
           const result = response.data;
@@ -63,7 +67,84 @@ export default function BookTransportation() {
       }
     }
   };
-
+  const handleBookingWithCard = async (transportation) => {
+    //ht call di 3l payment button
+    const user = JSON.parse(localStorage.getItem("user"));
+    const username = user ? user.username : null;
+    if (!username) {
+      alert("You Must Be Signed In To Book Transportation");
+      return;
+    }
+    if (!bookingMessages[transportation.id]) {
+      const bookingID = generateBookingID();
+      const transportationDetails = {
+        name: transportation.company,
+        city: transportation.city,
+        price: transportation.price,
+        bookingId: bookingID,
+      };
+      try {
+        const toBePayedFor = transportationDetails;
+        const category = "transportation";
+        const currency = "USD";
+        const stripe = await loadStripe(
+          "pk_test_51QP32KJw0GnOmOhiEcjFRPOQuAaeMvLFua47d32A2oZRpH6RjplhiKrp98clFipprosXFawCqzGEGAYK2OpulYI400jvrMVbHU"
+        );
+        const body = {
+          //need to get as input to the CardPayment component
+          category: category,
+          products: toBePayedFor,
+          currency: currency,
+        };
+        const headers = {
+          "content-Type": "application/json",
+        };
+        const response = await fetch(
+          "http://localhost:3002/create-checkout-session",
+          {
+            method: "post",
+            headers: headers,
+            body: JSON.stringify(body),
+          }
+        );
+        const session = await response.json();
+        const result = stripe.redirectToCheckout({ sessionId: session.id });
+      } catch (error) {
+        console.error("Error:", error);
+      }
+    }
+  };
+  const handleBookingWithWallet = async (transportation) => {
+    const user = JSON.parse(localStorage.getItem("user"));
+    const username = user ? user.username : null;
+    if (!username) {
+      alert("You Must Be Signed In To Book Transportation");
+      return;
+    }
+    if (!bookingMessages[transportation.id]) {
+      const bookingID = generateBookingID();
+      const transportationDetails = {
+        name: transportation.company,
+        city: transportation.city,
+        price: transportation.price,
+        bookingId: bookingID,
+      };
+      try {
+        const response = await axios.put(
+          "http://localhost:3002/addTransportWithWallet",
+          {
+            username,
+            transportationDetails,
+          }
+        );
+        if (response.status === 200) {
+          alert("Succesfully Booked Transport");
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+  };
   // Simulate fetching data after form submission
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -72,12 +153,12 @@ export default function BookTransportation() {
     // Simulate loading for 2 seconds
     setTimeout(() => {
       const dummyData = [
-        { id: 1, type: "Car", company: "City Rides", price: "100" },
-        { id: 2, type: "Bus", company: "Shuttle Express", price: "120" },
-        { id: 3, type: "Shuttle", company: "Quick Transport", price: "90" },
-        { id: 4, type: "Car", company: "Urban Drive", price: "133" },
-        { id: 5, type: "Bus", company: "Local Travel", price: "60" },
-        { id: 6, type: "Shuttle", company: "Airport Connect", price: "75" },
+        { id: 1, type: "Car", company: "City Rides", price: 100 },
+        { id: 2, type: "Bus", company: "Shuttle Express", price: 120 },
+        { id: 3, type: "Shuttle", company: "Quick Transport", price: 90 },
+        { id: 4, type: "Car", company: "Urban Drive", price: 133 },
+        { id: 5, type: "Bus", company: "Local Travel", price: 60 },
+        { id: 6, type: "Shuttle", company: "Airport Connect", price: 75 },
       ];
 
       // Update transportation options with the entered city name
@@ -156,7 +237,7 @@ export default function BookTransportation() {
                     <strong>Price weekly:</strong> ${option.price} USD
                   </p>
                   <button
-                    onClick={() => handleBook(option)}
+                    onClick={() => handleBookingWithCard(option)}
                     style={{
                       padding: "8px 12px",
                       borderRadius: "4px",
@@ -166,7 +247,20 @@ export default function BookTransportation() {
                       cursor: "pointer",
                     }}
                   >
-                    Book Now
+                    Book With Card Now
+                  </button>
+                  <button
+                    onClick={() => handleBookingWithWallet(option)}
+                    style={{
+                      padding: "8px 12px",
+                      borderRadius: "4px",
+                      border: "none",
+                      backgroundColor: "#008CBA",
+                      color: "#fff",
+                      cursor: "pointer",
+                    }}
+                  >
+                    Book With Wallet Now
                   </button>
                   {bookingMessages[option.id] && (
                     <p style={{ color: "red", fontWeight: "bold" }}>

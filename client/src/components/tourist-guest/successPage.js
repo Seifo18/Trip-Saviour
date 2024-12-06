@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
+import axios from "axios";
 
 const SuccessPage = () => {
   const user = JSON.parse(localStorage.getItem("user"));
@@ -18,6 +19,7 @@ const SuccessPage = () => {
         .then((response) => response.json())
         .then((data) => {
           setSessionDetails(data);
+          console.log(data);
           setLoading(false);
         })
         .catch((error) => {
@@ -47,7 +49,8 @@ const SuccessPage = () => {
             console.log("Activity booking response:", bookingResponse);
           })
           .catch((error) => console.error("Error booking activity:", error));
-      } else if (sessionDetails.data.category === "itinerary") {
+      }
+      if (sessionDetails.data.category === "itinerary") {
         const itineraryName =
           sessionDetails.data.lineItems[0].price_data.product_data.name;
         await fetch(
@@ -65,7 +68,8 @@ const SuccessPage = () => {
             console.log("Itinerary booking response:", bookingResponse);
           })
           .catch((error) => console.error("Error booking itinerary:", error));
-      } else {
+      }
+      if (sessionDetails.data.category === "cart") {
         const lineItems = sessionDetails.data.lineItems;
         const totalPrice = sessionDetails.data.totalPrice;
         await fetch("http://localhost:3002/checkout-cart-with-card", {
@@ -80,6 +84,21 @@ const SuccessPage = () => {
             console.log("Cart booking response:", bookingResponse);
           })
           .catch((error) => console.error("Error booking cart:", error));
+      }
+      if (sessionDetails.data.category === "transportation") {
+        const transportation = sessionDetails.data.products;
+        console.log(transportation);
+        try {
+          const response = await axios.post(
+            "http://localhost:3002/addTransportWithCard",
+            {
+              username,
+              transportationDetails: transportation,
+            }
+          );
+        } catch (err) {
+          console.error(err);
+        }
       }
     }
 

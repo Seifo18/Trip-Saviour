@@ -3320,6 +3320,12 @@ app.post("/itineraries/book-itinerary", async (req, res) => {
     if (!tourist) {
       return res.status(404).json({ message: "Tourist not found." });
     }
+    const isEligible = tourist.canBook();
+    if (!isEligible) {
+      return res
+        .status(404)
+        .json({ message: "Tourist is less than 18 years old" });
+    }
 
     // Check if the tourist has enough balance
     if (tourist.wallet < itinerary.price) {
@@ -3415,6 +3421,12 @@ app.post("/activities/book-activity", async (req, res) => {
     if (!tourist) {
       return res.status(404).json({ message: "Tourist not found." });
     }
+    const isEligible = tourist.canBook();
+    if (!isEligible) {
+      return res
+        .status(404)
+        .json({ message: "Tourist is less than 18 years old" });
+    }
 
     // Check if the tourist has enough wallet balance
     if (tourist.wallet < activity.price) {
@@ -3490,6 +3502,12 @@ app.post("/activities/book-activity-with-card", async (req, res) => {
     if (!tourist) {
       return res.status(404).json({ message: "Tourist not found." });
     }
+    const isEligible = tourist.canBook();
+    if (!isEligible) {
+      return res
+        .status(404)
+        .json({ message: "Tourist is less than 18 years old" });
+    }
 
     // Calculate loyalty points based on the level
     let pointsMultiplier;
@@ -3554,6 +3572,12 @@ app.post("/itineraries/book-itinerary-with-card", async (req, res) => {
     const tourist = await TouristModel.findOne({ username });
     if (!tourist) {
       return res.status(404).json({ message: "Tourist not found." });
+    }
+    const isEligible = tourist.canBook();
+    if (!isEligible) {
+      return res
+        .status(404)
+        .json({ message: "Tourist is less than 18 years old" });
     }
 
     // Calculate loyalty points based on tourist's level
@@ -4468,6 +4492,16 @@ app.put("/addFlight", async (req, res) => {
   console.log("in");
   try {
     const username = req.body.username; // Username passed in the request body
+    const tourist = await TouristModel.findOne({ username });
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found." });
+    }
+    const isEligible = tourist.canBook();
+    if (!isEligible) {
+      return res
+        .status(404)
+        .json({ message: "Tourist is less than 18 years old" });
+    }
     const flightDetails = req.body.flightDetails; // Flight details object
     console.log(req.body);
     // Update the bookedFlights array by pushing new flight details
@@ -4496,6 +4530,16 @@ app.put("/addHotel", async (req, res) => {
   console.log("in");
   try {
     const username = req.body.username; // Username passed in the request body
+    const tourist = await TouristModel.findOne({ username });
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found." });
+    }
+    const isEligible = tourist.canBook();
+    if (!isEligible) {
+      return res
+        .status(404)
+        .json({ message: "Tourist is less than 18 years old" });
+    }
     const hotelDetails = req.body.hotelDetails; // Flight details object
     console.log(req.body);
     // Update the bookedFlights array by pushing new flight details
@@ -4519,7 +4563,73 @@ app.put("/addHotel", async (req, res) => {
     res.status(500).json({ message: "Internal Server Error" });
   }
 });
+app.put("/addTransportWithWallet", async (req, res) => {
+  try {
+    const username = req.body.username; // Username passed in the request body
+    const transportationDetails = req.body.transportationDetails;
+    const tourist = await TouristModel.findOne({ username });
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found." });
+    }
+    const isEligible = tourist.canBook();
+    if (!isEligible) {
+      return res
+        .status(404)
+        .json({ message: "Tourist is less than 18 years old" });
+    }
+    if (tourist.wallet < transportationDetails.price) {
+      return res.status(500).json({ message: "not enough funds in wallet" });
+    }
+    const updatedTouristWithBooking = await TouristModel.findOneAndUpdate(
+      { username: username }, // Find the tourist by username
+      { $push: { bookedTransportations: transportationDetails } },
+      { new: true } // Return the updated document
+    );
+    tourist.wallet -= transportationDetails.price;
+    await tourist.save();
 
+    if (!updatedTouristWithBooking) {
+      return res.status(404).json({ message: "Tourist not found" });
+    }
+
+    res.status(200).json({
+      message: "Transportation Booked Successfully",
+      tourist: updatedTouristWithBooking,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+});
+app.post("/addTransportWithCard", async (req, res) => {
+  try {
+    const { transportationDetails, username } = req.body;
+    const tourist = await TouristModel.findOne({ username });
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found." });
+    }
+    const isEligible = tourist.canBook();
+    if (!isEligible) {
+      return res
+        .status(404)
+        .json({ message: "Tourist is less than 18 years old" });
+    }
+    const updatedTouristWithBooking = await TouristModel.findOneAndUpdate(
+      { username: username }, // Find the tourist by username
+      { $push: { bookedTransportations: transportationDetails } },
+      { new: true } // Return the updated document
+    );
+    console.log(updatedTouristWithBooking);
+
+    if (!updatedTouristWithBooking) {
+      return res.status(404).json({ message: "Tourist not found" });
+    } else {
+      return res.status(200).json({ message: "success :.}" });
+    }
+  } catch (err) {
+    return res.status(500).json({ message: "Server error. Please try again." });
+  }
+});
 app.post("/reset-password", async (req, res) => {
   try {
     const { email, newPassword } = req.body;
@@ -5030,6 +5140,13 @@ app.post("/checkout-cart-with-card", async (req, res) => {
         if (newQuantity === 0) {
           try {
             seller = await SellerModel.findById(product.sellerId);
+            await SellerModel.findByIdAndUpdate(seller._id, {
+              $push: {
+                notifications: {
+                  message: `Stock Alert: ${product.Name} is out of stock`,
+                },
+              },
+            });
             const transporter = nodemailer.createTransport({
               service: "gmail", // or your email provider
               auth: {
@@ -5047,6 +5164,26 @@ app.post("/checkout-cart-with-card", async (req, res) => {
 
             await transporter.sendMail(mailOptions);
             console.log("Stock alert email sent to seller.");
+            const admins = await adminModel.find();
+            const adminEmails = admins.map((admin) => admin.email);
+            const mailOptionsForAdmins = {
+              from: process.env.EMAIL_USER,
+              to: adminEmails.join(","), // Join emails into a comma-separated string
+              subject: `Admin Alert: Product "${product.Name}" is out of stock`,
+              text: `Dear Admins,\n\nThe product "${product.Name}" is now out of stock. Please coordinate with the seller (${seller.name}, ${seller.email}) to restock it as soon as possible.\n\nRegards,\nYour Store Team`,
+            };
+            await transporter.sendMail(mailOptionsForAdmins);
+            console.log("Emails sent to admins successfully.");
+            const adminIds = admins.map((admin) => admin._id);
+            for (let i = 0; i < adminIds.length; i++) {
+              await adminModel.findByIdAndUpdate(adminIds[i], {
+                $push: {
+                  notifications: {
+                    message: `Stock Alert: ${product.Name} is out of stock`,
+                  },
+                },
+              });
+            }
           } catch (emailError) {
             console.error(
               `Failed to send stock alert email to ${seller.email}: ${emailError.message}`
@@ -5113,6 +5250,8 @@ app.post("/checkout-cart-with-wallet", async (req, res) => {
   let updatedQuantity;
   let seller;
   let product;
+  let admins;
+  let adminIds;
   try {
     const { username, cart } = req.body;
 
@@ -5128,7 +5267,8 @@ app.post("/checkout-cart-with-wallet", async (req, res) => {
     for (let i = 0; i < cart.length; i++) {
       product = cart[i].product;
       totalPrice = product.Price * cart[i].quantity + totalPrice;
-    } // Create the order object
+    }
+    totalPrice += 5;
     if (tourist.wallet < totalPrice) {
       return res.status(400).json("Not enough funds in wallet.");
     }
@@ -5146,34 +5286,63 @@ app.post("/checkout-cart-with-wallet", async (req, res) => {
         { new: true }
       );
       seller = await SellerModel.findById(product.sellerId);
-
+      admins = await adminModel.find();
       if (updatedQuantity === 0) {
-        try {
-          const transporter = nodemailer.createTransport({
-            service: "gmail", // or your email provider
-            auth: {
-              user: process.env.EMAIL_USER,
-              pass: process.env.EMAIL_PASS,
+        //lw product quantity b2t 0 n3ml notify llseller wl admin
+        await SellerModel.findByIdAndUpdate(seller._id, {
+          $push: {
+            notifications: {
+              message: `Stock Alert: ${product.Name} is out of stock`,
             },
-          });
+          },
+        });
+        const transporter = nodemailer.createTransport({
+          service: "gmail", // or your email provider
+          auth: {
+            user: process.env.EMAIL_USER,
+            pass: process.env.EMAIL_PASS,
+          },
+        });
 
-          const mailOptions = {
-            from: process.env.EMAIL_USER,
-            to: seller.email, // Assuming `sellerEmail` is part of the Product model
-            subject: `Stock Alert: ${product.Name} is out of stock`,
-            text: `Dear ${seller.name}, \n\nThe product "${product.Name}" is now out of stock. Please restock it as soon as possible.\n\nRegards,\nYour Store Team`,
-          };
+        const mailOptions = {
+          from: process.env.EMAIL_USER,
+          to: seller.email, // Assuming `sellerEmail` is part of the Product model
+          subject: `Stock Alert: ${product.Name} is out of stock`,
+          text: `Dear ${seller.name}, \n\nThe product "${product.Name}" is now out of stock. Please restock it as soon as possible.\n\nRegards,\nYour Store Team`,
+        };
 
-          await transporter.sendMail(mailOptions);
-          console.log("Stock alert email sent to seller.");
-        } catch (emailError) {
-          console.error(
-            `Failed to send stock alert email to ${seller.email}: ${emailError.message}`
-          );
-          // Optional: Add additional error handling, such as notifying an admin or logging in an error-tracking system
+        await transporter.sendMail(mailOptions);
+        console.log("Stock alert email sent to seller.");
+        //notify admin by email
+        const adminEmails = admins.map((admin) => admin.email);
+        const mailOptionsForAdmins = {
+          from: process.env.EMAIL_USER,
+          to: adminEmails.join(","), // Join emails into a comma-separated string
+          subject: `Admin Alert: Product "${product.Name}" is out of stock`,
+          text: `Dear Admins,\n\nThe product "${product.Name}" is now out of stock. Please coordinate with the seller (${seller.name}, ${seller.email}) to restock it as soon as possible.\n\nRegards,\nYour Store Team`,
+        };
+        await transporter.sendMail(mailOptionsForAdmins);
+        console.log("Emails sent to admins successfully.");
+        //notify admin on system
+        adminIds = admins.map((admin) => admin._id);
+        for (let i = 0; i < adminIds.length; i++) {
+          try {
+            await adminModel.findByIdAndUpdate(adminIds[i], {
+              $push: {
+                notifications: {
+                  message: `Stock Alert: ${product.Name} is out of stock`,
+                },
+              },
+            });
+          } catch (emailError) {
+            console.error(
+              `Failed to send stock alert email to ${seller.email}: ${emailError.message}`
+            );
+            // Optional: Add additional error handling, such as notifying an admin or logging in an error-tracking system
+          }
         }
       }
-    } //lw product quantity b2t 0 n3ml notify llseller wl admin bs
+    } // Create the order object
     const arrayOfProductIDs = cart.map((item) => {
       return {
         product: item.product._id,
@@ -5234,6 +5403,62 @@ app.post("/checkout-cart-with-wallet", async (req, res) => {
       .json({ message: "An error occurred.", error: error.message });
   }
 });
+app.delete("/admin/delete-notification", async (req, res) => {
+  const { notificationId, username } = req.body;
+
+  try {
+    // Find the admin by username and remove the notification with the specified _id
+    const updatedAdmin = await adminModel.findOneAndUpdate(
+      { username },
+      {
+        $pull: {
+          notifications: { _id: notificationId },
+        },
+      },
+      { new: true } // Returns the updated document
+    );
+
+    if (!updatedAdmin) {
+      return res.status(404).json({ message: "Admin not found" });
+    }
+
+    res.status(200).json({
+      message: "Notification removed successfully",
+      updatedNotifications: updatedAdmin.notifications,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "An error occurred", error: err.message });
+  }
+});
+app.delete("/seller/delete-notification", async (req, res) => {
+  const { notificationId, username } = req.body;
+
+  try {
+    // Find the admin by username and remove the notification with the specified _id
+    const updatedSeller = await SellerModel.findOneAndUpdate(
+      { username },
+      {
+        $pull: {
+          notifications: { _id: notificationId },
+        },
+      },
+      { new: true } // Returns the updated document
+    );
+
+    if (!updatedSeller) {
+      return res.status(404).json({ message: "Seller not found" });
+    }
+
+    res.status(200).json({
+      message: "Notification removed successfully",
+      updatedNotifications: updatedSeller.notifications,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "An error occurred", error: err.message });
+  }
+});
 
 app.post("/create-checkout-session", async (req, res) => {
   console.log("fl checkout");
@@ -5287,18 +5512,46 @@ app.post("/create-checkout-session", async (req, res) => {
       ];
       console.log(lineItems);
     }
+    if (category === "transportation") {
+      totalPrice = Math.round(products.price * 100);
+      lineItems = [
+        {
+          price_data: {
+            currency: currency, //7ot el currency el s7
+            product_data: { name: products.name, images: [products.image] },
+            unit_amount: Math.round(products.price * 100),
+          },
+          quantity: 1,
+        },
+      ];
+      console.log(lineItems);
+    }
   }
-  const session = await stripe.checkout.sessions.create({
-    payment_method_types: ["card"],
-    line_items: lineItems,
-    mode: "payment",
-    success_url: `http://localhost:3000/successPage?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: "http://localhost:3000/tourist-profile", //nfs lklam bs for cancel
-    metadata: {
-      data: JSON.stringify({ lineItems, category, totalPrice }), // Convert to string to store as metadata
-    },
-  });
-  res.json({ id: session.id });
+  if (category === "transportation") {
+    const session = await stripe.checkout.sessions.create({
+      payment_method_types: ["card"],
+      line_items: lineItems,
+      mode: "payment",
+      success_url: `http://localhost:3000/successPage?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: "http://localhost:3000/tourist-profile", //nfs lklam bs for cancel
+      metadata: {
+        data: JSON.stringify({ lineItems, category, totalPrice, products }), // Convert to string to store as metadata
+      },
+    });
+    res.json({ id: session.id });
+  } else {
+    const session = await stripe.checkout.sessions.create({
+      payment_method_types: ["card"],
+      line_items: lineItems,
+      mode: "payment",
+      success_url: `http://localhost:3000/successPage?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: "http://localhost:3000/tourist-profile", //nfs lklam bs for cancel
+      metadata: {
+        data: JSON.stringify({ lineItems, category, totalPrice }), // Convert to string to store as metadata
+      },
+    });
+    res.json({ id: session.id });
+  }
 });
 app.get("/retrieve-line-items", async (req, res) => {
   const { session_id } = req.query;
@@ -5487,7 +5740,7 @@ app.put("/tourist/cancel-order", async (req, res) => {
     const currentDateTime = new Date();
     const orderETA = new Date(order.ETA);
 
-    if (orderETA < currentDateTime) {
+    if (orderETA <= currentDateTime) {
       return res.status(400).json({
         message: "Order cannot be cancelled as the ETA is in the past.",
       });

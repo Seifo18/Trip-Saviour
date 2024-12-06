@@ -17,11 +17,11 @@ const SellerSchema = new mongoose.Schema({
   },
   name: {
     type: String,
-    default:"placeholder",
+    default: "placeholder",
   },
   description: {
     type: String,
-    default:"placeholder"
+    default: "placeholder",
   },
   documents: {
     idSellerProof: { type: String, required: true }, // Path or URL to ID proof
@@ -29,7 +29,7 @@ const SellerSchema = new mongoose.Schema({
   },
   status: { type: String, default: "Pending" },
   revenue: { type: Number, default: 0 },
-
+  notifications: [{ message: String }],
 });
 
 const SellerModel = mongoose.model("Seller", SellerSchema);
