@@ -92,7 +92,6 @@ import TermsAndConditions from "./components/termsAndCond.js";
 import BookedItineraries from "./components/bookedItineraries.js";
 import BookedActivities from "./components/bookedActivities.js";
 import CreateHistoricalPlace from "./components/tourismGovernor/createHistoricalPlace.js";
-import TourGuideFinalProfile from "./components/TourGuideFinalProfile.js";
 //import AccountDeletionRequest from "./components/deleteAcc.js";
 import FileComplaint from "./components/FileComplaint";
 import AdminFlag from "./components/ActivityandItinerary.js";
@@ -150,8 +149,7 @@ import SellerQuantitySales from "./components/SellerSalesTable.js";
 import AdminProductPage from "./components/AdminSalesTable.js";
 import TourGuideDocument from "./components/TourGuideDocuments.js";
 import SellerViewDocument from "./components/SellerViewDocument.js";
-import TourGuideFinalProfile from "./components/tourguideProfile.js";
-
+import TourGuideFinalProfile from "./components/TourGuideFinalProfile.js";
 import Orders from "./components/TouristOrderr.js";
 import ItineraryFlagedDetails from "./components/ItineraryFlagedDetails"; // Import the new component
 
@@ -449,7 +447,7 @@ const App = () => {
         />{" "}
         <Route
           path="/tour-guide-profile-final"
-          element={<TourGuideProfileFinal />}
+          element={<TourGuideFinalProfile />}
         />
         <Route
           path="/activity-flagged/:id"
