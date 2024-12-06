@@ -5095,6 +5095,7 @@ app.get("/tour-guide-report/:username", async (req, res) => {
   }
 });
 
+const promoCodeController = require("./controllers/promoCodeController");
 app.use("/api", otpRoutes);
 
 // Route to create a promo code
