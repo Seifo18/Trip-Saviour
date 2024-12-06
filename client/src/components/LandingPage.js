@@ -6,7 +6,7 @@ import ActivitiesGuest from './LandingPage/ActivitiesGuest';
 function LandingPage(){
     return (
         <div className='LandingPage'>
-            <Intro />
+            <Intro  />
             <ActivitiesGuest /> 
             <HistoricalGuest />   
         </div>

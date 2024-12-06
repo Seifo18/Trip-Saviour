@@ -652,6 +652,11 @@ import React, { useState, useEffect, useCallback } from "react";
 import { GoogleMap, useLoadScript, Marker } from "@react-google-maps/api";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { useParams } from "react-router-dom";
+import AdvertiserNavbar from "./AdvertiserNavbar"
+
+
+//const { username, email } = user;
 
 const libraries = ["places"];
 const mapContainerStyle = {
@@ -668,6 +673,8 @@ const options = {
 };
 
 export default function EditActivity() {
+  const { name } = useParams();
+
   const { isLoaded, loadError } = useLoadScript({
     googleMapsApiKey: "AIzaSyAZ_foEGeTZijojjEF1999g6l9GPufNjSM", // Replace with your Google Maps API key
     libraries,
@@ -704,6 +711,37 @@ export default function EditActivity() {
       }
     };
 
+    const handleSearch = async () => {
+      try {
+        const response = await axios.get(
+          `http://localhost:3002/wael/activities/${name}`
+        );
+        const activity = response.data;
+        setActivityDetails({
+          name: activity.name,
+          date: activity.date,
+          time: activity.time,
+          price: activity.price,
+          category: activity.category,
+          tags: activity.tags,
+          specialDiscounts: activity.specialDiscounts,
+          bookingOpen: activity.bookingOpen,
+          rating: activity.rating,
+        });
+        // setMarker({
+        //   lat: activity.location.split(", ")[0],
+        //   lng: activity.location.split(", ")[1],
+        // });
+        setIsFormVisible(true); // Show form once the activity is found
+        setSuccessMessage(""); // Clear previous messages
+      } catch (error) {
+        console.error("Error fetching activity:", error);
+        setErrorMessage(
+          error.response?.data?.message || "Activity not found. Please try again."
+        );
+      }
+    };
+
     const fetchTags = async () => {
       try {
         const response = await axios.get("http://localhost:3002/preferences"); // Assuming 'preferences' endpoint returns tags
@@ -716,6 +754,7 @@ export default function EditActivity() {
 
     fetchCategories();
     fetchTags();
+    handleSearch();
   }, []);
 
   const onMapClick = useCallback((event) => {
@@ -764,36 +803,7 @@ export default function EditActivity() {
     }
   };
 
-  const handleSearch = async () => {
-    try {
-      const response = await axios.get(
-        `http://localhost:3002/wael/activities/${activityNameInput}`
-      );
-      const activity = response.data;
-      setActivityDetails({
-        name: activity.name,
-        date: activity.date,
-        time: activity.time,
-        price: activity.price,
-        category: activity.category,
-        tags: activity.tags,
-        specialDiscounts: activity.specialDiscounts,
-        bookingOpen: activity.bookingOpen,
-        rating: activity.rating,
-      });
-      // setMarker({
-      //   lat: activity.location.split(", ")[0],
-      //   lng: activity.location.split(", ")[1],
-      // });
-      setIsFormVisible(true); // Show form once the activity is found
-      setSuccessMessage(""); // Clear previous messages
-    } catch (error) {
-      console.error("Error fetching activity:", error);
-      setErrorMessage(
-        error.response?.data?.message || "Activity not found. Please try again."
-      );
-    }
-  };
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -857,8 +867,10 @@ export default function EditActivity() {
   if (!isLoaded) return <div>Loading Maps...</div>;
 
   return (
+    <div>
+      <AdvertiserNavbar></AdvertiserNavbar>
     <div style={styles.container}>
-      <h1>Edit Activity</h1>
+      <h1 className="title text-start mb-4">Edit Activity</h1>
       {successMessage && (
         <p style={{ ...styles.message, ...styles.success }}>{successMessage}</p>
       )}
@@ -866,27 +878,8 @@ export default function EditActivity() {
         <p style={{ ...styles.message, ...styles.error }}>{errorMessage}</p>
       )}
 
-      {!isFormVisible && (
-        <div style={styles.formGroup}>
-          <label htmlFor="activityName" style={styles.label}>
-            Enter Activity Name to Edit:
-          </label>
-          <input
-            type="text"
-            id="activityName"
-            value={activityNameInput}
-            onChange={(e) => setActivityNameInput(e.target.value)}
-            style={styles.input}
-            placeholder="Activity Name"
-          />
-          <button onClick={handleSearch} style={styles.button}>
-            Search
-          </button>
-        </div>
-      )}
-
-      {isFormVisible && (
         <>
+        <label>Choose a Location</label>
           <GoogleMap
             mapContainerStyle={mapContainerStyle}
             zoom={8}
@@ -901,9 +894,10 @@ export default function EditActivity() {
 
           <form onSubmit={handleSubmit} style={styles.form}>
             {/* Activity Name */}
-            <div style={styles.formGroup}>
+            <div className="d-flex flex-row justify-content-between"style={styles.formGroup}>
+              <div className="d-flex flex-column w-50 p-1">
               <label htmlFor="name" style={styles.label}>
-                Activity Name<span style={styles.required}>*</span>:
+                Activity Name
               </label>
               <input
                 type="text"
@@ -915,44 +909,10 @@ export default function EditActivity() {
                 style={styles.input}
                 required
               />
-            </div>
-
-            {/* Date */}
-            <div style={styles.formGroup}>
-              <label htmlFor="date" style={styles.label}>
-                Date<span style={styles.required}>*</span>:
-              </label>
-              <input
-                type="date"
-                id="date"
-                name="date"
-                value={activityDetails.date}
-                onChange={handleInputChange}
-                style={styles.input}
-                required
-              />
-            </div>
-
-            {/* Time */}
-            <div style={styles.formGroup}>
-              <label htmlFor="time" style={styles.label}>
-                Time<span style={styles.required}>*</span>:
-              </label>
-              <input
-                type="time"
-                id="time"
-                name="time"
-                value={activityDetails.time}
-                onChange={handleInputChange}
-                style={styles.input}
-                required
-              />
-            </div>
-
-            {/* Price */}
-            <div style={styles.formGroup}>
+              </div>
+              <div className="d-flex flex-column w-50 p-1">
               <label htmlFor="price" style={styles.label}>
-                Price<span style={styles.required}>*</span>:
+                Price
               </label>
               <input
                 type="number"
@@ -963,12 +923,49 @@ export default function EditActivity() {
                 style={styles.input}
                 required
               />
+              </div>
             </div>
 
+            {/* Date */}
+            <div className="d-flex flex-row justify-content-between"style={styles.formGroup}>
+              <div className="d-flex flex-column w-50 p-1">
+              <label htmlFor="date" style={styles.label}>
+                Date
+              </label>
+              <input
+                type="date"
+                id="date"
+                name="date"
+                value={activityDetails.date}
+                onChange={handleInputChange}
+                style={styles.input}
+                required
+              />
+              </div>
+                          {/* Time */}
+              <div className="d-flex flex-column w-50 p-1">
+              <label htmlFor="time" style={styles.label}>
+                Time
+              </label>
+              <input
+                type="time"
+                id="time"
+                name="time"
+                value={activityDetails.time}
+                onChange={handleInputChange}
+                style={styles.input}
+                required
+              />
+              </div>
+            </div>
+
+              
+
+            <div className="d-flex flex-row justify-content-between"style={styles.formGroup}>
             {/* Category */}
-            <div style={styles.formGroup}>
+              <div className="d-flex flex-column w-50 p-1">
               <label htmlFor="category" style={styles.label}>
-                Category<span style={styles.required}>*</span>:
+                Category
               </label>
               <select
                 id="category"
@@ -988,25 +985,34 @@ export default function EditActivity() {
             </div>
 
             {/* Tags */}
-            <div style={styles.formGroup}>
-              <label style={styles.label}>
-                Tags<span style={styles.required}>*</span>:
+            <div className="d-flex flex-column w-50 p-1">
+              <label htmlFor="tag" style={styles.label}>
+                Tags
               </label>
-              <div style={styles.tagsContainer}>
+              <select
+                  id="tags"
+                  name="tags"
+                  value={activityDetails.tags}
+                  onChange={handleInputChange}
+                  style={styles.select}
+                  required
+                >
+              <option value="">Select Tags</option>
                 {tagsList.map((tag, index) => (
-                  <label key={index} style={styles.tagLabel}>
-                    <input
+                    <option
                       type="checkbox"
+                      key={index}
                       name={`tag_${tag}`} // Checkbox name for the tag
                       value={tag} // Value of the checkbox
                       checked={activityDetails.tags.includes(tag)} // Check if it's selected
                       onChange={handleInputChange}
                       style={styles.checkbox}
-                    />
+                    >
                     {tag} {/* Display tag name */}
-                  </label>
+                  </option>
                 ))}
-              </div>
+              </select>
+            </div>
             </div>
 
             {/* Special Discounts */}
@@ -1026,29 +1032,35 @@ export default function EditActivity() {
             </div>
 
             {/* Booking Open */}
-            <div style={styles.formGroup}>
-              <label htmlFor="bookingOpen" style={styles.label}>
+            <div className="d-flex" style={styles.formGroup}>
+              <label
+                className="text-nowrap me-2"
+                htmlFor="bookingOpen"
+                style={styles.label}
+              >
                 Booking Open:
               </label>
               <input
                 type="checkbox"
                 id="bookingOpen"
+                className="form-check-input"
                 name="bookingOpen"
                 checked={activityDetails.bookingOpen}
                 onChange={handleInputChange}
-                style={styles.checkbox}
+                style={{borderColor:"#000000"}}
               />
             </div>
 
+
             {/* Submit */}
             <div style={styles.formGroup}>
-              <button type="submit" style={styles.button}>
+              <button type="submit" className="btn-login" style={styles.button}>
                 Update Activity
               </button>
             </div>
           </form>
         </>
-      )}
+    </div>
     </div>
   );
 }
@@ -1058,7 +1070,6 @@ const styles = {
     width: "100%",
     maxWidth: "800px",
     margin: "0 auto",
-    padding: "20px",
   },
   form: {
     marginTop: "20px",
@@ -1086,7 +1097,7 @@ const styles = {
   },
   button: {
     padding: "10px 20px",
-    backgroundColor: "#007bff",
+    backgroundColor: "#5ddec2",
     color: "#fff",
     border: "none",
     cursor: "pointer",

@@ -4977,8 +4977,7 @@ const promoCodeController = require("./controllers/PromoCodeController");
 // Route to create a promo code
 app.post("/api/promo-code", promoCodeController.createPromoCode);
 
-// Route to create a promo code
-app.post("/api/promo-code", promoCodeController.createPromoCode);
+
 
 app.post("/checkout-cart-with-card", async (req, res) => {
   console.log(req.body);

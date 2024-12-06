@@ -18,10 +18,13 @@ export default function CreateActivity() {
     googleMapsApiKey: "AIzaSyAZ_foEGeTZijojjEF1999g6l9GPufNjSM", // Replace with your Google Maps API key
     libraries,
   });
+  
+  const user = JSON.parse(localStorage.getItem("user"));
+  const {username} = user;
 
   const [marker, setMarker] = useState(null);
   const [activityDetails, setActivityDetails] = useState({
-    advertiserUsername: "",
+    advertiserUsername: username,
     name: "",
     date: "",
     time: "",
@@ -109,6 +112,7 @@ export default function CreateActivity() {
       category,
     } = activityDetails;
 
+
     if (!advertiserUsername || !name || !date || !time || !price || !category) {
       setErrorMessage("Please fill in all required fields.");
       return;
@@ -150,157 +154,276 @@ export default function CreateActivity() {
 
   return (
     <div>
-      <AdvertiserNavbar />
-      <button 
-          onClick={() => window.history.back()} 
-          className=""
-          style={{
-            background: 'none',
-            border: 'none',
-            cursor: 'pointer',
-            top: '13%',
-            padding: 0,
-          }}
-        >
-          <img 
-            src={backButtonImage} 
-            alt="Back to previous page" 
-            style={{
-              width: '85px',
-              height: '85px',
-            }}
-            onClick={() => window.location.href = '/'}
-          />
-        </button>
-      <div style={styles.container}>
-        <h1 style={styles.title}>Create New Activity</h1>
-        {successMessage && <p style={{ ...styles.message, ...styles.success }}>{successMessage}</p>}
-        {errorMessage && <p style={{ ...styles.message, ...styles.error }}>{errorMessage}</p>}
+      <AdvertiserNavbar></AdvertiserNavbar>
+    <div style={styles.container}>
+      <h1 className="title text-start mb-4">Create Activity</h1>
+      {successMessage && (
+        <p style={{ ...styles.message, ...styles.success }}>{successMessage}</p>
+      )}
+      {errorMessage && (
+        <p style={{ ...styles.message, ...styles.error }}>{errorMessage}</p>
+      )}
 
-        <GoogleMap
-          mapContainerStyle={mapContainerStyle}
-          zoom={8}
-          center={center}
-          options={options}
-          onClick={onMapClick}
-        >
-          {marker && <Marker position={{ lat: marker.lat, lng: marker.lng }} />}
-        </GoogleMap>
+        <>
+        <label>Choose a Location</label>
+          <GoogleMap
+            mapContainerStyle={mapContainerStyle}
+            zoom={8}
+            center={center}
+            options={options}
+            onClick={onMapClick}
+          >
+            {marker && (
+              <Marker position={{ lat: marker.lat, lng: marker.lng }} />
+            )}
+          </GoogleMap>
 
-        <form onSubmit={handleSubmit} style={styles.form}>
-          {[
-            { label: "Advertiser Username", name: "advertiserUsername" },
-            { label: "Activity Name", name: "name" },
-            { label: "Date", name: "date", type: "date" },
-            { label: "Time", name: "time", type: "time" },
-            { label: "Price", name: "price", type: "number" },
-            { label: "Special Discounts", name: "specialDiscounts" },
-          ].map(({ label, name, type = "text" }, i) => (
-            <div style={styles.formGroup} key={i}>
-              <label style={styles.label}>
-                {label} {name !== "specialDiscounts" && <span style={styles.required}>*</span>}
+          <form onSubmit={handleSubmit} style={styles.form}>
+            {/* Activity Name */}
+            <div className="d-flex flex-row justify-content-between"style={styles.formGroup}>
+              <div className="d-flex flex-column w-50 p-1">
+              <label htmlFor="name" style={styles.label}>
+                Activity Name
               </label>
               <input
-                type={type}
-                name={name}
-                value={activityDetails[name]}
+                type="text"
+                id="name"
+                name="name"
+                value={activityDetails.name}
+                onChange={handleInputChange}
+                placeholder="Enter activity name"
+                style={styles.input}
+                required
+              />
+              </div>
+              <div className="d-flex flex-column w-50 p-1">
+              <label htmlFor="price" style={styles.label}>
+                Price
+              </label>
+              <input
+                type="number"
+                id="price"
+                name="price"
+                value={activityDetails.price}
                 onChange={handleInputChange}
                 style={styles.input}
-                required={name !== "specialDiscounts"}
+                required
+              />
+              </div>
+            </div>
+
+            {/* Date */}
+            <div className="d-flex flex-row justify-content-between"style={styles.formGroup}>
+              <div className="d-flex flex-column w-50 p-1">
+              <label htmlFor="date" style={styles.label}>
+                Date
+              </label>
+              <input
+                type="date"
+                id="date"
+                name="date"
+                value={activityDetails.date}
+                onChange={handleInputChange}
+                style={styles.input}
+                required
+              />
+              </div>
+                          {/* Time */}
+              <div className="d-flex flex-column w-50 p-1">
+              <label htmlFor="time" style={styles.label}>
+                Time
+              </label>
+              <input
+                type="time"
+                id="time"
+                name="time"
+                value={activityDetails.time}
+                onChange={handleInputChange}
+                style={styles.input}
+                required
+              />
+              </div>
+            </div>
+
+              
+
+            <div className="d-flex flex-row justify-content-between"style={styles.formGroup}>
+            {/* Category */}
+              <div className="d-flex flex-column w-50 p-1">
+              <label htmlFor="category" style={styles.label}>
+                Category
+              </label>
+              <select
+                id="category"
+                name="category"
+                value={activityDetails.category}
+                onChange={handleInputChange}
+                style={styles.select}
+                required
+              >
+                <option value="">Select a category</option>
+                {categories.map((category, index) => (
+                  <option key={index} value={category}>
+                    {category}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Tags */}
+            <div className="d-flex flex-column w-50 p-1">
+              <label htmlFor="tag" style={styles.label}>
+                Tags
+              </label>
+              <select
+                  id="tags"
+                  name="tags"
+                  value={activityDetails.tags}
+                  onChange={handleInputChange}
+                  style={styles.select}
+                  required
+                >
+              <option value="">Select Tags</option>
+                {tagsList.map((tag, index) => (
+                    <option
+                      type="checkbox"
+                      key={index}
+                      name={`tag_${tag}`} // Checkbox name for the tag
+                      value={tag} // Value of the checkbox
+                      checked={activityDetails.tags.includes(tag)} // Check if it's selected
+                      onChange={handleInputChange}
+                      style={styles.checkbox}
+                    >
+                    {tag} {/* Display tag name */}
+                  </option>
+                ))}
+              </select>
+            </div>
+            </div>
+
+            {/* Special Discounts */}
+            <div style={styles.formGroup}>
+              <label htmlFor="specialDiscounts" style={styles.label}>
+                Special Discounts:
+              </label>
+              <input
+                type="text"
+                id="specialDiscounts"
+                name="specialDiscounts"
+                value={activityDetails.specialDiscounts}
+                onChange={handleInputChange}
+                style={styles.input}
+                placeholder="Enter special discounts (optional)"
               />
             </div>
-          ))}
 
-          <div style={styles.formGroup}>
-            <label style={styles.label}>Category<span style={styles.required}>*</span></label>
-            <select
-              name="category"
-              value={activityDetails.category}
-              onChange={handleInputChange}
-              style={styles.select}
-              required
-            >
-              <option value="">Select a category</option>
-              {categories.map((category, index) => (
-                <option key={index} value={category}>
-                  {category}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div style={styles.formGroup}>
-            <label style={styles.label}>Tags<span style={styles.required}>*</span></label>
-            <div style={styles.tagsContainer}>
-              {tagsList.map((tag, index) => (
-                <label key={index} style={styles.tagLabel}>
-                  <input
-                    type="checkbox"
-                    name={`tag_${tag}`}
-                    value={tag}
-                    checked={activityDetails.tags.includes(tag)}
-                    onChange={handleInputChange}
-                    style={styles.checkbox}
-                  />
-                  {tag}
-                </label>
-              ))}
-            </div>
-          </div>
-
-          <div style={styles.formGroup}>
-            <label style={styles.label}>
-              Booking Open
+            {/* Booking Open */}
+            <div className="d-flex" style={styles.formGroup}>
+              <label
+                className="text-nowrap me-2"
+                htmlFor="bookingOpen"
+                style={styles.label}
+              >
+                Booking Open:
+              </label>
               <input
                 type="checkbox"
+                id="bookingOpen"
+                className="form-check-input"
                 name="bookingOpen"
                 checked={activityDetails.bookingOpen}
                 onChange={handleInputChange}
-                style={styles.checkbox}
+                style={{borderColor:"#000000"}}
               />
-            </label>
-          </div>
+            </div>
 
-          <div style={styles.formGroup}>
-            <label style={styles.label}>Add Picture URLs (comma-separated):</label>
-            <input
-              type="text"
-              value={pictureUrl}
-              onChange={(e) => setPictureUrl(e.target.value)}
-              style={styles.input}
-            />
-            <button type="button" onClick={handleAddPictureUrl} style={styles.button}>
-              Add URLs
-            </button>
-          </div>
 
-          <button type="submit" style={styles.submitButton}>
-            Create Activity
-          </button>
-        </form>
-      </div>
+            {/* Submit */}
+            <div style={styles.formGroup}>
+              <button type="submit" className="btn-login" style={styles.button}>
+                Create Activity
+              </button>
+            </div>
+          </form>
+        </>
+    </div>
     </div>
   );
 }
 
 const styles = {
-  container: { maxWidth: "800px", margin: "0 auto", padding: "20px" },
-  title: { textAlign: "center", marginBottom: "20px" },
-  form: { marginTop: "20px" },
-  formGroup: { marginBottom: "15px" },
-  label: { display: "block", marginBottom: "5px", fontWeight: "bold" },
-  required: { color: "red" },
-  input: { width: "100%", padding: "8px", border: "1px solid #ccc", borderRadius: "4px" },
-  select: { width: "100%", padding: "8px", border: "1px solid #ccc", borderRadius: "4px" },
-  tagsContainer: { display: "flex", flexWrap: "wrap" },
-  tagLabel: { marginRight: "10px" },
-  checkbox: { marginRight: "5px" },
-  button: { marginTop: "5px", padding: "8px 15px", backgroundColor: "#007BFF", color: "#fff", border: "none", borderRadius: "4px", cursor: "pointer" },
-  submitButton: { width: "100%", padding: "10px", backgroundColor: "#28a745", color: "#fff", border: "none", borderRadius: "4px", cursor: "pointer" },
-  message: { padding: "10px", borderRadius: "4px" },
-  success: { backgroundColor: "#d4edda", color: "#155724" },
-  error: { backgroundColor: "#f8d7da", color: "#721c24" },
+  container: {
+    width: "100%",
+    maxWidth: "800px",
+    margin: "0 auto",
+  },
+  form: {
+    marginTop: "20px",
+  },
+  formGroup: {
+    marginBottom: "15px",
+  },
+  label: {
+    display: "block",
+    fontWeight: "bold",
+    marginBottom: "5px",
+  },
+  input: {
+    width: "100%",
+    padding: "8px",
+    boxSizing: "border-box",
+  },
+  checkboxGroup: {
+    display: "flex",
+    alignItems: "center",
+    marginBottom: "5px",
+  },
+  checkbox: {
+    marginRight: "10px",
+  },
+  button: {
+    padding: "10px 20px",
+    backgroundColor: "#5ddec2",
+    color: "#fff",
+    border: "none",
+    cursor: "pointer",
+  },
+  message: {
+    padding: "10px",
+    marginBottom: "20px",
+    borderRadius: "5px",
+  },
+  success: {
+    backgroundColor: "#d4edda",
+    color: "#155724",
+  },
+  error: {
+    backgroundColor: "#f8d7da",
+    color: "#721c24",
+  },
+  required: {
+    color: "red",
+  },
 };
+
+// const styles = {
+//   container: { maxWidth: "800px", margin: "0 auto", padding: "20px" },
+//   title: { textAlign: "center", marginBottom: "20px" },
+//   form: { marginTop: "20px" },
+//   formGroup: { marginBottom: "15px" },
+//   label: { display: "block", marginBottom: "5px", fontWeight: "bold" },
+//   required: { color: "red" },
+//   input: { width: "100%", padding: "8px", border: "1px solid #ccc", borderRadius: "4px" },
+//   select: { width: "100%", padding: "8px", border: "1px solid #ccc", borderRadius: "4px" },
+//   tagsContainer: { display: "flex", flexWrap: "wrap" },
+//   tagLabel: { marginRight: "10px" },
+//   checkbox: { marginRight: "5px" },
+//   button: { marginTop: "5px", padding: "8px 15px", backgroundColor: "#007BFF", color: "#fff", border: "none", borderRadius: "4px", cursor: "pointer" },
+//   submitButton: { width: "100%", padding: "10px", backgroundColor: "#28a745", color: "#fff", border: "none", borderRadius: "4px", cursor: "pointer" },
+//   message: { padding: "10px", borderRadius: "4px" },
+//   success: { backgroundColor: "#d4edda", color: "#155724" },
+//   error: { backgroundColor: "#f8d7da", color: "#721c24" },
+// };
 
 
 

@@ -361,7 +361,7 @@ const App = () => {
           element={<CreateActivity />}
         />
         <Route
-          path="/advertiser-edit-activity" //ahmed
+          path="/advertiser-edit-activity/:name" //ahmed
           element={<EditActivity />}
         />
         <Route
