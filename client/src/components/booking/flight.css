@@ -1,9 +1,3 @@
-body {
-  margin: 0;
-  padding: 0;
-  background: #f4f4f9; /* Light gray background for a clean look */
-  font-family: Arial, sans-serif;
-}
 
 .ticket-container {
   margin: 20px auto;

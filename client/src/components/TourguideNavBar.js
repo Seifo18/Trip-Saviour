@@ -144,74 +144,32 @@ const TourGuideNavigationBar = () => {
 
   return (
     <>
-      <nav
-        className="navbar navbar-expand-lg"
-        style={{
-          position: "fixed",
-          top: 0,
-          left: 0,
-          width: "100%",
-          backgroundColor: "#ffffff",
-          zIndex: 1000,
-          padding: "10px 20px",
-          boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
-        }}
-      >
-        <div className="container-fluid">
-          <button
-            className="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#sellerNavbar"
-            aria-controls="sellerNavbar"
-            aria-expanded="false"
-            aria-label="Toggle navigation"
-          >
-            <span className="navbar-toggler-icon"></span>
-          </button>
-          <div className="collapse navbar-collapse" id="sellerNavbar">
-            <ul className="navbar-nav me-auto">
-              <li className="nav-item">
-                <Link
-                  className="nav-link text-secondary"
-                  to="/adminsellerproduct2"
-                  style={{ fontSize: "16px" }}
-                >
-                  TourGuide Dashboard
-                </Link>
-              </li>
-
-
-
-
-              <li className="nav-item me-2">
-                <a
-                  className="nav-link text-secondary"
-                  href="#"
-                  onClick={() => {
+     <nav className="container-fluid shadow-sm navbar navbar-expand-lg navbar-light bg-white">
+            <a className="navbar-brand ms- fs-3" href="/" style={{color: '#9095A1'}}>
+                    <img  alt="Logo" className="logo"/>
+            </a>
+            <button className="navbar-toggler me-3" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span className="navbar-toggler-icon"></span>
+            </button>
+            <div className="collapse navbar-collapse ms-1 mb-lg-0 mb-4 mt-lg-0 mt-4" id="navbarNav">
+                    <ul className="navbar-nav ms-0" style={{fontSize: '18px'}}>
+                            <li className="nav-item">
+                                    <a className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3" >TourGuide Dashboard</a>
+                            </li>
+                            <li className="nav-item">
+                            <a className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"  onClick={() => {
                     setModalShow(true);
                     setModalType('change-password'); // Set modal type to 'change-password'
-                  }}
-                  style={{ fontSize: "16px" }}
-                >
-                  Change Password
-                </a>
-              </li>
-
-              <li className="nav-item">
-                <button
-                  className="nav-link text-secondary"
-                  onClick={() => setShowDeleteModal(true)} // Open the modal on click
-                  style={{ fontSize: "16px", background: "none", border: "none", color: "inherit" }}
-                >
-                  Request Account Deletion
-                </button>
-              </li>
-
-            </ul>
-          </div>
-        </div>
-      </nav>
+                  }} > Change Password</a>
+                            </li>
+                            <li className="nav-item">
+                                    <a className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"   onClick={() => setShowDeleteModal(true)}> Request Account Deletion</a>
+                            </li>
+                           
+                    </ul>
+                   
+            </div>
+    </nav>
 
       {showDeleteModal && (
         <div

@@ -3,9 +3,11 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import backgroundImage from '../../images/airplane.jpg'; // Ensure this path is correct
 import "./LandingPage.css";
+
 import CustomNavbar from "../CustomNavbar";
 import Registration from '../Registration'; // Import the Registration component
 import LoginModal from './loginModal';
+
 const Intro = () => {
   const navigate = useNavigate();
 
@@ -15,7 +17,6 @@ const Intro = () => {
 
   const handleSignup = () => {
     setShowSignup(true);
-    setShowLogin(false);
   };
 
   const closeSignup = () => {
@@ -24,7 +25,6 @@ const Intro = () => {
 
   const handleLogin = () => {
     setShowLogin(true);
-    setShowSignup(false);
     //navigate('/select-role');
   };
 
