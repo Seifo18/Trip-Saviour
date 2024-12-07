@@ -1750,7 +1750,8 @@ app.delete("/manageCategory", async (req, res) => {
 });
 
 const filterActivity = async (req, res) => {
-  const { startPrice, endPrice, startDate, endDate, category, rating } = req.query;
+  const { startPrice, endPrice, startDate, endDate, category, rating } =
+    req.query;
 
   let filter = {};
 
@@ -1765,7 +1766,6 @@ const filterActivity = async (req, res) => {
       filter.price.$lte = Number(endPrice);
     }
   }
-
 
   if (startDate) {
     filter.date.$gte = new Date(new Date(startDate).setHours(0, 0, 0, 0));
@@ -1822,7 +1822,8 @@ const editProductDetailsPrice = async (req, res) => {
 app.put("/editProductDetails/:productId", editProductDetailsPrice);
 
 app.get("/itineraries-filter", async (req, res) => {
-  const { sortBy, startPrice, endPrice, endDate, preferences, language } = req.query;
+  const { sortBy, startPrice, endPrice, endDate, preferences, language } =
+    req.query;
 
   // No need to filter on the server side based on active/booked
   let filter = {};
@@ -1840,9 +1841,6 @@ app.get("/itineraries-filter", async (req, res) => {
   }
 
   if (endDate) {
-
-    
-
     filter.date_time = {
       $lt: endDate,
     };
@@ -4583,6 +4581,152 @@ app.put("/addHotel", async (req, res) => {
     res.status(500).json({ message: "Internal Server Error" });
   }
 });
+// PUT endpoint to add a flight to bookedFlights array
+app.put("/addFlightWithWallet", async (req, res) => {
+  console.log("in");
+  try {
+    const username = req.body.username; // Username passed in the request body
+    const flightDetails = req.body.flightDetails;
+    const tourist = await TouristModel.findOne({ username });
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found." });
+    }
+    const isEligible = tourist.canBook();
+    if (!isEligible) {
+      return res
+        .status(404)
+        .json({ message: "Tourist is less than 18 years old" });
+    }
+    if (tourist.wallet < flightDetails.totalPrice) {
+      return res.status(500).json({ message: "not enough funds in wallet" });
+    }
+    // Update the bookedFlights array by pushing new flight details
+    const updatedTouristWithBooking = await TouristModel.findOneAndUpdate(
+      { username: username }, // Find the tourist by username
+      { $push: { bookedFlights: flightDetails } }, // Push to bookedFlights array
+      { new: true } // Return the updated document
+    );
+    if (!updatedTouristWithBooking) {
+      return res.status(404).json({ message: "Tourist not found" });
+    }
+    tourist.wallet -= flightDetails.totalPrice;
+    await tourist.save();
+
+    res.status(200).json({
+      message: "Flight booked successfully",
+      tourist: updatedTouristWithBooking,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+});
+app.put("/addFlightWithCard", async (req, res) => {
+  console.log("in");
+  try {
+    const username = req.body.username; // Username passed in the request body
+    const flightDetails = req.body.flightDetails;
+    const tourist = await TouristModel.findOne({ username });
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found." });
+    }
+    const isEligible = tourist.canBook();
+    if (!isEligible) {
+      return res
+        .status(404)
+        .json({ message: "Tourist is less than 18 years old" });
+    }
+    // Update the bookedFlights array by pushing new flight details
+    const updatedTouristWithBooking = await TouristModel.findOneAndUpdate(
+      { username: username }, // Find the tourist by username
+      { $push: { bookedFlights: flightDetails } }, // Push to bookedFlights array
+      { new: true } // Return the updated document
+    );
+    if (!updatedTouristWithBooking) {
+      return res.status(404).json({ message: "Tourist not found" });
+    }
+    res.status(200).json({
+      message: "Flight booked successfully",
+      tourist: updatedTouristWithBooking,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+});
+// PUT endpoint to add a hotel to bookedHotels array
+app.put("/addHotelWithCard", async (req, res) => {
+  try {
+    const username = req.body.username; // Username passed in the request body
+    const hotelDetails = req.body.hotelDetails;
+    const tourist = await TouristModel.findOne({ username });
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found." });
+    }
+    const isEligible = tourist.canBook();
+    if (!isEligible) {
+      return res
+        .status(404)
+        .json({ message: "Tourist is less than 18 years old" });
+    }
+    // Update the bookedFlights array by pushing new flight details
+    const updatedTouristWithBooking = await TouristModel.findOneAndUpdate(
+      { username: username }, // Find the tourist by username
+      { $push: { bookedHotels: hotelDetails } }, // Push to bookedFlights array
+      { new: true } // Return the updated document
+    );
+    if (!updatedTouristWithBooking) {
+      return res.status(404).json({ message: "Tourist not found" });
+    }
+    res.status(200).json({
+      message: "Hotel booked successfully",
+      tourist: updatedTouristWithBooking,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+});
+app.put("/addHotelWithWallet", async (req, res) => {
+  console.log("in");
+  try {
+    const username = req.body.username; // Username passed in the request body
+    const hotelDetails = req.body.hotelDetails; // Flight details object
+    const tourist = await TouristModel.findOne({ username });
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found." });
+    }
+    const isEligible = tourist.canBook();
+    if (!isEligible) {
+      return res
+        .status(404)
+        .json({ message: "Tourist is less than 18 years old" });
+    }
+    if (tourist.wallet < hotelDetails.totalPrice) {
+      return res.status(500).json({ message: "not enough funds in wallet" });
+    }
+    // Update the bookedFlights array by pushing new flight details
+    const updatedTouristWithBooking = await TouristModel.findOneAndUpdate(
+      { username: username }, // Find the tourist by username
+      { $push: { bookedHotels: hotelDetails } }, // Push to bookedFlights array
+      { new: true } // Return the updated document
+    );
+    console.log(updatedTouristWithBooking);
+
+    if (!updatedTouristWithBooking) {
+      return res.status(404).json({ message: "Tourist not found" });
+    }
+    tourist.wallet -= hotelDetails.totalPrice;
+    await tourist.save();
+    res.status(200).json({
+      message: "Hotel Booked Successfully",
+      tourist: updatedTouristWithBooking,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+});
 app.put("/addTransportWithWallet", async (req, res) => {
   try {
     const username = req.body.username; // Username passed in the request body
@@ -5103,8 +5247,6 @@ app.get("/tour-guide-report/:username", async (req, res) => {
 
 const promoCodeController = require("./controllers/promoCodeController");
 app.use("/api", otpRoutes);
-
-
 
 // Route to create a promo code
 app.post("/api/promo-code", promoCodeController.createPromoCode);

@@ -112,7 +112,8 @@ const TouristSchema = new mongoose.Schema(
 
     bookedHotels: [
       {
-        totalPrice: String,
+        totalPrice: Number,
+        currency: String,
         hotelName: String,
         location: String,
         checkInDate: String,
@@ -122,7 +123,8 @@ const TouristSchema = new mongoose.Schema(
     ],
     bookedFlights: [
       {
-        totalPrice: String,
+        totalPrice: Number,
+        currency: String,
         origin: String,
         destination: String,
         departureDate: String,

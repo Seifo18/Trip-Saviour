@@ -100,6 +100,36 @@ const SuccessPage = () => {
           console.error(err);
         }
       }
+      if (sessionDetails.data.category === "flight") {
+        const flight = sessionDetails.data.products;
+        console.log(flight);
+        try {
+          const response = await axios.put(
+            "http://localhost:3002/addFlightWithCard",
+            {
+              username,
+              flightDetails: flight,
+            }
+          );
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      if (sessionDetails.data.category === "hotel") {
+        const hotel = sessionDetails.data.products;
+        console.log(hotel);
+        try {
+          const response = await axios.put(
+            "http://localhost:3002/addHotelWithCard",
+            {
+              username,
+              flightDetails: hotel,
+            }
+          );
+        } catch (err) {
+          console.error(err);
+        }
+      }
     }
 
     // Redirect to /tourist-profile2 after booking

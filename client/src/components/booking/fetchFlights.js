@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import axios from "axios";
 import "./flight.css";
+import { loadStripe } from "@stripe/stripe-js";
 const fetchToken = async () => {
   const response = await fetch(
     "https://test.api.amadeus.com/v1/security/oauth2/token",
@@ -124,164 +125,276 @@ export default function FlightSearch() {
       }
     }
   };
+  const handleBookWithCard = async (flight) => {
+    //ht call di 3l payment button
+    const user = JSON.parse(localStorage.getItem("user"));
+    const username = user ? user.username : null;
+    if (!username) {
+      alert("You Must Be Signed In To Book Transportation");
+      return;
+    }
+    if (!bookingMessages[flight.id]) {
+      const bookingID = generateBookingID();
+      const flightDetails = {
+        totalPrice: flight.price.grandTotal,
+        currency: flight.price.currency,
+        origin: formData.origin,
+        destination: formData.destination,
+        departureDate: formData.departureDate,
+        returnDate: formData.returnDate,
+        bookingId: bookingID,
+      };
+      try {
+        const toBePayedFor = flightDetails;
+        const category = "flight";
+        const currency = flight.price.currency;
+        const stripe = await loadStripe(
+          "pk_test_51QP32KJw0GnOmOhiEcjFRPOQuAaeMvLFua47d32A2oZRpH6RjplhiKrp98clFipprosXFawCqzGEGAYK2OpulYI400jvrMVbHU"
+        );
+        const body = {
+          //need to get as input to the CardPayment component
+          category: category,
+          products: toBePayedFor,
+          currency: currency,
+        };
+        const headers = {
+          "content-Type": "application/json",
+        };
+        const response = await fetch(
+          "http://localhost:3002/create-checkout-session",
+          {
+            method: "post",
+            headers: headers,
+            body: JSON.stringify(body),
+          }
+        );
+        const session = await response.json();
+        const result = stripe.redirectToCheckout({ sessionId: session.id });
+      } catch (error) {
+        console.error("Error:", error);
+      }
+    }
+  };
+  const handleBookWithWallet = async (flight) => {
+    const user = JSON.parse(localStorage.getItem("user"));
+    const username = user ? user.username : null;
+    if (!username) {
+      alert("You Must Be Signed In To Book Transportation");
+      return;
+    }
+    if (!bookingMessages[flight.id]) {
+      const bookingID = generateBookingID();
+      const flightDetails = {
+        totalPrice: flight.price.grandTotal,
+        origin: formData.origin,
+        destination: formData.destination,
+        departureDate: formData.departureDate,
+        returnDate: formData.returnDate,
+        bookingId: bookingID,
+      };
+
+      try {
+        console.log(flightDetails);
+        const response = await axios.put(
+          "http://localhost:3002/addFlightWithWallet",
+          {
+            username,
+            flightDetails: flightDetails,
+          }
+        );
+
+        if (response.status === 200) {
+          const result = response.data;
+          setBookingMessages((prevMessages) => ({
+            ...prevMessages,
+            [flight.id]: `IMPORTANT: Save your booking ID: ${bookingID}`,
+          }));
+          console.log("Flight booked successfully:", result);
+          alert("Succesfully Booked Flight");
+        } else {
+          console.error("Error booking flight");
+        }
+      } catch (error) {
+        console.error("Error:", error);
+      }
+    }
+  };
 
   return (
     <div style={styles.container}>
-    <h2 style={styles.header}>Search Flights</h2>
-    <form onSubmit={handleSubmit} style={styles.form}>
-      <div style={styles.row}>
-        <div style={styles.inputContainer}>
-          <label style={styles.label}>Origin:</label>
-          <input
-            type="text"
-            name="origin"
-            value={formData.origin}
-            onChange={handleChange}
-            required
-            style={styles.input}
-          />
+      <h2 style={styles.header}>Search Flights</h2>
+      <form onSubmit={handleSubmit} style={styles.form}>
+        <div style={styles.row}>
+          <div style={styles.inputContainer}>
+            <label style={styles.label}>Origin:</label>
+            <input
+              type="text"
+              name="origin"
+              value={formData.origin}
+              onChange={handleChange}
+              required
+              style={styles.input}
+            />
+          </div>
+          <div style={styles.inputContainer}>
+            <label style={styles.label}>Destination:</label>
+            <input
+              type="text"
+              name="destination"
+              value={formData.destination}
+              onChange={handleChange}
+              required
+              style={styles.input}
+            />
+          </div>
         </div>
-        <div style={styles.inputContainer}>
-          <label style={styles.label}>Destination:</label>
-          <input
-            type="text"
-            name="destination"
-            value={formData.destination}
-            onChange={handleChange}
-            required
-            style={styles.input}
-          />
+        <div style={styles.row}>
+          <div style={styles.inputContainer}>
+            <label style={styles.label}>Departure Date:</label>
+            <input
+              type="date"
+              name="departureDate"
+              value={formData.departureDate}
+              onChange={handleChange}
+              required
+              style={styles.input}
+            />
+          </div>
+          <div style={styles.inputContainer}>
+            <label style={styles.label}>Return Date:</label>
+            <input
+              type="date"
+              name="returnDate"
+              value={formData.returnDate}
+              onChange={handleChange}
+              required
+              style={styles.input}
+            />
+          </div>
+          <div style={styles.inputContainer}>
+            <label style={styles.label}>Adults:</label>
+            <input
+              type="number"
+              name="adults"
+              value={formData.adults}
+              onChange={handleChange}
+              min="1"
+              required
+              style={styles.input}
+            />
+          </div>
         </div>
-      </div>
-      <div style={styles.row}>
-        <div style={styles.inputContainer}>
-          <label style={styles.label}>Departure Date:</label>
-          <input
-            type="date"
-            name="departureDate"
-            value={formData.departureDate}
-            onChange={handleChange}
-            required
-            style={styles.input}
-          />
-        </div>
-        <div style={styles.inputContainer}>
-          <label style={styles.label}>Return Date:</label>
-          <input
-            type="date"
-            name="returnDate"
-            value={formData.returnDate}
-            onChange={handleChange}
-            required
-            style={styles.input}
-          />
-        </div>
-        <div style={styles.inputContainer}>
-          <label style={styles.label}>Adults:</label>
-          <input
-            type="number"
-            name="adults"
-            value={formData.adults}
-            onChange={handleChange}
-            min="1"
-            required
-            style={styles.input}
-          />
-        </div>
-      </div>
-      <div style={styles.buttonContainer}>
-        <button type="submit" style={styles.button}>
-          Search Flights
-        </button>
-      </div>
-    </form>
-  
-    {loading ? (
-  <p>Loading...</p>
-) : (
-  <div>
-    {flights.length > 0 ? (
-      flights.map((flight, index) => (
-        <div className="ticket-container" key={index}>
-          <div className="ticket">
-            <ul className="left">
-              {Array(14)
-                .fill(null)
-                .map((_, i) => (
-                  <li key={i}></li>
-                ))}
-            </ul>
-            <ul className="right">
-              {Array(14)
-                .fill(null)
-                .map((_, i) => (
-                  <li key={i}></li>
-                ))}
-            </ul>
-            <div className="ticket-header">
-              <h3 className="airline">{flight.source}</h3>
-              <p className="boarding">Boarding Pass</p>
-            </div>
-            <div className="content">
-              <div className="main-details">
-                <span className="departure">
-                  {flight.itineraries[0]?.segments[0]?.departure.iataCode}
-                </span>
-                <span className="plane">✈️</span>
-                <span className="arrival">
-                  {flight.itineraries[0]?.segments.slice(-1)[0]?.arrival.iataCode}
-                </span>
-              </div>
-              <div className="sub-content">
-                <span className="name">
-                  Price<br />
-                  <span>
-                    {flight.price.grandTotal} {flight.price.currency}
-                  </span>
-                </span>
-                <span className="flight">
-                  Offer ID<br />
-                  <span>{flight.id}</span>
-                </span>
-                <span className="gate">
-                  Travelers<br />
-                  <span>{flight.travelerPricings.length}</span>
-                </span>
-                <span className="boardingtime">
-                  Departure<br />
-                  <span>{new Date(flight.itineraries[0]?.segments[0]?.departure.at).toLocaleString()}</span>
-                </span>
-                <span className="seat">
-                  Arrival<br />
-                  <span>{new Date(flight.itineraries[0]?.segments.slice(-1)[0]?.arrival.at).toLocaleString()}</span>
-                </span>
-                <div>
-                <button onClick={() => handleBook(flight)} className="book-button">
-            Book
+        <div style={styles.buttonContainer}>
+          <button type="submit" style={styles.button}>
+            Search Flights
           </button>
-          </div>
+        </div>
+      </form>
+
+      {loading ? (
+        <p>Loading...</p>
+      ) : (
+        <div>
+          {flights.length > 0 ? (
+            flights.map((flight, index) => (
+              <div className="ticket-container" key={index}>
+                <div className="ticket">
+                  <ul className="left">
+                    {Array(14)
+                      .fill(null)
+                      .map((_, i) => (
+                        <li key={i}></li>
+                      ))}
+                  </ul>
+                  <ul className="right">
+                    {Array(14)
+                      .fill(null)
+                      .map((_, i) => (
+                        <li key={i}></li>
+                      ))}
+                  </ul>
+                  <div className="ticket-header">
+                    <h3 className="airline">{flight.source}</h3>
+                    <p className="boarding">Boarding Pass</p>
+                  </div>
+                  <div className="content">
+                    <div className="main-details">
+                      <span className="departure">
+                        {flight.itineraries[0]?.segments[0]?.departure.iataCode}
+                      </span>
+                      <span className="plane">✈️</span>
+                      <span className="arrival">
+                        {
+                          flight.itineraries[0]?.segments.slice(-1)[0]?.arrival
+                            .iataCode
+                        }
+                      </span>
+                    </div>
+                    <div className="sub-content">
+                      <span className="name">
+                        Price
+                        <br />
+                        <span>
+                          {flight.price.grandTotal} {flight.price.currency}
+                        </span>
+                      </span>
+                      <span className="flight">
+                        Offer ID
+                        <br />
+                        <span>{flight.id}</span>
+                      </span>
+                      <span className="gate">
+                        Travelers
+                        <br />
+                        <span>{flight.travelerPricings.length}</span>
+                      </span>
+                      <span className="boardingtime">
+                        Departure
+                        <br />
+                        <span>
+                          {new Date(
+                            flight.itineraries[0]?.segments[0]?.departure.at
+                          ).toLocaleString()}
+                        </span>
+                      </span>
+                      <span className="seat">
+                        Arrival
+                        <br />
+                        <span>
+                          {new Date(
+                            flight.itineraries[0]?.segments.slice(
+                              -1
+                            )[0]?.arrival.at
+                          ).toLocaleString()}
+                        </span>
+                      </span>
+                      <div>
+                        <button
+                          onClick={() => handleBook(flight)}
+                          className="book-button"
+                        >
+                          Book
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="barcode"></div>
+                </div>
+
+                {bookingMessages[flight.id] && (
+                  <p className="booking-message">
+                    {bookingMessages[flight.id]}
+                  </p>
+                )}
               </div>
-             
-            </div>
-            <div className="barcode"></div>
-          </div>
-          
-          {bookingMessages[flight.id] && (
-            <p className="booking-message">{bookingMessages[flight.id]}</p>
+            ))
+          ) : (
+            <p>No flights available</p>
           )}
         </div>
-      ))
-    ) : (
-      <p>No flights available</p>
-    )}
-  </div>
-)}
-
-
+      )}
     </div>
-    
   );
-  
 }
 const styles = {
   container: {
@@ -341,5 +454,5 @@ const styles = {
     borderRadius: "4px",
     cursor: "pointer",
     transition: "background-color 0.3s",
-  }
-}
+  },
+};

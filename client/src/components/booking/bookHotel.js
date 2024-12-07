@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import axios from "axios";
-
+import { loadStripe } from "@stripe/stripe-js";
 const fetchToken = async () => {
   const response = await fetch(
     "https://test.api.amadeus.com/v1/security/oauth2/token",
@@ -154,108 +154,212 @@ export default function HotelSearch() {
       }
     }
   };
+  const handleBookWithCard = async (hotel, offer) => {
+    const user = JSON.parse(localStorage.getItem("user"));
+    const username = user ? user.username : null;
+    if (!username) {
+      alert("You Must Be Signed In To Book Transportation");
+      return;
+    }
+    if (!bookingMessages[offer.id]) {
+      const bookingID = generateBookingID();
+      // const totalPrice = `${offer.price.total} ${offer.price.currency}`;
+      const hotelDetails = {
+        totalPrice: offer.price.total,
+        currency: offer.price.currency,
+        hotelName: hotel.name,
+        location: hotel.cityCode, //e3ml hna
+        checkInDate: formData.checkInDate,
+        checkOutDate: formData.checkOutDate,
+        bookingId: bookingID,
+      };
+      try {
+        const toBePayedFor = hotelDetails;
+        const category = "hotel";
+        const currency = offer.price.currency;
+        const stripe = await loadStripe(
+          "pk_test_51QP32KJw0GnOmOhiEcjFRPOQuAaeMvLFua47d32A2oZRpH6RjplhiKrp98clFipprosXFawCqzGEGAYK2OpulYI400jvrMVbHU"
+        );
+        const body = {
+          //need to get as input to the CardPayment component
+          category: category,
+          products: toBePayedFor,
+          currency: currency,
+        };
+        const headers = {
+          "content-Type": "application/json",
+        };
+        const response = await fetch(
+          "http://localhost:3002/create-checkout-session",
+          {
+            method: "post",
+            headers: headers,
+            body: JSON.stringify(body),
+          }
+        );
+        const session = await response.json();
+        const result = stripe.redirectToCheckout({ sessionId: session.id });
+      } catch (error) {
+        console.error("Error:", error);
+      }
+    }
+  };
+  const handleBookWithWallet = async (hotel, offer) => {
+    const user = JSON.parse(localStorage.getItem("user"));
+    const username = user ? user.username : null;
+    if (!username) {
+      alert("You Must Be Signed In To Book Transportation");
+      return;
+    }
+    if (!bookingMessages[offer.id]) {
+      const bookingID = generateBookingID();
+      // const totalPrice = `${offer.price.total} ${offer.price.currency}`;
+      console.log(offer.price.total * 2);
+      const hotelDetails = {
+        totalPrice: offer.price.total,
+        currency: offer.price.currency,
+        hotelName: hotel.name,
+        location: hotel.cityCode, //e3ml hna
+        checkInDate: formData.checkInDate,
+        checkOutDate: formData.checkOutDate,
+        bookingId: bookingID,
+      };
 
+      try {
+        console.log(hotelDetails);
+        const response = await axios.put(
+          "http://localhost:3002/addHotelWithWallet",
+          {
+            username,
+            hotelDetails: hotelDetails,
+          }
+        );
+
+        if (response.status === 200) {
+          const result = response.data;
+          setBookingMessages((prevMessages) => ({
+            ...prevMessages,
+            [offer.id]: `IMPORTANT: Save your booking ID: ${bookingID}`,
+          }));
+          console.log("Flight booked successfully:", result);
+          alert("Succesfully Booked Hotel");
+        } else {
+          console.error("Error booking hotel");
+        }
+      } catch (error) {
+        console.error("Error:", error);
+      }
+    }
+  };
   return (
     <div style={styles.container}>
-  <h2 style={styles.header}>Search Hotels</h2>
-  <form onSubmit={handleSubmit} style={styles.form}>
-    <div style={styles.row}>
-      <div style={styles.inputContainer}>
-        <label style={styles.label}>City Code:</label>
-        <input
-          type="text"
-          name="cityCode"
-          value={formData.cityCode}
-          onChange={handleChange}
-          required
-          style={styles.input}
-        />
-      </div>
-      <div style={styles.inputContainer}>
-        <label style={styles.label}>Check-In Date:</label>
-        <input
-          type="date"
-          name="checkInDate"
-          value={formData.checkInDate}
-          onChange={handleChange}
-          required
-          style={styles.input}
-        />
-      </div>
-      <div style={styles.inputContainer}>
-        <label style={styles.label}>Check-Out Date:</label>
-        <input
-          type="date"
-          name="checkOutDate"
-          value={formData.checkOutDate}
-          onChange={handleChange}
-          required
-          style={styles.input}
-        />
-      </div>
-    </div>
-    <div style={styles.buttonContainer}>
-      <button type="submit" style={styles.button}>
-        Search Hotels
-      </button>
-    </div>
-  </form>
-  {loading ? (
-  <p>Loading...</p>
-) : hotels.length === 0 ? (
-  <p>No offers available.</p>
-) : (
-  hotels.map((hotel, index) => (
-    <div key={index} style={styles.card}>
-      <div style={styles.cardHeader}>
-        <h3 style={styles.hotelName}>{hotel.name}</h3>
-        <p style={styles.cityCode}>City Code: {formData.cityCode.toUpperCase()}</p>
-      </div>
-      <div style={styles.cardBody}>
-        {hotel.offers && hotel.offers.length > 0 ? (
-          hotel.offers.map((offer) => (
-            <div key={offer.id} style={styles.offerContainer}>
-              <div style={styles.detailsRow}>
-                <span style={styles.detailLabel}>Check-In:</span>
-                <span style={styles.detailValue}>{offer.checkInDate}</span>
-              </div>
-              <div style={styles.detailsRow}>
-                <span style={styles.detailLabel}>Check-Out:</span>
-                <span style={styles.detailValue}>{offer.checkOutDate}</span>
-              </div>
-              <div style={styles.detailsRow}>
-                <span style={styles.detailLabel}>Price:</span>
-                <span style={styles.price}>
-                  {offer.price.total} {offer.price.currency}
-                </span>
-              </div>
-              <div style={styles.detailsRow}>
-                <span style={styles.detailLabel}>Description:</span>
-                <span style={styles.detailValue}>{offer.room.description.text}</span>
-              </div>
-              <button
-                style={styles.bookButton}
-                onClick={() => handleBook(hotel, offer)}
-              >
-                Reserve Now
-              </button>
-              {bookingMessages[offer.id] && (
-                <p style={styles.bookingMessage}>{bookingMessages[offer.id]}</p>
+      <h2 style={styles.header}>Search Hotels</h2>
+      <form onSubmit={handleSubmit} style={styles.form}>
+        <div style={styles.row}>
+          <div style={styles.inputContainer}>
+            <label style={styles.label}>City Code:</label>
+            <input
+              type="text"
+              name="cityCode"
+              value={formData.cityCode}
+              onChange={handleChange}
+              required
+              style={styles.input}
+            />
+          </div>
+          <div style={styles.inputContainer}>
+            <label style={styles.label}>Check-In Date:</label>
+            <input
+              type="date"
+              name="checkInDate"
+              value={formData.checkInDate}
+              onChange={handleChange}
+              required
+              style={styles.input}
+            />
+          </div>
+          <div style={styles.inputContainer}>
+            <label style={styles.label}>Check-Out Date:</label>
+            <input
+              type="date"
+              name="checkOutDate"
+              value={formData.checkOutDate}
+              onChange={handleChange}
+              required
+              style={styles.input}
+            />
+          </div>
+        </div>
+        <div style={styles.buttonContainer}>
+          <button type="submit" style={styles.button}>
+            Search Hotels
+          </button>
+        </div>
+      </form>
+      {loading ? (
+        <p>Loading...</p>
+      ) : hotels.length === 0 ? (
+        <p>No offers available.</p>
+      ) : (
+        hotels.map((hotel, index) => (
+          <div key={index} style={styles.card}>
+            <div style={styles.cardHeader}>
+              <h3 style={styles.hotelName}>{hotel.name}</h3>
+              <p style={styles.cityCode}>
+                City Code: {formData.cityCode.toUpperCase()}
+              </p>
+            </div>
+            <div style={styles.cardBody}>
+              {hotel.offers && hotel.offers.length > 0 ? (
+                hotel.offers.map((offer) => (
+                  <div key={offer.id} style={styles.offerContainer}>
+                    <div style={styles.detailsRow}>
+                      <span style={styles.detailLabel}>Check-In:</span>
+                      <span style={styles.detailValue}>
+                        {offer.checkInDate}
+                      </span>
+                    </div>
+                    <div style={styles.detailsRow}>
+                      <span style={styles.detailLabel}>Check-Out:</span>
+                      <span style={styles.detailValue}>
+                        {offer.checkOutDate}
+                      </span>
+                    </div>
+                    <div style={styles.detailsRow}>
+                      <span style={styles.detailLabel}>Price:</span>
+                      <span style={styles.price}>
+                        {offer.price.total} {offer.price.currency}
+                      </span>
+                    </div>
+                    <div style={styles.detailsRow}>
+                      <span style={styles.detailLabel}>Description:</span>
+                      <span style={styles.detailValue}>
+                        {offer.room.description.text}
+                      </span>
+                    </div>
+                    <button
+                      style={styles.bookButton}
+                      onClick={() => handleBook(hotel, offer)}
+                    >
+                      Reserve Now
+                    </button>
+                    {bookingMessages[offer.id] && (
+                      <p style={styles.bookingMessage}>
+                        {bookingMessages[offer.id]}
+                      </p>
+                    )}
+                  </div>
+                ))
+              ) : (
+                <p style={styles.noOffersText}>
+                  No offers available for this hotel.
+                </p>
               )}
             </div>
-          ))
-        ) : (
-          <p style={styles.noOffersText}>No offers available for this hotel.</p>
-        )}
-      </div>
-      </div>
-  ))
-)}
-</div>
-
-
-
-
+          </div>
+        ))
+      )}
+    </div>
   );
 }
 const styles = {
@@ -395,96 +499,95 @@ const styles = {
     textAlign: "center",
     marginTop: "10px",
   },
-    header: {
-      textAlign: "center",
-      marginBottom: "20px",
-      color: "#1c5954", // Darker shade of #5ddec2
-      fontSize: "28px",
-      fontWeight: "bold",
-    },
-    card: {
-      backgroundColor: "#ffffff",
-      borderRadius: "12px",
-      margin: "20px auto",
-      boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
-      overflow: "hidden",
-      border: "1px solid #e1f4f0",
-    },
-    cardHeader: {
-      backgroundColor:"#ffffff", // Darker shade of #5ddec2
+  header: {
+    textAlign: "center",
+    marginBottom: "20px",
+    color: "#1c5954", // Darker shade of #5ddec2
+    fontSize: "28px",
+    fontWeight: "bold",
+  },
+  card: {
+    backgroundColor: "#ffffff",
+    borderRadius: "12px",
+    margin: "20px auto",
+    boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
+    overflow: "hidden",
+    border: "1px solid #e1f4f0",
+  },
+  cardHeader: {
+    backgroundColor: "#ffffff", // Darker shade of #5ddec2
 
-      color: "#ffffff",
-      padding: "15px",
-      fontSize: "20px",
-      borderBottom: "2px solid #45b7a4",
-    },
-    hotelName: {
-      margin: "0",
-      fontWeight: "bold",
-      fontSize: "22px",
-    },
-    cityCode: {
-      margin: "5px 0 0",
-      fontSize: "16px",
-      color: "#a3d8d0", // Subtle shade complementing #5ddec2
-    },
-    cardBody: {
-      padding: "20px",
-      display: "flex",
-      flexDirection: "column",
-      gap: "15px",
-    },
-    offerContainer: {
-      padding: "15px",
-      borderRadius: "8px",
-      backgroundColor: "#f9fdfc", // Very light complement to #5ddec2
-      boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
-    },
-    detailsRow: {
-      display: "flex",
-      justifyContent: "space-between",
-      marginBottom: "10px",
-    },
-    detailLabel: {
-      fontWeight: "bold",
-      color: "#1c5954",
-    },
-    detailValue: {
-      color: "#4e7f7a",
-    },
-    price: {
-      color: "#ff6f61",
-      fontWeight: "bold",
-      fontSize: "18px",
-    },
-    bookButton: {
-      display: "inline-block",
-      padding: "10px 20px",
-      fontSize: "16px",
-      fontWeight: "bold",
-      color: "#5ddec2", // Text matches the palette
-      backgroundColor: "#ffffff", // White background
-      border: "2px solid #5ddec2", // Border matches the palette
-      borderRadius: "6px",
-      cursor: "pointer",
-      transition: "box-shadow 0.3s, background-color 0.3s",
-      margin: "10px auto 0", // Centered button
-      textAlign: "center",
-    },
-    bookButtonHover: {
-      boxShadow: "0 4px 8px rgba(93, 222, 194, 0.5)", // Shadow with #5ddec2
-      backgroundColor: "#f0fcf8", // Subtle background hover effect
-    },
-    bookingMessage: {
-      marginTop: "10px",
-      textAlign: "center",
-      color: "#e74c3c",
-      fontWeight: "bold",
-    },
-    noOffersText: {
-      color: "#95a5a6",
-      fontStyle: "italic",
-      textAlign: "center",
-    },
-  };
-
+    color: "#ffffff",
+    padding: "15px",
+    fontSize: "20px",
+    borderBottom: "2px solid #45b7a4",
+  },
+  hotelName: {
+    margin: "0",
+    fontWeight: "bold",
+    fontSize: "22px",
+  },
+  cityCode: {
+    margin: "5px 0 0",
+    fontSize: "16px",
+    color: "#a3d8d0", // Subtle shade complementing #5ddec2
+  },
+  cardBody: {
+    padding: "20px",
+    display: "flex",
+    flexDirection: "column",
+    gap: "15px",
+  },
+  offerContainer: {
+    padding: "15px",
+    borderRadius: "8px",
+    backgroundColor: "#f9fdfc", // Very light complement to #5ddec2
+    boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
+  },
+  detailsRow: {
+    display: "flex",
+    justifyContent: "space-between",
+    marginBottom: "10px",
+  },
+  detailLabel: {
+    fontWeight: "bold",
+    color: "#1c5954",
+  },
+  detailValue: {
+    color: "#4e7f7a",
+  },
+  price: {
+    color: "#ff6f61",
+    fontWeight: "bold",
+    fontSize: "18px",
+  },
+  bookButton: {
+    display: "inline-block",
+    padding: "10px 20px",
+    fontSize: "16px",
+    fontWeight: "bold",
+    color: "#5ddec2", // Text matches the palette
+    backgroundColor: "#ffffff", // White background
+    border: "2px solid #5ddec2", // Border matches the palette
+    borderRadius: "6px",
+    cursor: "pointer",
+    transition: "box-shadow 0.3s, background-color 0.3s",
+    margin: "10px auto 0", // Centered button
+    textAlign: "center",
+  },
+  bookButtonHover: {
+    boxShadow: "0 4px 8px rgba(93, 222, 194, 0.5)", // Shadow with #5ddec2
+    backgroundColor: "#f0fcf8", // Subtle background hover effect
+  },
+  bookingMessage: {
+    marginTop: "10px",
+    textAlign: "center",
+    color: "#e74c3c",
+    fontWeight: "bold",
+  },
+  noOffersText: {
+    color: "#95a5a6",
+    fontStyle: "italic",
+    textAlign: "center",
+  },
+};
