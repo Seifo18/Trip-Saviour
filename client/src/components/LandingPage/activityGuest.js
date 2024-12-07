@@ -29,8 +29,12 @@ const ActivityGuest = () => {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [rating, setRating] = useState("");
-
+  const [user, setUser] = useState(JSON.parse(localStorage.getItem("user")));
   const [showFilters, setShowFilters] = useState(false);
+  const [showSort, setShowSort] = useState(false);
+  const [isPriceChecked, setIsPriceChecked] = useState(false);
+  const [isRatingChecked, setIsRatingChecked] = useState(false);
+
 
   const handleSliderChange = (values) => {
     setStartPrice(values[0]);
@@ -44,16 +48,19 @@ const ActivityGuest = () => {
         "http://localhost:3002/getUpcomingActivities"
       );
       const fetchedActivities = response.data;
-      const filteredActivities = fetchedActivities.filter(activity => !activity.isFlagged);
+
+      // Filter out flagged activities
+      const filteredActivities = fetchedActivities.filter(
+        (activity) => !activity.isFlagged
+      );
 
       setActivities(filteredActivities);
 
-      // Extract unique categories after fetching activities
+      // Extract unique categories
       const uniqueCategories = [
-        ...new Set(fetchedActivities.map((activity) => activity.category)),
+        ...new Set(filteredActivities.map((activity) => activity.category)),
       ];
       setCategories(uniqueCategories);
-
       setError("");
     } catch (err) {
       setError(
@@ -66,50 +73,7 @@ const ActivityGuest = () => {
       setLoading(false);
     }
   };
-  //Function to fetch activities
-
-  //this method is not needed anymore VVVVV
-
-  // Fetch activities on component mount or when sortBy value changes
-  // useEffect(() => {
-  //   const fetchActivitiesSort = async (sortOption) => {
-  //     setLoading(true);
-  //     try {
-  //       const response = await axios.get(`http://localhost:3002/activities-sort`, {
-  //         params: { sortBy: sortOption }
-  //       });
-  //       setActivities(response.data);
-  //     } catch (error) {
-  //       console.error("Error fetching activities:", error);
-  //     } finally {
-  //       setLoading(false);
-  //     }
-  //   };
-
-  //   fetchActivitiesSort(sortBy);  // Fetch activities when sorting changes
-  //   fetchActivities();
-  // }, [sortBy]);
-
-  useEffect(() => {
-    const fetchActivitiesSort = (sortOption) => {
-      setActivities((prevActivities) => {
-        const sortedActivities = [...prevActivities];
-        if (sortOption === "price") {
-          sortedActivities.sort((a, b) => a.price - b.price); // Sort by price
-        } else if (sortOption === "rating") {
-          sortedActivities.sort((a, b) => b.rating - a.rating); // Sort by rating
-        }
-        return sortedActivities;
-      });
-    };
-
-    fetchActivitiesSort(sortBy);
-  }, [sortBy]);
-
-  useEffect(() => {
-    fetchActivities(); // Fetch activities once on component mount
-  }, []);
-
+  
   const handleFilter = async (event) => {
     event.preventDefault();
     const filterData = {
@@ -126,13 +90,68 @@ const ActivityGuest = () => {
       const response = await axios.get("http://localhost:3002/filterActivity", {
         params: { startPrice, endPrice, startDate, endDate, category, rating },
       });
-      console.log(response.data);
-      setActivities(response.data);
+
+      // Filter out flagged activities from the response data
+      const filteredData = response.data.filter(
+        (activity) => !activity.isFlagged
+      );
+
+      setActivities(filteredData);
       setShowFilters(false);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
   };
+
+  const handleSort = (field, order) => {
+    setActivities((prevActivities) => {
+      const sortedActivities = [...prevActivities];
+      sortedActivities.sort((a, b) => {
+        return order === "asc" ? a[field] - b[field] : b[field] - a[field];
+      });
+      return sortedActivities;
+    });
+  };
+
+  useEffect(() => {
+    const fetchActivitiesSort = (sortOption) => {
+      setActivities((prevActivities) => {
+        const unflaggedActivities = prevActivities.filter(
+          (activity) => !activity.isFlagged
+        ); // Filter out flagged activities
+
+        const sortedActivities = [...unflaggedActivities];
+        if (sortOption === "price") {
+          sortedActivities.sort((a, b) => a.price - b.price); // Sort by price
+        } else if (sortOption === "rating") {
+          sortedActivities.sort((a, b) => b.rating - a.rating); // Sort by rating
+        }
+
+        return sortedActivities;
+      });
+    };
+
+    fetchActivitiesSort(sortBy);
+  }, [sortBy]);
+
+  useEffect(() => {
+    fetchActivities(); // Fetch activities once on component mount
+  }, []);
+
+  const isBookedByUser = (activity) => {
+    return activity.bookedBy && activity.bookedBy.includes(user?.username);
+  };
+
+  const handleFilterView = () => {
+    setShowFilters((prevShowFilters) => !prevShowFilters);
+    setShowSort(false);
+  };
+
+  const handleSortView = () => {
+    setShowSort((prevShowSort) => !prevShowSort);
+    setShowFilters(false);
+  };
+
 
   // Function to handle booking
   /*const handleBooking = async (activityName, activityPrice) => {
@@ -205,12 +224,6 @@ const ActivityGuest = () => {
     transition: "color 0.3s", // Smooth color transition
   };
 
-  if (loading) return <div style={containerStyle}>Loading activities...</div>;
-  if (!loading && activities.length === 0)
-    return (
-      <div style={containerStyle}>No activities available at the moment.</div>
-    );
-
   return (
     <>
       {/* <div
@@ -230,7 +243,286 @@ const ActivityGuest = () => {
 /> */}
       <CustomNavbar />
       <div className="container-fluid">
-        
+      <div className="container d-flex flex-row w-100 justify-content-end align-items-center mt-3">
+          {/* Filter Button */}
+          <div className="d-flex flex-row justify-self-end">
+            <svg
+              onClick={handleSortView}
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              fill="currentColor"
+              className="bi bi-sort-down me-2"
+              viewBox="0 0 16 16 "
+              style={{
+                fill: "#4ed4b7", // Same color as search icon
+                cursor: "pointer", // Make it clickable
+                transition: "transform 0.3s ease", // Smooth transition for hover effect
+              }}
+            >
+              <path d="M3.5 2.5a.5.5 0 0 0-1 0v8.793l-1.146-1.147a.5.5 0 0 0-.708.708l2 1.999.007.007a.497.497 0 0 0 .7-.006l2-2a.5.5 0 0 0-.707-.708L3.5 11.293zm3.5 1a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5M7.5 6a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1zm0 3a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1zm0 3a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1z" />
+            </svg>
+
+            <svg
+              className="filterProductBar"
+              onClick={handleFilterView}
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              style={{
+                fill: "#4ed4b7",
+                cursor: "pointer",
+                transition: "transform 0.3s ease",
+              }}
+              viewBox="0 0 16 16"
+            >
+              <path d="M1.5 1.5A.5.5 0 0 1 2 1h12a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.128.334L10 8.692V13.5a.5.5 0 0 1-.342.474l-3 1A.5.5 0 0 1 6 14.5V8.692L1.628 3.834A.5.5 0 0 1 1.5 3.5zm1 .5v1.308l4.372 4.858A.5.5 0 0 1 7 8.5v5.306l2-.666V8.5a.5.5 0 0 1 .128-.334L13.5 3.308V2z" />
+            </svg>
+          </div>
+        </div>
+
+        <div className="d-flex align-items-center">
+          {/* Filter menu */}
+          {showFilters && (
+            <div className="ms-3 justify-content-start">
+              {
+                <form
+                  onSubmit={handleFilter}
+                  className="container"
+                  style={{
+                    position: "absolute",
+                    minWidth: "700px",
+                    maxWidth: "100%",
+                    right: "-18%",
+                    padding: "20px",
+                    borderRadius: "8px",
+                  }}
+                >
+                  <div>
+                    <div className="position-relative">
+                      <div
+                        className="z-3 card p-3 position-relative w-25"
+                        style={{
+                          marginLeft: "800px",
+                        }}
+                      >
+                        <label>Category:</label>
+                        <select
+                          value={category}
+                          onChange={(e) => setCategory(e.target.value)}
+                          style={{
+                            width: "100%", // Make the dropdown take the full width
+                            padding: "10px",
+                            borderRadius: "4px",
+                            border: "1px solid #ced4da",
+                            marginBottom: "15px",
+                          }}
+                        >
+                          <option value="">Select a category</option>
+                          {categories.map((cat, index) => (
+                            <option key={index} value={cat}>
+                              {cat}
+                            </option>
+                          ))}
+                        </select>
+
+                        <label>Budget:</label>
+                        <div className="col-12 w-full max-w-md mx-auto p-4">
+                          <Slider
+                            range
+                            min={0}
+                            max={100000}
+                            step={100}
+                            value={[startPrice, endPrice]}
+                            onChange={handleSliderChange}
+                            trackStyle={[{ backgroundColor: "#5ddec2" }]}
+                            railStyle={{ backgroundColor: "#e0e0e0" }}
+                            handleStyle={[
+                              {
+                                backgroundColor: "#5ddec2",
+                                border: "none",
+                                boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+                                height: 20,
+                                width: 20,
+                                marginTop: -8,
+                              },
+                              {
+                                backgroundColor: "#5ddec2",
+                                border: "none",
+                                boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+                                height: 20,
+                                width: 20,
+                                marginTop: -8,
+                              },
+                            ]}
+                          />
+                          <div className="d-flex justify-content-between mt-3 text-sm text-gray-600">
+                            <span>Min: ${startPrice}</span>
+                            <span>Max: ${endPrice}</span>
+                          </div>
+                        </div>
+
+                        <label>Max. Date:</label>
+                        <input
+                          type="date"
+                          value={endDate}
+                          onChange={(e) => setEndDate(e.target.value)}
+                          style={{
+                            width: "100%",
+                            padding: "10px",
+                            marginBottom: "15px",
+                            borderRadius: "4px",
+                            border: "1px solid #ced4da",
+                          }}
+                        />
+
+                        <label>Rating:</label>
+                        <div className="flex items-center gap-3">
+                          <div className="flex-grow max-w-[200px]">
+                            <Slider
+                              min={0}
+                              max={5}
+                              step={0.1}
+                              value={rating}
+                              onChange={(value) => setRating(value)}
+                              trackStyle={{ backgroundColor: "#5ddec2" }}
+                              railStyle={{ backgroundColor: "#e0e0e0" }}
+                              handleStyle={{
+                                backgroundColor: "#5ddec2",
+                                border: "none",
+                                boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+                                height: 16,
+                                width: 16,
+                                marginTop: -7,
+                              }}
+                            />
+                          </div>
+                          <span className="font-medium text-gray-700">
+                            {Number(rating).toFixed(1)}
+                          </span>
+                        </div>
+
+                        <button
+                          type="submit"
+                          style={{
+                            width: "100%", // Full-width button
+                            padding: "10px",
+                            backgroundColor: "#5ddec2",
+                            color: "#fff",
+                            border: "none",
+                            borderRadius: "4px",
+                            marginTop: "20px",
+                            cursor: "pointer",
+                            fontSize: "16px",
+                          }}
+                        >
+                          Filter
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              }
+            </div>
+          )}
+        </div>
+
+        <div className="d-flex align-items-center">
+          {/* Sorting Menu */}
+          {showSort && (
+            <div className="ms-3 justify-content-start">
+              <div
+                className="container"
+                style={{
+                  position: "absolute",
+                  minWidth: "700px",
+                  maxWidth: "100%",
+                  right: "-18%",
+                  padding: "20px",
+                  borderRadius: "8px",
+                  zIndex: "3",
+                }}
+              >
+                <div
+                  className="card p-3 position-relative w-25"
+                  style={{ marginLeft: "800px", fontSize: "18px" }}
+                >
+                  <h5>Sort By</h5>
+
+                  {/* Price Sort Option */}
+                  <div className="mb-3 d-flex align-items-center">
+                    <div className="d-flex flex-row align-items-center">
+                      <input
+                        type="checkbox"
+                        id="sortPrice"
+                        checked={isPriceChecked}
+                        onChange={(e) => setIsPriceChecked(e.target.checked)}
+                      />
+                      <label htmlFor="sortPrice" className="ms-2 my-0">
+                        Price
+                      </label>
+                    </div>
+                    {isPriceChecked && (
+                      <select
+                        onChange={(e) => {
+                          const order =
+                            e.target.value === "low-to-high" ? "asc" : "desc";
+                          handleSort("price", order);
+                        }}
+                        className="form-select mt-2 ms-auto"
+                        style={{
+                          width: "180px",
+                          padding: "8px",
+                          borderRadius: "4px",
+                          border: "1px solid #ced4da",
+                        }}
+                      >
+                        <option value="">Select</option>
+                        <option value="low-to-high">Low to High</option>
+                        <option value="high-to-low">High to Low</option>
+                      </select>
+                    )}
+                  </div>
+
+                  {/* Rating Sort Option */}
+                  <div className="d-flex align-items-center w-100">
+                    <div className="d-flex flex-row align-items-center">
+                      <input
+                        type="checkbox"
+                        id="sortRating"
+                        checked={isRatingChecked}
+                        onChange={(e) => setIsRatingChecked(e.target.checked)}
+                      />
+                      <label htmlFor="sortRating" className="ms-2 my-0">
+                        Rating
+                      </label>
+                    </div>
+                    {isRatingChecked && (
+                      <select
+                        onChange={(e) => {
+                          const order =
+                            e.target.value === "low-to-high" ? "asc" : "desc";
+                          handleSort("rating", order);
+                        }}
+                        className="form-select mt-2 ms-auto"
+                        style={{
+                          width: "180px",
+                          padding: "8px",
+                          borderRadius: "4px",
+                          border: "1px solid #ced4da",
+                        }}
+                      >
+                        <option value="">Select</option>
+                        <option value="low-to-high">Low to High</option>
+                        <option value="high-to-low">High to Low</option>
+                      </select>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
    
         {/* Itineraries Section */}
         <div className="container my-5">

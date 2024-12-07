@@ -4,12 +4,18 @@ import { useParams } from "react-router-dom";
 import axios from "axios";
 import CustomNavbar from "../CustomNavbar";
 import ShareLinkItinerary from "../ShareLinkItinerary";
+import { useNavigate } from "react-router-dom";
+import backButtonImage from "../../images/backbutton.png"; // Adjust path if necessary
+
+
 
 const ActivityGuestDetails = () => {
   const { id } = useParams(); // Get the id from the URL
   const [activity, setActivity] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const navigate = useNavigate(); // Initialize navigate
+
 
   useEffect(() => {
     const fetchActivity = async () => {
@@ -33,6 +39,30 @@ const ActivityGuestDetails = () => {
   return (
     <>
       <CustomNavbar />
+      <div>
+            <button
+              onClick={() => navigate("/view-upcoming-activities")}
+              className=""
+              style={{
+                background: "none",
+                border: "none",
+                cursor: "pointer",
+                position: "absolute",
+                top: "10%",
+                left: "0",
+                padding: 0,
+              }}
+            >
+              <img
+                src={backButtonImage}
+                alt="Back to previous page"
+                style={{
+                  width: "85px",
+                  height: "85px",
+                }}
+              />
+            </button>
+          </div>
       <div className="container-fluid p-0 w-75 mx-auto">
         <div className="activity-details-img mb-2 d-flex align-items-end" style={{backgroundImage: `url(${activity.pictures[0]})`}}>
           <div className="itinerary-title d-flex justify-content-between align-items-end w-100">

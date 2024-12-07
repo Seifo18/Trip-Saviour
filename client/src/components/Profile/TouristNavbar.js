@@ -5,9 +5,9 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
   const navigate = useNavigate();
 
   return (
-    <nav className="container-fluid navbar navbar-expand-lg navbar-light bg-white ">
+    <nav className="container-fluid shadow-sm navbar navbar-expand-lg navbar-light bg-white ">
       <a
-        className="navbar-brand ms- fs-3"
+        className="navbar-brand fs-3"
         href="/"
         style={{ color: "#9095A1" }}
       >
@@ -30,11 +30,10 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
         className="collapse navbar-collapse justify-content-end" // Align navbar items to the right
         id="navbarNav"
       >
-        <ul className="navbar-nav me-3" style={{ fontSize: "1rem" }}> {/* Adjust font size */}
+        <ul className="navbar-nav ms-0" style={{fontSize: '18px'}}>
           <li className="nav-item">
             <a
               className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"
-              style={{ color: "#9095A1" }}
               onClick={() => navigate("/tourist-itinerary")}
             >
               Home
@@ -42,8 +41,7 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
           </li>
           <li className="nav-item dropdown">
             <a
-              className="nav-link dropdown-toggle me-lg-4"
-              style={{ color: "#9095A1" }}
+              className="nav-link navbar-link dropdown-toggle me-lg-4"
               href="#"
               id="navbarDropdownMenuLink"
               role="button"
@@ -69,7 +67,7 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
                 <a
                   className="dropdown-item"
                   href="#"
-                  onClick={() => navigate("/tourist-activitypage")}
+                  onClick={() => navigate("/tourist-activity")}
                 >
                   Activity
                 </a>
@@ -93,8 +91,7 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
           </li>
           <li className="nav-item dropdown">
             <a
-              className="nav-link dropdown-toggle me-lg-4"
-              style={{ color: "#9095A1" }}
+              className="nav-link navbar-link dropdown-toggle me-lg-4"
               href="#"
               id="navbarDropdownMenuLink"
               role="button"
@@ -123,10 +120,17 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
               </li>
             </ul>
           </li>
+          <li className="nav-item">
+            <a
+              className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"
+              onClick={() => navigate("/tourist-hp")}
+            >
+              Historical Places
+            </a>
+          </li>
           <li className="nav-item dropdown">
             <a
-              className="nav-link dropdown-toggle me-lg-4"
-              style={{ color: "#9095A1" }}
+              className="nav-link navbar-link dropdown-toggle me-lg-4"
               href="#"
               id="navbarDropdownMenuLink"
               role="button"
@@ -164,29 +168,13 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
               </li>
             </ul>
           </li>
-          <li className="nav-item dropdown">
+          <li className="nav-item">
             <a
-              className="nav-link dropdown-toggle"
-              style={{ color: "#9095A1" }}
-              href="#"
-              id="navbarDropdownMenuLink"
-              role="button"
-              data-bs-toggle="dropdown"
-              aria-expanded="false"
+              className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"
+              onClick={() => navigate("/tourist-complaints")}
             >
               Complaints
             </a>
-            <ul
-              className="dropdown-menu"
-              aria-labelledby="navbarDropdownMenuLink"
-            >
-              <li>
-                <a className="dropdown-item">File a Complaint</a>
-              </li>
-              <li>
-                <a className="dropdown-item">My Complaints</a>
-              </li>
-            </ul>
           </li>
         </ul>
         <div className="d-flex ms-auto">

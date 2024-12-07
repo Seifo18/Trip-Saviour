@@ -7,6 +7,7 @@ import ShareLinkItinerary from "../ShareLinkItinerary"; // Import the ShareLink 
 import { useNavigate } from "react-router-dom";
 import departure from "../../images/departures.svg";
 import arrival from "../../images/arrivals.svg";
+import backButtonImage from "../../images/backbutton.png"; // Adjust path if necessary
 
 const ItineraryGuestDetails = () => {
   const navigate = useNavigate();
@@ -37,6 +38,30 @@ const ItineraryGuestDetails = () => {
   return (
     <>
       <CustomNavbar />
+      <div>
+        <button
+          onClick={() => navigate("/guest-itinerary")}
+          className=""
+          style={{
+            background: "none",
+            border: "none",
+            cursor: "pointer",
+            position: "absolute",
+            top: "10%",
+            left: "0",
+            padding: 0,
+          }}
+        >
+          <img
+            src={backButtonImage}
+            alt="Back to previous page"
+            style={{
+              width: "85px",
+              height: "85px",
+            }}
+          />
+        </button>
+      </div>
       <div className="container-fluid p-0 w-75 mx-auto">
         <div className="itinerary-details-img mb-2 d-flex align-items-end">
           <div className="itinerary-title d-flex justify-content-between align-items-end w-100">
@@ -52,7 +77,6 @@ const ItineraryGuestDetails = () => {
                 {itinerary.Itinerary_Name}
               </h1>
             </div>
-          
           </div>
         </div>
 

@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import Slider from "rc-slider";
+import "rc-slider/assets/index.css";
 //import "./Tourist.css";
 import departure from "../../images/departures.svg";
 import arrival from "../../images/arrivals.svg";
@@ -14,34 +16,67 @@ const ViewItinerariesGuest = () => {
   const [itineraries, setItineraries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [isPriceChecked, setIsPriceChecked] = useState(false);
+  const [isRatingChecked, setIsRatingChecked] = useState(false);
+  const [showSort, setShowSort] = useState(false);
 
   // Filter states
   const [budget, setBudget] = useState("");
+  const [startPrice, setStartPrice] = useState(0);
+  const [endPrice, setEndPrice] = useState(100000);
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [rating, setRating] = useState("");
   const [date, setDate] = useState("");
   const [preferences, setPreferences] = useState([]);
   const [language, setLanguage] = useState("");
   const [sortBy, setSortBy] = useState("");
-
   const [filterVisible, setFilterVisible] = useState(false);
+  const [selectedPreference, setSelectedPreference] = useState("");
 
-  const availablePreferences = [
-    "historic areas",
-    "beaches",
-    "family friendly",
-    "shopping",
-    "budget friendly",
-  ];
+  const handlePreferenceChange = (e) => {
+    const selected = e.target.value;
+    setSelectedPreference(selected);
+    // Save the selected preference in localStorage
+  };
+
+  const fetchPreferences = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get("http://localhost:3002/preferences");
+      setPreferences(response.data);
+      setError("");
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Failed to load preferences. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSliderChange = (values) => {
+    setStartPrice(values[0]);
+    setEndPrice(values[1]);
+  };
 
   // Fetch itineraries based on filters
   const fetchItineraries = async () => {
     setLoading(true);
     let queryParams = [];
 
-    // Add filters to query parameters
-    if (budget) queryParams.push(`budget=${budget}`);
-    if (date) queryParams.push(`date=${date}`);
-    if (preferences.length > 0)
-      queryParams.push(`preferences=${preferences.join(",")}`);
+    // Add the selected preference if it exists
+    if (selectedPreference) {
+      queryParams.push(`preferences=${selectedPreference}`);
+    }
+
+    // Add other query parameters (like price, dates, etc.)
+    if (startPrice || endPrice) {
+      queryParams.push(`startPrice=${startPrice}`, `endPrice=${endPrice}`);
+    }
+    if (startDate) queryParams.push(`startDate=${startDate}`);
+    if (endDate) queryParams.push(`endDate=${endDate}`);
     if (language) queryParams.push(`language=${language}`);
     if (sortBy) queryParams.push(`sortBy=${sortBy}`);
 
@@ -61,9 +96,29 @@ const ViewItinerariesGuest = () => {
   };
    // Filter itineraries to exclude flagged ones
    const filteredItineraries = itineraries.filter(
-    (itinerary) => !itinerary.isFlagged
+    (itinerary) =>
+      (itinerary.active && itinerary.booked) ||
+      (!itinerary.active && itinerary.booked) ||
+      !itinerary.isFlagged
   );
 
+  const handleLanguageChange = (e) => {
+    setLanguage(e.target.value);
+  };
+
+  const handleSort = (field, order) => {
+    setItineraries((prevItineraries) => {
+      const sortedItineraries = [...prevItineraries];
+      sortedItineraries.sort((a, b) => {
+        if (order === "asc") {
+          return a[field] - b[field];
+        } else {
+          return b[field] - a[field];
+        }
+      });
+      return sortedItineraries;
+    });
+  };
 
   const handleItineraryBooking = async (itineraryName) => {
     const user = JSON.parse(localStorage.getItem("user")); // Get the logged-in user details
@@ -97,21 +152,51 @@ const ViewItinerariesGuest = () => {
     }
   };
 
-  useEffect(() => {
+  const handleFilter = (e) => {
+    e.preventDefault();
     fetchItineraries();
-  }, [budget, date, preferences, language, sortBy]);
-
-  // Handle preference selection
-  const handlePreferenceChange = (e) => {
-    const selectedOptions = Array.from(e.target.selectedOptions).map(
-      (option) => option.value
-    );
-    setPreferences(selectedOptions);
   };
 
-  if (loading) {
-    return <div>Loading...</div>;
-  }
+  const handleFilterView = () => {
+    setFilterVisible((prevShowFilters) => !prevShowFilters);
+    setShowSort(false);
+  };
+
+  const handleSortView = () => {
+    setShowSort((prevShowSort) => !prevShowSort);
+    setFilterVisible(false);
+  };
+
+  const clearQueryParams = () => {
+    setSelectedPreference("");
+  };
+
+  useEffect(() => {
+    const fetchPreferences = async () => {
+      try {
+        const response = await axios.get("http://localhost:3002/preferences");
+        setPreferences(response.data);
+        setError("");
+      } catch (err) {
+        setError("Failed to load preferences.");
+      }
+    };
+
+    fetchPreferences();
+    // Clear query params and fetch itineraries on filter change
+    fetchItineraries();
+  }, [
+    startPrice,
+    endPrice,
+    startDate,
+    endDate,
+    language,
+    sortBy,
+    selectedPreference,
+  ]);
+
+  // Handle preference selection
+
 
   if (error) {
     return <div>{error}</div>;
@@ -136,159 +221,308 @@ const ViewItinerariesGuest = () => {
 /> */}
       <CustomNavbar />
       <div className="container-fluid">
-        {/* Filters Section */}
-        {/* <div
-          style={{
-            backgroundColor: "#ffffff",
-            padding: "20px",
-            borderRadius: "8px",
-            boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
-            marginBottom: "20px",
-          }}
-        >
-          <h3 style={{ marginBottom: "15px", fontSize: "20px", color: "#555" }}>
-            Filter Itineraries
-          </h3>
-          <div style={{ marginBottom: "</div>15px" }}>
-            <label style={{ fontWeight: "bold", marginBottom: "5px" }}>
-              Budget:
-            </label>
-            <input
-              type="number"
-              value={budget}
-              onChange={(e) => setBudget(e.target.value)}
-              style={{
-                width: "100%",
-                padding: "10px",
-                border: "1px solid #ccc",
-                borderRadius: "5px",
-                outline: "none",
-              }}
-            />
-          </div>
-          <div style={{ marginBottom: "15px" }}>
-            <label style={{ fontWeight: "bold", marginBottom: "5px" }}>
-              Date:
-            </label>
-            <input
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              style={{
-                width: "100%",
-                padding: "10px",
-                border: "1px solid #ccc",
-                borderRadius: "5px",
-                outline: "none",
-              }}
-            />
-          </div>
-          <div style={{ marginBottom: "15px" }}>
-            <label style={{ fontWeight: "bold", marginBottom: "5px" }}>
-              Preferences:
-            </label>
-            <select
-              multiple
-              value={preferences}
-              onChange={handlePreferenceChange}
-              style={{
-                width: "100%",
-                padding: "10px",
-                border: "1px solid #ccc",
-                borderRadius: "5px",
-                outline: "none",
-              }}
-            >
-              {availablePreferences.map((pref) => (
-                <option key={pref} value={pref}>
-                  {pref}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div style={{ marginBottom: "15px" }}>
-            <label style={{ fontWeight: "bold", marginBottom: "5px" }}>
-              Language:
-            </label>
-            <input
-              type="text"
-              value={language}
-              onChange={(e) => setLanguage(e.target.value)}
-              style={{
-                width: "100%",
-                padding: "10px",
-                border: "1px solid #ccc",
-                borderRadius: "5px",
-                outline: "none",
-              }}
-            />
-          </div>
-          <div>
-            <label style={{ fontWeight: "bold", marginBottom: "5px" }}>
-              Sort By:
-            </label>
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              style={{
-                width: "100%",
-                padding: "10px",
-                border: "1px solid #ccc",
-                borderRadius: "5px",
-                outline: "none",
-              }}
-            >
-              <option value="">None</option>
-              <option value="price">Price (Low to High)</option>
-              <option value="rating">Rating (High to Low)</option>
-            </select>
-          </div>
-        </div> */}
         <div className="d-flex justify-content-end">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            fill="currentColor"
-            className="bi bi-sort-down me-2"
-            viewBox="0 0 16 16 "
-            style={{
-              fill: "#4ed4b7", // Same color as search icon
-              cursor: "pointer", // Make it clickable
-              transition: "transform 0.3s ease", // Smooth transition for hover effect
-            }}
-          >
-            <path d="M3.5 2.5a.5.5 0 0 0-1 0v8.793l-1.146-1.147a.5.5 0 0 0-.708.708l2 1.999.007.007a.497.497 0 0 0 .7-.006l2-2a.5.5 0 0 0-.707-.708L3.5 11.293zm3.5 1a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5M7.5 6a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1zm0 3a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1zm0 3a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1z" />
-          </svg>
+        {filterVisible && (
+            <div className="ms-3 justify-content-start">
+              {
+                <form
+                  onSubmit={handleFilter}
+                  className="container"
+                  style={{
+                    position: "absolute",
+                    minWidth: "700px",
+                    maxWidth: "100%",
+                    right: "-18%",
+                    padding: "20px",
+                    borderRadius: "8px",
+                    marginTop: "50px",
+                  }}
+                >
+                  <div>
+                    <div className="position-relative">
+                      <div
+                        className="z-3 card p-3 position-relative w-25"
+                        style={{
+                          marginLeft: "800px",
+                        }}
+                      >
+                        <label>Language:</label>
+                        <input
+                          value={language}
+                          onChange={(e) => setLanguage(e.target.value)}
+                          style={{
+                            width: "100%", // Make the dropdown take the full width
+                            padding: "10px",
+                            borderRadius: "4px",
+                            border: "1px solid #ced4da",
+                            marginBottom: "15px",
+                          }}
+                        ></input>
+                        {/* <label>Category:</label>
+                        <select
+                          value={category}
+                          onChange={(e) => setCategory(e.target.value)}
+                          style={{
+                            width: "100%", // Make the dropdown take the full width
+                            padding: "10px",
+                            borderRadius: "4px",
+                            border: "1px solid #ced4da",
+                            marginBottom: "15px",
+                          }}
+                        >
+                          <option value="">Select a category</option>
+                          {categories.map((cat, index) => (
+                            <option key={index} value={cat}>
+                              {cat}
+                            </option>
+                          ))}
+                        </select> */}
 
-          <svg
-            className="searchProductBar me-2"
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            style={{
-              fill: "#4ed4b7", // Set the icon color
-              cursor: "pointer", // Make it clickable if necessary
-              transition: "transform 0.3s ease", // Add transition for hover effect
-            }}
-            viewBox="0 0 16 16"
-          >
-            <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
-          </svg>
-          <svg
-            className="filterProductBar"
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            style={{
-              fill: "#4ed4b7",
-              cursor: "pointer",
-              transition: "transform 0.3s ease",
-            }}
-            viewBox="0 0 16 16"
-          >
-            <path d="M1.5 1.5A.5.5 0 0 1 2 1h12a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.128.334L10 8.692V13.5a.5.5 0 0 1-.342.474l-3 1A.5.5 0 0 1 6 14.5V8.692L1.628 3.834A.5.5 0 0 1 1.5 3.5zm1 .5v1.308l4.372 4.858A.5.5 0 0 1 7 8.5v5.306l2-.666V8.5a.5.5 0 0 1 .128-.334L13.5 3.308V2z" />
-          </svg>
+                        <label>Budget:</label>
+                        <div className="col-12 w-full max-w-md mx-auto p-4">
+                          <Slider
+                            range
+                            min={0}
+                            max={100000}
+                            step={100}
+                            value={[startPrice, endPrice]}
+                            onChange={handleSliderChange}
+                            trackStyle={[{ backgroundColor: "#5ddec2" }]}
+                            railStyle={{ backgroundColor: "#e0e0e0" }}
+                            handleStyle={[
+                              {
+                                backgroundColor: "#5ddec2",
+                                border: "none",
+                                boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+                                height: 20,
+                                width: 20,
+                                marginTop: -8,
+                              },
+                              {
+                                backgroundColor: "#5ddec2",
+                                border: "none",
+                                boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+                                height: 20,
+                                width: 20,
+                                marginTop: -8,
+                              },
+                            ]}
+                          />
+                          <div className="d-flex justify-content-between mt-3 text-sm text-gray-600">
+                            <span>Min: ${startPrice}</span>
+                            <span>Max: ${endPrice}</span>
+                          </div>
+                        </div>
+
+                        {/* <label>Min. Date:</label>
+                        <input
+                          type="date"
+                          value={startDate}
+                          onChange={(e) => setStartDate(e.target.value)}
+                          style={{
+                            width: "100%",
+                            padding: "10px",
+                            marginBottom: "15px",
+                            borderRadius: "4px",
+                            border: "1px solid #ced4da",
+                          }}
+                        /> */}
+
+                        <label>Max. Date:</label>
+                        <input
+                          type="date"
+                          value={endDate}
+                          onChange={(e) => setEndDate(e.target.value)}
+                          style={{
+                            width: "100%",
+                            padding: "10px",
+                            marginBottom: "15px",
+                            borderRadius: "4px",
+                            border: "1px solid #ced4da",
+                          }}
+                        />
+                        <label>Preferences:</label>
+                        <select
+                          id="preferencesDropdown"
+                          className="form-select"
+                          value={selectedPreference} // Controlled value, updates with state
+                          onChange={handlePreferenceChange} // Update state on selection
+                          style={{
+                            width: "100%",
+                            padding: "8px",
+                            borderRadius: "4px",
+                            border: "1px solid #ced4da",
+                          }}
+                        >
+                          <option value="" disabled>
+                            Select a preference
+                          </option>
+                          {preferences.map((preference, index) => (
+                            <option key={index} value={preference}>
+                              {preference}
+                            </option>
+                          ))}
+                        </select>
+
+                        <button
+                          type="submit"
+                          style={{
+                            width: "100%", // Full-width button
+                            padding: "10px",
+                            backgroundColor: "#5ddec2",
+                            color: "#fff",
+                            border: "none",
+                            borderRadius: "4px",
+                            marginTop: "20px",
+                            cursor: "pointer",
+                            fontSize: "16px",
+                          }}
+                        >
+                          Filter
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              }
+            </div>
+          )}
+        </div>
+
+        <div className="d-flex justify-content-end mt-3">
+
+
+          <div className="d-flex justify-content-end mt-3">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              fill="currentColor"
+              className="bi bi-sort-down me-2"
+              viewBox="0 0 16 16 "
+              onClick={handleSortView}
+              style={{
+                fill: "#4ed4b7", // Same color as search icon
+                cursor: "pointer", // Make it clickable
+                transition: "transform 0.3s ease", // Smooth transition for hover effect
+              }}
+            >
+              <path d="M3.5 2.5a.5.5 0 0 0-1 0v8.793l-1.146-1.147a.5.5 0 0 0-.708.708l2 1.999.007.007a.497.497 0 0 0 .7-.006l2-2a.5.5 0 0 0-.707-.708L3.5 11.293zm3.5 1a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5M7.5 6a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1zm0 3a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1zm0 3a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1z" />
+            </svg>
+
+            <svg
+              className="filterProductBar"
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              style={{
+                fill: "#4ed4b7",
+                cursor: "pointer",
+                transition: "transform 0.3s ease",
+              }}
+              viewBox="0 0 16 16"
+              onClick={handleFilterView}
+            >
+              <path d="M1.5 1.5A.5.5 0 0 1 2 1h12a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.128.334L10 8.692V13.5a.5.5 0 0 1-.342.474l-3 1A.5.5 0 0 1 6 14.5V8.692L1.628 3.834A.5.5 0 0 1 1.5 3.5zm1 .5v1.308l4.372 4.858A.5.5 0 0 1 7 8.5v5.306l2-.666V8.5a.5.5 0 0 1 .128-.334L13.5 3.308V2z" />
+            </svg>
+          </div>
+        </div>
+
+        <div className="d-flex align-items-center">
+          {/* Sorting Menu */}
+          {showSort && (
+            <div className="ms-3 justify-content-start">
+              <div
+                className="container"
+                style={{
+                  position: "absolute",
+                  minWidth: "700px",
+                  maxWidth: "100%",
+                  right: "-18%",
+                  padding: "20px",
+                  borderRadius: "8px",
+                  zIndex: "3",
+                }}
+              >
+                <div
+                  className="card p-3 position-relative w-25"
+                  style={{ marginLeft: "800px", fontSize: "18px" }}
+                >
+                  <h5>Sort By</h5>
+
+                  {/* Price Sort Option */}
+                  <div className="mb-3 d-flex align-items-center">
+                    <div className="d-flex flex-row align-items-center">
+                      <input
+                        type="checkbox"
+                        id="sortPrice"
+                        checked={isPriceChecked}
+                        onChange={(e) => setIsPriceChecked(e.target.checked)}
+                      />
+                      <label htmlFor="sortPrice" className="ms-2 my-0">
+                        Price
+                      </label>
+                    </div>
+                    {isPriceChecked && (
+                      <select
+                        onChange={(e) => {
+                          const order =
+                            e.target.value === "low-to-high" ? "asc" : "desc";
+                          handleSort("price", order);
+                        }}
+                        className="form-select mt-2 ms-auto"
+                        style={{
+                          width: "180px",
+                          padding: "8px",
+                          borderRadius: "4px",
+                          border: "1px solid #ced4da",
+                        }}
+                      >
+                        <option value="">Select</option>
+                        <option value="low-to-high">Low to High</option>
+                        <option value="high-to-low">High to Low</option>
+                      </select>
+                    )}
+                  </div>
+
+                  {/* Rating Sort Option */}
+                  <div className="mb-3 d-flex align-items-center">
+                    <div className="d-flex flex-row align-items-center">
+                      <input
+                        type="checkbox"
+                        id="sortRating"
+                        checked={isRatingChecked}
+                        onChange={(e) => setIsRatingChecked(e.target.checked)}
+                      />
+                      <label htmlFor="sortRating" className="ms-2 my-0">
+                        Rating
+                      </label>
+                    </div>
+                    {isRatingChecked && (
+                      <select
+                        onChange={(e) => {
+                          const order =
+                            e.target.value === "low-to-high" ? "asc" : "desc";
+                          handleSort("rating", order);
+                        }}
+                        className="form-select mt-2 ms-auto"
+                        style={{
+                          width: "180px",
+                          padding: "8px",
+                          borderRadius: "4px",
+                          border: "1px solid #ced4da",
+                        }}
+                      >
+                        <option value="">Select</option>
+                        <option value="low-to-high">Low to High</option>
+                        <option value="high-to-low">High to Low</option>
+                      </select>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Itineraries Section */}

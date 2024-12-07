@@ -33,6 +33,19 @@
     box-shadow: #5ddec2 0px 0px 10px;
 }
 
+.btn-buy{
+    color: white;
+    background-color: #5ddec2;
+    border: #5ddec2 solid;
+}
+
+.btn-buy:hover{
+    border: #5ddec2 solid;
+    background-color: #5ddec2;
+    color: white;
+    box-shadow: #5ddec2 0px 0px 10px;
+}
+
 .btn-login{
     color: white;
     background-color: #5ddec2;

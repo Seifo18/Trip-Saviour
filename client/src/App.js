@@ -53,7 +53,7 @@ import TouristComplaints from "./components/TouristComplaints.js";
 import TourismGovernorChangePassword from "./components/TourismGovernorChangePassword";
 import UpcomingActivities from "./components/viewUpcomingActivities";
 import UpcomingItineraries from "./components/viewUpcomingItenraries";
-import HistoricalPlaces from "./components/viewHistoricalPlace";
+import HistoricalPlaces from "./components/LandingPage/viewHistoricalPlace.js";
 import Itineraries from "./components/itineraries";
 import Itineraries2 from "./components/itinerariesGuest.js";
 import ActivityF from "./components/ActivityF";
@@ -74,6 +74,7 @@ import AdminViewDocuments from "./components/AdminViewDocuments.js";
 import AdminComplaints from "./components/AdminComplaints.js";
 import DocumentViewer from "./components/DocumentsTest.js";
 import TouristHistoricalPlaces from "./components/TouristHistoricalPlaces.js";
+import TouristHistoricalPlaces2 from "./components/Profile/TouristHistoricalPlaces.js";
 import AdminFinalProfile from "./components/AdminFinalProfile.js";
 ///////////////////////////////////////////////////////////////////////////////////////////
 import HistoricalPlacesSearch from "./components/tourismGovernor/getHistoricalPlacesByName";
@@ -107,7 +108,7 @@ import ItinerariesGuest2 from "./components/ItinerariesGuest2.js";
 import ProductAdminSellerPage from "./components/ProductAdminSellerPage.js";
 import AdvertiserDocument from "./components/AdvertiserViewDocument.js";
 import CreatePromoCode from "./components/CreatePromoCode"; // Import the new component
-import ActivityFlaggedDetails from "./components/ActivitiesFlaggedDetails.js"; // Adjust the path as necessary
+import ActivityFlaggedDetails from './components/ActivitiesFlaggedDetails.js'; // Adjust the path as necessary
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 import TouristPurchases from "./components/TouristPurchases";
@@ -118,6 +119,10 @@ import ActivityDetails from "./components/Profile/ActivityDetails.js";
 import ViewItinerariesGuest from "./components/LandingPage/ViewItinerariesGuest.js";
 import ActivityGuestDetails from "./components/LandingPage/ActivityGuestDetails.js";
 import ItineraryGuestDetails from "./components/LandingPage/ItineraryGuestDetails.js";
+import ViewHistoricalPlacesGuest from "./components/LandingPage/ViewHistoricalPlacesGuest.js";
+import ViewHPGuestDetails from "./components/LandingPage/ViewHPGuestDetails.js";
+import TouristHPDetails from "./components/Profile/TouristHPDetails.js";
+import TouristProductDetails from "./components/Profile/TouristProductDetails.js";
 
 import TourGuideProfile from "./components/tourGuide/TourGuideProfile.js";
 import CreatedHistoricalPlacesView from "./components/TourismGovervorProfile.js";
@@ -149,8 +154,9 @@ import SellerQuantitySales from "./components/SellerSalesTable.js";
 import AdminProductPage from "./components/AdminSalesTable.js";
 import TourGuideDocument from "./components/TourGuideDocuments.js";
 import SellerViewDocument from "./components/SellerViewDocument.js";
-import TourGuideFinalProfile from "./components/TourGuideFinalProfile.js";
-import Orders from "./components/TouristOrderr.js";
+import TourGuideFinalProfile from "./components/TourGuideFinalProfile.js"
+
+import Orders from "./components/TouristOrderr.js" ;
 import ItineraryFlagedDetails from "./components/ItineraryFlagedDetails"; // Import the new component
 
 const Navigation = () => {
@@ -322,6 +328,7 @@ const App = () => {
           element={<TouristChangePassword />}
         />
         <Route path="/reset-password" element={<ResetPassword />} />
+
         <Route path="/tourist-itinerary" element={<TouristItinerary />} />
         <Route path="/guest-itinerary" element={<ViewItinerariesGuest />} />
         <Route path="/tourist-profile2" element={<TouristProfile2 />} />
@@ -395,14 +402,22 @@ const App = () => {
         <Route path="/file-complaint" element={<FileComplaint />} />{" "}
         {/* New route for filing complaints */}
         <Route path="/tourist-purchases" element={<TouristPurchases />} />
-        <Route path="/share/activity/:id" element={<ActivityDetail />} />
+        <Route path="/share/activity/:id" element={<ActivityGuestDetails />} />
         <Route path="/activity/:id" element={<ActivityDetails />} />
         <Route
           path="/share/historicalPlace/:id"
-          element={<HistoricalPlaceDetail />}
+          element={<ViewHPGuestDetails />}
         />
-        <Route path="/share/itinerary/:id" element={<ItineraryDetail />} />
+        <Route
+          path="/tourist-products-details/:id"
+          element={<TouristProductDetails />}
+        />
+        <Route path="/share/itinerary/:id" element={<ItineraryGuestDetails />} />
         <Route path="/itinerary/:id" element={<ItineraryDetails />} />
+        <Route path="/viewhistorical-guest" element={<ViewHistoricalPlacesGuest />} />
+        <Route path="/hp-guest-details/:id" element={<ViewHPGuestDetails />} />
+        <Route path="/tourist-hp" element={<TouristHistoricalPlaces2 />} />
+        <Route path="/tourist-hp-details/:id" element={<TouristHPDetails />} />
         <Route
           path="/rate-comment-itineraries-tourguide"
           element={<RateCommentItinerary />}
@@ -445,6 +460,7 @@ const App = () => {
           path="/itinerary-flagged/:id"
           element={<ItineraryFlagedDetails />}
         />{" "}
+       
         <Route
           path="/tour-guide-profile-final"
           element={<TourGuideFinalProfile />}

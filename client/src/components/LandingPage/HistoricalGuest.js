@@ -48,7 +48,7 @@ function HistoricalGuest() {
                     </div>
                 ))}
                 <button className="btn btn-lg btn-more w-25 mx-auto px-4 mt-4" 
-                onClick={() => window.location.href = '/view-historicalPlaces'}>View More</button>
+                onClick={() => window.location.href = '/viewhistorical-guest'}>View More</button>
             
             </div>
         </div>

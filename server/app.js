@@ -1750,7 +1750,7 @@ app.delete("/manageCategory", async (req, res) => {
 });
 
 const filterActivity = async (req, res) => {
-  const { startPrice, endPrice, endDate, category, rating } = req.query;
+  const { startPrice, endPrice, startDate, endDate, category, rating } = req.query;
 
   let filter = {};
 
@@ -1766,16 +1766,21 @@ const filterActivity = async (req, res) => {
     }
   }
 
-  filter.date = {};
-  filter.date.$gte = new Date().setHours(0, 0, 0, 0);
-  if (endDate)
-    filter.date.$lte = new Date(new Date(endDate).setHours(23, 59, 59, 999));
+
+  if (startDate) {
+    filter.date.$gte = new Date(new Date(startDate).setHours(0, 0, 0, 0));
+  }
+  if (endDate) {
+    filter.date = {
+      $lt: endDate,
+    };
+  }
 
   if (category) {
     filter.category = category;
   }
   if (rating) {
-    filter.rating = rating;
+    filter.rating = { $lte: Number(rating) };
   }
 
   try {
@@ -1817,27 +1822,28 @@ const editProductDetailsPrice = async (req, res) => {
 app.put("/editProductDetails/:productId", editProductDetailsPrice);
 
 app.get("/itineraries-filter", async (req, res) => {
-  const { sortBy, budget, date, preferences, language } = req.query;
+  const { sortBy, startPrice, endPrice, endDate, preferences, language } = req.query;
 
   // No need to filter on the server side based on active/booked
   let filter = {};
 
-  if (budget) {
-    filter.price = { $lte: Number(budget) };
+  if (startPrice || endPrice) {
+    filter.price = {};
+    if (startPrice) {
+      console.log(`Filtering with startPrice: ${startPrice}`);
+      filter.price.$gte = Number(startPrice);
+    }
+    if (endPrice) {
+      console.log(`Filtering with endPrice: ${endPrice}`);
+      filter.price.$lte = Number(endPrice);
+    }
   }
 
-  if (date) {
-    const startDate = new Date(date + "T00:00:00.000Z");
-    const endDate = new Date(date + "T23:59:59.999Z");
+  if (endDate) {
 
-    if (isNaN(startDate.getTime())) {
-      return res
-        .status(400)
-        .json({ message: "Invalid date format. Use 'YYYY-MM-DD' format." });
-    }
+    
 
     filter.date_time = {
-      $gte: startDate,
       $lt: endDate,
     };
   }
