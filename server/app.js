@@ -121,10 +121,10 @@ const CategoryModel = require("./models/Category");
 const ComplaintModel = require("./models/Complaint.js");
 const adminModel = require("./models/Admin");
 const tourismGovernerModel = require("./models/TourismGoverner");
-const SellerModel = require('./models/Seller.js');
-const Activity = require("./models/Activity.js"); 
-const AccountDeletionRequest = require ("./models/RequestDelete.js");
-const Tourist = require('./models/Tourist.js');
+const SellerModel = require("./models/Seller.js");
+const Activity = require("./models/Activity.js");
+const AccountDeletionRequest = require("./models/RequestDelete.js");
+const Tourist = require("./models/Tourist.js");
 //const Bookmark = require('./models/Bookmark.js');
 
 /////MAYA's///////////
@@ -186,26 +186,26 @@ const Bookmark = require("./models/Bookmark"); // Import your Bookmark model
 const BookmarkController = require("./controllers/BookmarkController"); // Adjust the path based on your structure
 
 // Route to add a bookmark
-app.post('/api/bookmark/add', BookmarkController.addBookmark);
+app.post("/api/bookmark/add", BookmarkController.addBookmark);
 
 // Route to get all bookmarks for a specific tourist
 app.get("/api/bookmark/tourist/:touristId", BookmarkController.getBookmarks);
 
 // Route to remove a bookmark
-app.delete('/api/bookmark/remove', BookmarkController.removeBookmark);
+app.delete("/api/bookmark/remove", BookmarkController.removeBookmark);
 
-
-
-
-
-const PromoCodeController = require("./controllers/promoCodeController"); 
+const PromoCodeController = require("./controllers/promoCodeController");
 
 // Route to create a promo code
 app.post("/api/promo-code", PromoCodeController.createPromoCode);
-app.post("/api/send-birthday-promo", PromoCodeController.sendBirthdayPromoCodes);
-app.get("/api/promo-codes/:touristId", PromoCodeController.getPromoCodesForTourist);
-
-
+app.post(
+  "/api/send-birthday-promo",
+  PromoCodeController.sendBirthdayPromoCodes
+);
+app.get(
+  "/api/promo-codes/:touristId",
+  PromoCodeController.getPromoCodesForTourist
+);
 
 // ================== Ahmed Routes =========================//
 app.get("/filterHistoricalPlaces", async (req, res) => {
@@ -6003,7 +6003,7 @@ app.put("/tourist/add-delivery-address", async (req, res) => {
   }
 });
 // Route to accept terms and conditions
-app.post("/accept-terms", async (req, res) => {
+app.put("/accept-terms", async (req, res) => {
   try {
     const { username } = req.body;
 

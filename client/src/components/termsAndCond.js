@@ -14,6 +14,8 @@ const TermsAndConditions = () => {
           username: user.username,
         });
 
+        console.log("test");
+
         if (response.status === 200) {
           // Update local storage to prevent future redirection
           user.termsAndConditions = true;
