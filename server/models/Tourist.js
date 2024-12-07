@@ -160,6 +160,17 @@ const TouristSchema = new mongoose.Schema(
   { collection: "Tourists" }
 );
 
+// Virtual field to check if today is the tourist's birthday
+TouristSchema.virtual('isBirthday').get(function () {
+  const today = new Date();
+  return (
+      this.date_of_birth &&
+      today.getDate() === this.date_of_birth.getDate() &&
+      today.getMonth() === this.date_of_birth.getMonth()
+  );
+});
+
+
 // Method to check if the tourist is eligible to book (age 18 or older)
 TouristSchema.methods.canBook = function () {
   const age = calculateAge(this.date_of_birth);

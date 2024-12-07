@@ -105,6 +105,11 @@ import ItineraryDetail from "./components/ItineraryDetail";
 import AttendedActivities from "./components/TouristAttendedActivities.js";
 import LoginFinal from "./components/LoginFinal.js";
 import ItinerariesGuest2 from "./components/ItinerariesGuest2.js";
+
+import ViewSavedItineraries from "./components/ViewSavedItineraries";
+import ViewSavedActivities from "./components/ViewSavedActivities";
+
+import MyPromoCodes from "./components/MyPromoCodes"; // Import the component
 import ProductAdminSellerPage from "./components/ProductAdminSellerPage.js";
 import AdvertiserDocument from "./components/AdvertiserViewDocument.js";
 import CreatePromoCode from "./components/CreatePromoCode"; // Import the new component
@@ -469,6 +474,10 @@ const App = () => {
           path="/activity-flagged/:id"
           element={<ActivityFlaggedDetails />}
         />
+
+        <Route path="/viewsaveditineraries" element={<ViewSavedItineraries />} />
+        <Route path="/viewsavedactivities" element={<ViewSavedActivities />} />
+        <Route path="/my-promo-codes" element={<MyPromoCodes />} />
       </Routes>
     </Router>
   );
