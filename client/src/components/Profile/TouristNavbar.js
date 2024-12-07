@@ -1,16 +1,12 @@
 import React from "react";
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from "react-router-dom";
 
 function TouristCustomNavbar({ handleSignup, handleLogin }) {
   const navigate = useNavigate();
 
   return (
     <nav className="container-fluid shadow-sm navbar navbar-expand-lg navbar-light bg-white ">
-      <a
-        className="navbar-brand fs-3"
-        href="/"
-        style={{ color: "#9095A1" }}
-      >
+      <a className="navbar-brand fs-3" href="/" style={{ color: "#9095A1" }}>
         <img alt="Logo" className="logo" />
       </a>
       <button
@@ -30,7 +26,7 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
         className="collapse navbar-collapse justify-content-end" // Align navbar items to the right
         id="navbarNav"
       >
-        <ul className="navbar-nav ms-0" style={{fontSize: '18px'}}>
+        <ul className="navbar-nav ms-0" style={{ fontSize: "18px" }}>
           <li className="nav-item">
             <a
               className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"
@@ -175,6 +171,43 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
             >
               Complaints
             </a>
+          </li>
+          <li className="nav-item dropdown">
+            <a
+              className="nav-link navbar-link dropdown-toggle me-lg-4"
+              href="#"
+              id="navbarDropdownMenuLink"
+              role="button"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+            >
+              Rate
+            </a>
+            <ul
+              className="dropdown-menu"
+              aria-labelledby="navbarDropdownMenuLink"
+            >
+              <li>
+                <a
+                  className="dropdown-item"
+                  style={{ cursor: "pointer" }}
+                  onClick={() =>
+                    navigate("/rate-comment-itineraries-tourguide")
+                  }
+                >
+                  Itineraries & Tour Guides
+                </a>
+              </li>
+              <li>
+                <a
+                  className="dropdown-item"
+                  style={{ cursor: "pointer" }}
+                  onClick={() => navigate("/attended-activites")}
+                >
+                  Activities
+                </a>
+              </li>
+            </ul>
           </li>
         </ul>
         <div className="d-flex ms-auto">
