@@ -5977,36 +5977,37 @@ app.put("/tourist/add-delivery-address", async (req, res) => {
 // Route to accept terms and conditions
 app.post("/accept-terms", async (req, res) => {
   try {
-    const { username, role } = req.body;
+    const { username } = req.body;
 
-    if (!username || !role) {
+    if (!username) {
       return res
         .status(400)
         .json({ message: "Username and role are required." });
     }
 
     // Find the terms and conditions entry for the user
-    let termsEntry = await TermsAndConditions.findOne({ username });
-
-    // If terms entry does not exist, create a new one
-    if (!termsEntry) {
-      termsEntry = new TermsAndConditions({
-        username,
-        role,
-        accepted: true,
-        acceptanceDate: Date.now(),
-      });
+    let user = await SellerModel.findOne({ username });
+    if (user) {
+      user.termsAndConditions = true;
+      await user.save();
+      res.status(200).json({ message: "Terms accepted successfully." });
     } else {
-      // Update the accepted status and date if entry exists
-      termsEntry.accepted = true;
-      termsEntry.acceptanceDate = Date.now();
+      user = await TourGuideModel.findOne({ username });
+      if (user) {
+        user.termsAndConditions = true;
+        await user.save();
+        res.status(200).json({ message: "Terms accepted successfully." });
+      } else {
+        user = await AdvertiserModel.findOne({ username });
+        if (user) {
+          user.termsAndConditions = true;
+          await user.save();
+          res.status(200).json({ message: "Terms accepted successfully." });
+        }
+      }
     }
 
-    // Save the updated or newly created terms entry
-    await termsEntry.save();
-
     // Also update the user's localStorage status
-    res.status(200).json({ message: "Terms accepted successfully." });
   } catch (err) {
     console.error("Error accepting terms:", err);
     res

@@ -1,101 +1,550 @@
-import React from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
 function AdvertiserNavbar() {
   const navigate = useNavigate();
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [messageType, setMessageType] = useState("");
+  const [message, setMessage] = useState("");
+
+  const [errorMessage, setErrorMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState(""); // State for confirming the new password
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmNewPassword, setShowConfirmNewPassword] = useState(false); // State for toggling password visibility
+  const [modalType, setModalType] = useState("");
+  const [modalShow, setModalShow] = useState(false);
+
+  const handleAccountDeletionRequest = async () => {
+    const user = JSON.parse(localStorage.getItem("user")); // Retrieve user data
+    const username = user?.username || "";
+
+    if (!username) {
+      alert("User is not logged in or username is missing.");
+      return;
+    }
+
+    try {
+      const response = await axios.post(
+        "http://localhost:3002/request-account-deletion",
+        {
+          Username: username,
+          status: "pending",
+          requestDate: new Date(),
+        }
+      );
+      alert(response.data.message);
+    } catch (error) {
+      console.error("Error requesting account deletion:", error);
+      alert(
+        "Failed to submit account deletion request. Please try again later."
+      );
+    }
+
+    setShowDeleteModal(false); // Close the modal after action
+  };
+
+  const handleChangePassword = async (e) => {
+    e.preventDefault();
+    if (newPassword !== confirmNewPassword) {
+      setMessage("New password and confirm password do not match.");
+      setMessageType("error");
+      return;
+    }
+
+    const user = JSON.parse(localStorage.getItem("user")); // Get user info
+
+    if (user) {
+      const { username, email } = user;
+      try {
+        const response = await fetch(
+          "http://localhost:3002/advertisers/change-password",
+          {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              username,
+              email,
+              currentPassword,
+              newPassword,
+            }),
+          }
+        );
+
+        const data = await response.json();
+        if (response.ok) {
+          setMessage("Password updated successfully.");
+          setMessageType("success");
+        } else {
+          setMessage(data.message);
+        }
+      } catch (err) {
+        console.error(err);
+        setMessage("An error occurred while updating the password.");
+      }
+    }
+  };
 
   return (
-    <nav className="container-fluid navbar navbar-expand-lg navbar-light bg-white mb-5">
-      <a
-        className="navbar-brand ms- fs-3"
-        href="/"
-        style={{ color: "#9095A1" }}
-      >
-        <img alt="Logo" className="logo" />
-      </a>
-      <button
-        className="navbar-toggler me-3"
-        type="button"
-        data-bs-toggle="collapse"
-        data-bs-target="#navbarNav"
-        aria-controls="navbarNav"
-        aria-expanded="false"
-        aria-label="Toggle navigation"
-      >
-        <span className="navbar-toggler-icon"></span>
-      </button>
-      <div
-        className="collapse navbar-collapse ms-1 mb-lg-0 mb-4 mt-lg-0 mt-4"
-        id="navbarNav"
-      >
-        <ul className="navbar-nav fs-5 ms-0">
-          <li className="nav-item">
-            <a className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3" style={{color: '#9095A1'}}>Home</a>
-          </li>
-          <li className="nav-item dropdown">
-            <a
-              className="nav-link dropdown-toggle me-lg-4"
-              style={{color: '#9095A1'}}
-              href="#"
-              id="navbarDropdownMenuLink"
-              role="button"
-              data-bs-toggle="dropdown"
-              aria-expanded="false"
-            >
-              Activity
-            </a>
-            <ul
-              className="dropdown-menu"
-              aria-labelledby="navbarDropdownMenuLink"
-            >
-              <li>
-                <a className="dropdown-item" style={{ cursor: "pointer" }}  onClick={() => navigate("/activities-view")}>
-                  My Activities
-                </a>
-              </li>
-              <li>
-                <button className="dropdown-item" style={{ cursor: "pointer" }} onClick={() => navigate("/advertiser-create-activity")}>
-                  Create Activity
-                </button>
-              </li>
-            </ul>
-          </li>
+    <>
+      <nav className="container-fluid navbar navbar-expand-lg navbar-light bg-white mb-5">
+        <a
+          className="navbar-brand ms- fs-3"
+          href="/"
+          style={{ color: "#9095A1" }}
+        >
+          <img alt="Logo" className="logo" />
+        </a>
+        <button
+          className="navbar-toggler me-3"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span className="navbar-toggler-icon"></span>
+        </button>
+        <div
+          className="collapse navbar-collapse ms-1 mb-lg-0 mb-4 mt-lg-0 mt-4"
+          id="navbarNav"
+        >
+          <ul className="navbar-nav fs-5 ms-0">
+            <li className="nav-item">
+              <a
+                className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"
+                style={{ color: "#9095A1" }}
+              >
+                Home
+              </a>
+            </li>
+            <li className="nav-item dropdown">
+              <a
+                className="nav-link dropdown-toggle me-lg-4"
+                style={{ color: "#9095A1" }}
+                href="#"
+                id="navbarDropdownMenuLink"
+                role="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                Activity
+              </a>
+              <ul
+                className="dropdown-menu"
+                aria-labelledby="navbarDropdownMenuLink"
+              >
+                <li>
+                  <a
+                    className="dropdown-item"
+                    style={{ cursor: "pointer" }}
+                    onClick={() => navigate("/activities-view")}
+                  >
+                    My Activities
+                  </a>
+                </li>
+                <li>
+                  <button
+                    className="dropdown-item"
+                    style={{ cursor: "pointer" }}
+                    onClick={() => navigate("/advertiser-create-activity")}
+                  >
+                    Create Activity
+                  </button>
+                </li>
+              </ul>
+            </li>
           </ul>
-        <div className="d-flex ms-auto">
-          <li className="nav-item dropdown">
-            <img
-              src="https://via.placeholder.com/40"
-              alt="Profile"
-              className="rounded-circle dropdown-toggle me-lg-3"
-              style={{ cursor: "pointer" }}
-              id="profileDropdown"
-              data-bs-toggle="dropdown"
-              aria-expanded="false"
-            />
-            <ul
-              className="dropdown-menu dropdown-menu-end me-2"
-              aria-labelledby="navbarDropdownMenuLink"
-            >
-              <li>
-                <a className="dropdown-item" onClick={() => navigate("/advertiser-finalprofile")}>
-                  View Profile
-                </a>
-              </li>
-              <li>
-                <a className="dropdown-item" href="#" onClick={() => navigate("/wishlist")}>
-                  Change Password
-                </a>
-              </li>
-              <li>
-                <a className="dropdown-item" onClick={() => navigate("/delete-reqs")} style={{ color: "red" }} >
-                  Delete account
-                </a>
-              </li>
-            </ul>
-          </li>
+          <div className="d-flex ms-auto">
+            <li className="nav-item dropdown">
+              <img
+                src="https://via.placeholder.com/40"
+                alt="Profile"
+                className="rounded-circle dropdown-toggle me-lg-3"
+                style={{ cursor: "pointer" }}
+                id="profileDropdown"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              />
+              <ul
+                className="dropdown-menu dropdown-menu-end me-2"
+                aria-labelledby="navbarDropdownMenuLink"
+              >
+                <li>
+                  <a
+                    className="dropdown-item"
+                    onClick={() => navigate("/advertiser-finalprofile")}
+                  >
+                    View Profile
+                  </a>
+                </li>
+                <li>
+                  <a
+                    className="dropdown-item"
+                    href="#"
+                    onClick={() => {
+                      setModalShow(true);
+                      setModalType("change-password");
+                    }}
+                  >
+                    Change Password
+                  </a>
+                </li>
+                <li>
+                  <a
+                    className="dropdown-item"
+                    onClick={() => setShowDeleteModal(true)}
+                    style={{ color: "red" }}
+                  >
+                    Delete account
+                  </a>
+                </li>
+              </ul>
+            </li>
+          </div>
         </div>
-      </div>
-    </nav>
+      </nav>
+      {showDeleteModal && (
+        <div
+          className="modal fade show d-flex align-items-center justify-content-center"
+          tabIndex="-1"
+          style={{
+            display: "block",
+            backgroundColor: "rgba(0, 0, 0, 0.5)",
+            zIndex: 1050,
+          }}
+        >
+          <div
+            className="modal-dialog modal-dialog-centered"
+            style={{
+              maxWidth: "30%",
+              width: "80%",
+            }}
+          >
+            <div
+              className="modal-content"
+              style={{
+                borderRadius: "10px",
+                padding: "20px",
+              }}
+            >
+              <div className="modal-header">
+                <h5 className="modal-title">Confirm Account Deletion</h5>
+                <button
+                  type="button"
+                  className="btn-close"
+                  onClick={() => setShowDeleteModal(false)}
+                  aria-label="Close"
+                ></button>
+              </div>
+              <div className="modal-body">
+                <p
+                  style={{
+                    fontSize: "16px",
+                    color: "#333",
+                    marginBottom: "20px",
+                  }}
+                >
+                  Are you sure you want to <strong>permanently delete</strong>{" "}
+                  your account? This action cannot be undone, and all your data
+                  will be lost.
+                </p>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "center", // Center-align the buttons
+                    alignItems: "center",
+                    gap: "10px", // Reduced gap between buttons
+                    marginTop: "20px",
+                  }}
+                >
+                  <button
+                    onClick={() => setShowDeleteModal(false)}
+                    style={{
+                      backgroundColor: "#d3d3d3", // Light gray for Cancel button
+                      color: "#333",
+                      border: "none",
+                      padding: "10px 12px", // Reduced size
+                      borderRadius: "4px",
+                      fontSize: "13px",
+                      width: "100px",
+                    }}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={handleAccountDeletionRequest}
+                    style={{
+                      backgroundColor: "#ff4d4d", // Red color for Delete button
+                      color: "#fff",
+                      border: "none",
+                      padding: "10px 12px", // Reduced size
+                      borderRadius: "4px",
+                      fontSize: "13px",
+                      width: "100px",
+                    }}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {modalShow && (
+        <div
+          className="modal fade show d-flex align-items-center justify-content-center"
+          tabIndex="-1"
+          style={{
+            display: "block",
+            backgroundColor: "rgba(0, 0, 0, 0.5)",
+            zIndex: 1050,
+          }}
+        >
+          <div
+            className="modal-dialog modal-dialog-centered"
+            style={{
+              maxWidth: modalType === "change-password" ? "35%" : "30%",
+              width: "80%",
+            }}
+          >
+            <div
+              className="modal-content"
+              style={{ borderRadius: "10px", padding: "20px" }}
+            >
+              <div className="modal-header">
+                <h5 className="modal-title">
+                  {modalType === "admin" && "Add New Admin"}
+                  {modalType === "governor" && "Add Tourism Governor"}
+                  {modalType === "change-password" && "Change Password"}
+                </h5>
+                <button
+                  type="button"
+                  className="btn-close"
+                  onClick={() => setModalShow(false)}
+                  aria-label="Close"
+                ></button>
+              </div>
+              <div className="modal-body">
+                {errorMessage && (
+                  <div className="alert alert-danger" role="alert">
+                    {errorMessage}
+                  </div>
+                )}
+                {successMessage && (
+                  <div className="alert alert-success" role="alert">
+                    {successMessage}
+                  </div>
+                )}
+
+                {modalType === "change-password" && (
+                  <form
+                    onSubmit={handleChangePassword}
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "15px",
+                    }}
+                  >
+                    <div
+                      className="form-group"
+                      style={{ position: "relative" }}
+                    >
+                      <label htmlFor="currentPassword">Current Password</label>
+                      <input
+                        type={showCurrentPassword ? "text" : "password"}
+                        className="form-control"
+                        id="currentPassword"
+                        placeholder="Enter current password"
+                        value={currentPassword}
+                        onChange={(e) => setCurrentPassword(e.target.value)}
+                        required
+                        style={{
+                          padding: "10px 40px 10px 10px", // Add right padding for the icon
+                          borderRadius: "5px",
+                          border: "1px dashed #ccc",
+                        }}
+                      />
+                      <span
+                        role="button"
+                        onClick={() =>
+                          setShowCurrentPassword(!showCurrentPassword)
+                        }
+                        style={{
+                          position: "absolute",
+                          top: "50%",
+                          right: "10px", // Position it inside the input
+                          // transform: 'translateY(-50%)',
+                          cursor: "pointer",
+                          color: "#5ddec2",
+                        }}
+                      >
+                        {showCurrentPassword ? "👁️" : "🙈"}
+                      </span>
+                    </div>
+
+                    <div
+                      className="form-group"
+                      style={{ position: "relative" }}
+                    >
+                      <label htmlFor="newPassword">New Password</label>
+                      <input
+                        type={showNewPassword ? "text" : "password"}
+                        className="form-control"
+                        id="newPassword"
+                        placeholder="Enter new password"
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        required
+                        style={{
+                          padding: "10px 40px 10px 10px", // Add right padding for the icon
+                          borderRadius: "5px",
+                          border: "1px dashed #ccc",
+                        }}
+                      />
+                      <span
+                        role="button"
+                        onClick={() => setShowNewPassword(!showNewPassword)}
+                        style={{
+                          position: "absolute",
+                          top: "50%",
+                          right: "10px", // Position it inside the input
+                          //transform: 'translateY(-50%)',
+                          cursor: "pointer",
+                          color: "#5ddec2",
+                        }}
+                      >
+                        {showNewPassword ? "👁️" : "🙈"}
+                      </span>
+                    </div>
+
+                    <div
+                      className="form-group"
+                      style={{ position: "relative" }}
+                    >
+                      <label htmlFor="confirmNewPassword">
+                        Confirm New Password
+                      </label>
+                      <input
+                        type={showConfirmNewPassword ? "text" : "password"}
+                        className="form-control"
+                        id="confirmNewPassword"
+                        placeholder="Confirm new password"
+                        value={confirmNewPassword}
+                        onChange={(e) => setConfirmNewPassword(e.target.value)}
+                        required
+                        style={{
+                          padding: "10px 40px 10px 10px", // Add right padding for the icon
+                          borderRadius: "5px",
+                          border: "1px dashed #ccc",
+                        }}
+                      />
+                      <span
+                        role="button"
+                        onClick={() =>
+                          setShowConfirmNewPassword(!showConfirmNewPassword)
+                        }
+                        style={{
+                          position: "absolute",
+                          top: "50%",
+                          right: "10px", // Position it inside the input
+                          //transform: 'translateY(-0%)',
+                          cursor: "pointer",
+                          color: "#5ddec2",
+                        }}
+                      >
+                        {showConfirmNewPassword ? "👁️" : "🙈"}
+                      </span>
+                    </div>
+                    {/* Message Display */}
+                    {message && (
+                      <div
+                        style={{
+                          color: messageType === "success" ? "green" : "red",
+                          textAlign: "center",
+                          marginTop: "10px",
+                        }}
+                      >
+                        {message}
+                      </div>
+                    )}
+                    <button type="submit" style={styles.submitButton}>
+                      Change Password
+                    </button>
+                  </form>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
+
+const styles = {
+  container: {
+    width: "30vw",
+    height: "auto",
+    margin: "0 auto",
+    padding: "20px",
+    backgroundColor: "#f9f9f988",
+    border: "1px solid #fff",
+    borderRadius: "10px",
+    boxShadow: "0 2px 10px rgba(0,0,0,0.1)",
+    flexDirection: "column",
+    justifyContent: "center",
+    alignItems: "center",
+    position: "absolute",
+    top: "50%",
+    left: "50%",
+    transform: "translate(-50%, -50%)",
+  },
+  header: {
+    textAlign: "center",
+    marginBottom: "15px",
+  },
+  formContainer: {
+    display: "flex",
+    flexDirection: "column",
+  },
+  form: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "15px",
+  },
+  inputGroup: {
+    display: "flex",
+    flexDirection: "column",
+  },
+  input: {
+    padding: "10px",
+    borderRadius: "5px",
+    border: "1px dashed #ccc",
+    width: "100%",
+  },
+  submitButton: {
+    backgroundColor: "#5ddec2",
+    color: "#fff",
+    border: "none",
+    padding: "10px 20px",
+    borderRadius: "5px",
+    marginLeft: "auto", // This moves the button to the right
+  },
+  message: {
+    textAlign: "center",
+    color: "red",
+    marginTop: "15px",
+  },
+};
 export default AdvertiserNavbar;
