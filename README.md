@@ -213,35 +213,30 @@ Airbnb code style is what we attempted to stay consistent  with throughout the e
 # How To Use
 
 1. Open the app in your browser at `http://localhost:3000`.
-2. As a guest: you can view all available/upcoming activities, itineraries and historical places
+2. As a guest: you can Browse available activities, itineraries, and historical places without signing in.
 3. Sign up or log in using username and password to access features .
 4. Update profile details specific to your role
 5. Upload profile pictures, logos, or documents as needed.
-6. Create, read, update, or delete activities with details like date, time, location, price, and category.
-7. Create, Read, Update or Delete an itinerary along with the details including activities, locations to be visited, timeline, duration of each activity, language of tour, price of tour, available dates and times, accesibility, pick up and drop off location.
+6. Add, update, delete activities with details like date, time, location, price, and category.
+7. Manage itineraries with activities, locations, schedules, pricing, language, accessibility, and pickup/drop-off points.
 8. Create, Read, Update or Delete museums and historical places along with it's details like description, pictures, location, opening hours, ticket prices
-9. Create, Read, Update or Delete preference tags
-
-10. Design itineraries including activities, locations, and schedules. Add preferences like language or pickup/drop-off points.
-11. Book tickets for activities or itineraries.
-12. Pay using credit or debit cards, wallet balance, or cash on delivery.
-13. Search for activities, itineraries, museums, or products by name, category, or tags.
-14. Filter based on budget, date, preferences, or ratings.
-15. Earn loyalty points on purchases and redeem them for wallet credit.
-16. Rate and comment on activities, itineraries, and products.
-17. File complaints and track their resolution status.
-18. View and purchase products with options to rate and review them.
-19. Manage cart, wishlist, and delivery addresses.
-20. Admins can accept or reject user registrations, manage activities and itineraries, and handle flagged content.
-21. Add new admins or tourism governors.
-22. View the documents uploaded by tour guides, advertisers oe sellers
-23. Request Account deletion
-24. View sales report containing all your revenue.
-25. View the total number of tourists that used my itinerary or came to my activity 
-26. Book flights, hotels and transportation.
-27. File a complaint
-28. cancel an order.
-29. Save and share your trip plan.
+9. Book flights, hotels and transportation.
+10. Book tickets for activities or itineraries.
+11. Pay using credit or debit cards, wallet balance, or cash on delivery.
+12. Search for activities, itineraries, museums, or products by name, category, or tags.
+13. Filter based on budget, date, preferences, or ratings.
+14. Earn loyalty points on purchases and redeem them for wallet credit.
+15. Rate and comment on activities, itineraries, and products.
+16. File complaints and track their resolution status.
+17. View and purchase products with options to rate and review them.
+18. Manage cart, wishlist, and delivery addresses.
+19. Admins can accept or reject user registrations, manage activities and itineraries, and handle flagged content.
+20. Add new admins or tourism governors.
+21. View the documents uploaded by tour guides, advertisers oe sellers
+22. Request Account deletion
+23. View sales report containing all your revenue.
+24. View the total number of tourists that used my itinerary or came to my activity 
+25. Save and share your trip plan.
 
 ---
 
