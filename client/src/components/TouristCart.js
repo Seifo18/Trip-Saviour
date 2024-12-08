@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import "./Cart.css";
 import { loadStripe } from "@stripe/stripe-js";
 
 const Cart = () => {
+  const navigate = useNavigate();
   const location = useLocation();
   const [cart, setCart] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -266,15 +267,22 @@ const Cart = () => {
                   ) + 5}
                 </div>
               </div>
-              <button
-                className="checkout-btn"
-                onClick={handleCheckoutWithWallet}
-              >
-                CHECKOUT WITH WALLET
-              </button>
-              <button className="checkout-btn" onClick={handleCheckoutWithCard}>
-                CHECKOUT WITH CARD
-              </button>
+            {/* 
+  <button
+    className="checkout-btn"
+    onClick={handleCheckoutWithWallet}
+  >
+    CHECKOUT WITH WALLET
+  </button>
+  <button className="checkout-btn" onClick={handleCheckoutWithCard}>
+    CHECKOUT WITH CARD
+  </button>
+*/}
+<button style={{fontSize:"16px"}}
+    className="checkout-btn"
+    onClick={() => navigate("/checkoutcart")}
+  > CHECKOUT </button>
+
             </div>
           </div>
         </div>

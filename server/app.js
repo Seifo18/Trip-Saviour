@@ -2673,6 +2673,7 @@ app.put("/advertisers/change-password", async (req, res) => {
   }
 });
 
+
 app.put("/tourist/change-password", async (req, res) => {
   try {
     const { username, currentPassword, newPassword } = req.body;
@@ -5797,16 +5798,15 @@ app.get("/touristOrders/:id", async (req, res) => {
     res.status(500).json({ message: "Error fetching orders", error });
   }
 });
-
-app.get("/touristCurrentOrders/:id", async (req, res) => {
+app.get("/touristCurrentOrders/:username", async (req, res) => {
   try {
-    const { id } = req.params;
+    const { username } = req.params;
 
     // Get today's date as a string in the same format as ETA (assuming ISO string)
     const today = new Date().toISOString().split("T")[0];
 
-    // Find the orders where ETA > today for the given tourist ID
-    const orders = await Tourist.findById(id)
+    // Find the tourist by username
+    const tourist = await Tourist.findOne({ username })
       .populate({
         path: "orders.order.product", // Populate product details
         model: "Product",
@@ -5814,8 +5814,12 @@ app.get("/touristCurrentOrders/:id", async (req, res) => {
       .select("orders")
       .exec();
 
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found" });
+    }
+
     // Filter the orders based on ETA
-    const filteredOrders = orders.orders.filter((order) => order.ETA >= today);
+    const filteredOrders = tourist.orders.filter((order) => order.ETA >= today);
 
     filteredOrders.forEach((order) => {
       order.status = "On the way";
@@ -5828,15 +5832,15 @@ app.get("/touristCurrentOrders/:id", async (req, res) => {
   }
 });
 
-app.get("/touristPastOrders/:id", async (req, res) => {
+app.get("/touristPastOrders/:username", async (req, res) => {
   try {
-    const { id } = req.params;
+    const { username } = req.params;
 
     // Get today's date as a string in the same format as ETA (assuming ISO string)
     const today = new Date().toISOString().split("T")[0];
 
-    // Find the orders where ETA > today for the given tourist ID
-    const orders = await Tourist.findById(id)
+    // Find the tourist by username
+    const tourist = await Tourist.findOne({ username })
       .populate({
         path: "orders.order.product", // Populate product details
         model: "Product",
@@ -5844,8 +5848,12 @@ app.get("/touristPastOrders/:id", async (req, res) => {
       .select("orders")
       .exec();
 
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found" });
+    }
+
     // Filter the orders based on ETA
-    const filteredOrders = orders.orders.filter((order) => order.ETA < today);
+    const filteredOrders = tourist.orders.filter((order) => order.ETA < today);
 
     filteredOrders.forEach((order) => {
       order.status = "Arrived";
@@ -5853,18 +5861,19 @@ app.get("/touristPastOrders/:id", async (req, res) => {
 
     res.status(200).json(filteredOrders);
   } catch (error) {
-    console.error("Error fetching current orders:", error);
-    res.status(500).json({ message: "Error fetching current orders", error });
+    console.error("Error fetching past orders:", error);
+    res.status(500).json({ message: "Error fetching past orders", error });
   }
 });
 
-app.get("/touristOrderDetails/:touristId", async (req, res) => {
+app.get("/touristOrderDetails/:username", async (req, res) => {
   try {
-    const { touristId } = req.params; // Extract touristId and orderId from URL params
-    const { orderId } = req.query;
-    // Find the tourist by their ID and ensure the order exists in their orders array
+    const { username } = req.params; // Extract username from URL params
+    const { orderId } = req.query; // Extract orderId from query params
+
+    // Find the tourist by username and ensure the order exists in their orders array
     const tourist = await Tourist.findOne({
-      _id: touristId, // Match the tourist by their ID
+      username, // Match the tourist by their username
       "orders._id": orderId, // Ensure the order exists in their orders array
     })
       .populate({

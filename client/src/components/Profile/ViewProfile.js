@@ -3,16 +3,23 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import "./Tourist.css";
 import TouristNavbar from "./TouristNavbar";
+import defaultProfileImage from "../../images/no-profile-picture-icon.jpeg";
 
-import SideBarTourist from "../Navigation/SideBarTourist";
-import Level1badge from "../../images/Level1.jpeg";
-import Level2badge from "../../images/Level2.jpeg";
-import Level3badge from "../../images/Level3.jpeg";
+import { FaEdit } from "react-icons/fa";
+import { AiOutlineDelete } from "react-icons/ai";
 
+import { FaFacebook, FaInstagram } from "react-icons/fa";
+import { BsPersonSquare } from "react-icons/bs"; // Add this import
+import { Link } from "react-router-dom";
 function ViewProfile() {
-  const [profileData, setProfileData] = useState(null);
-  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  const [profileImage, setProfileImage] = useState(defaultProfileImage);
+  const [loading, setLoading] = useState(true);
+  const [profileData, setProfileData] = useState(null);
+  const [products, setProducts] = useState([]);
+
+  const [editMode2, setEditMode2] = useState(false);
+  const [showTable, setShowTable] = useState(false);
 
   //   const location = useLocation();
   const [message, setMessage] = useState("");
@@ -22,7 +29,10 @@ function ViewProfile() {
   const [isSuccess, setIsSuccess] = React.useState(false);
   const [editMode, setEditMode] = React.useState(false);
   const [formData, setFormData] = useState({});
-
+  const [showImageModal, setShowImageModal] = useState(false);
+  const [showCreateProfileForm, setShowCreateProfileForm] = useState(false);
+  const [error, setError] = useState(""); // For error handling
+  const [showChangePasswordModal, setShowChangePasswordModal] = useState(false); // Modal state
   const [tags, setTags] = useState([]); // Stores all tags from API
   const [filteredTags, setFilteredTags] = useState([]); // Stores filtered tags based on search
   const [selectedTags, setSelectedTags] = useState([]); // Stores selected tags
@@ -74,7 +84,150 @@ function ViewProfile() {
       }
     }
   };
+  const [editedData, setEditedData] = useState({
+    name: '',
+    mobileNumber: '',
+    username: '',
+    email: ''
+  });
+
+  useEffect(() => {
+    const fetchData = async () => {
+        const user = JSON.parse(localStorage.getItem("user"));
+        if (user) {
+            const { username } = user; // Get username from local storage
+            try {
+                const response = await fetch(`http://localhost:3002/tourist/profile/${username}`, {
+                    method: "GET",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to fetch profile data');
+                }
+
+                const data = await response.json();
+                setProfileData(data);
+                setEditedData({
+                    ...data,
+                    mobileNumber: data.mobileNumber || "",
+                    email: data.email || "",
+                    name: data.username || "" ,// Default to empty string if no description,
+                    nationality : data.nationality ,
+                    work_status : data.work_status 
+                  });
+            } catch (err) {
+                console.error(err);
+                setProfileData(null);
+            } finally {
+                setLoading(false);
+            }
+        } else {
+            setLoading(false);
+        }
+    };
+
+    fetchData();
+    }, []);
   
+  const handleEditToggle = () => {
+    setEditMode(!editMode);
+  };
+  
+
+  const handleInputChange = (event) => {
+    const { name, value } = event.target;
+    setEditedData((prevData) => ({
+      ...prevData,
+      [name]: value, // Dynamically update the field based on the name
+    }));
+  };
+  const levelBadge = () => {
+    if (profileData?.level === 1) {
+      return "★";  // 1 star for level 1
+    } else if (profileData?.level === 2) {
+      return "★★"; // 2 stars for level 2
+    } else if (profileData?.level === 3) {
+      return "★★★"; // 3 stars for level 3
+    } else {
+      console.log("No level badge found");
+      return null; // If no level exists, return null
+    }
+  };
+  
+  const handleImageUpload = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setProfileImage(reader.result); // Set the profile image in component state
+        localStorage.setItem(`profileImage_${profileData.username}`, reader.result); // Save it to localStorage for the specific user
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleImageDelete = () => {
+    setProfileImage(defaultProfileImage);
+    const user = JSON.parse(localStorage.getItem("user"));
+    if (user) {
+      const { username } = user;
+      localStorage.removeItem(`sellerProfileImage_${username}`);
+    }
+  };
+
+
+ 
+
+
+  const handleAddInfo = () => {
+    setEditMode2(true); // Make sure edit mode for profile is off
+    setShowCreateProfileForm(true); // Open the profile creation form
+  };
+  const handleSave = async () => {
+    const user = JSON.parse(localStorage.getItem("user"));
+    try {
+        const { username } = user;
+      const response = await fetch(`http://localhost:3002/tourists/${username}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(editedData), // Send updated name and description
+      });
+
+      if (!response.ok) throw new Error("Failed to save profile data");
+
+      setProfileData(editedData); // Update the profile data on success
+      setEditMode2(false); // Turn off edit mode after saving
+    } catch (err) {
+      setError("Error saving profile. Please try again.");
+      console.error(err);
+    }
+  };
+
+  const handleCreateProfileSave = async (newProfileData) => {
+    const user = JSON.parse(localStorage.getItem("user"));
+    try {
+        const { username } = user;
+      const response = await fetch(`http://localhost:3002/tourists/${username}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(newProfileData),
+      });
+      if (!response.ok) throw new Error("Failed to save profile data");
+      setProfileData(newProfileData);
+      setEditMode2(false); // Hide the form after saving
+    } catch (err) {
+      console.error(err);
+      setError("Error saving profile info.");
+    }
+  };
+
   const handleRemove = async (preference) => {
     try {
       // Remove the selected preference from the database
@@ -133,18 +286,7 @@ function ViewProfile() {
     }
   };
 
-  const levelBadge = () => {
-    if (profileData?.level === 1) {
-      return Level1badge;
-    } else if (profileData?.level === 2) {
-      return Level2badge;
-    } else if (profileData?.level === 3) {
-      return Level3badge;
-    } else {
-      return null;
-      console.log("No level badge found");
-    }
-  };
+ 
 
   const handleEditMode = () => {
     setEditMode(true); // Enable edit mode
@@ -231,264 +373,396 @@ function ViewProfile() {
 
   return (
     <div>
-      <TouristNavbar />
-      <div className="container mw-100">
-        <div className="row justify-content-center">
-          <div className="col-md-3 ps-5 mt-5 text-start">
-            {levelBadge() && (
+      <TouristNavbar></TouristNavbar>
+      {!showTable && (
+        <div className="container d-flex justify-content-center" style={{marginTop:"-35px"}}>
+
+          <div className="card p-4">
+            <div className="image d-flex flex-column justify-content-center align-items-center">
+              <button className="btn btn-secondary">
               <img
-                style={{ maxWidth: "80%" }}
-                src={levelBadge()}
-                alt={`Level Badge`}
-              />
-            )}
-            <h2>{profileData.username}</h2>
-            <p className="" style={{ color: "#666" }}>
-              {profileData.email}
-            </p>
-            {editMode ? (
-              <button className="btn btn-edit w-75" onClick={handleUpdate}>
-                Submit changes
+                  src={profileImage}
+                  alt="Profile"
+                  height="100"
+                  width="100"
+                  onClick={() => setShowImageModal(true)}
+                  style={{ borderRadius: "50%" }} // Make image circular
+                />
+
               </button>
-            ) : (
-              <button className="btn btn-edit w-75" onClick={handleEditMode}>
-                Edit profile
-              </button>
-            )}
-          </div>
-          <div className="col-md-3 mt-5">
-            <p className="fw-bold">Contact</p>
-            <div className="d-flex">
-              <svg
-                style={{ marginTop: "4px", color: "#5ddec2" }}
-                xmlns="http://www.w3.org/2000/svg"
-                width="16"
-                height="16"
-                fill="currentColor"
-                class="bi bi-phone"
-                viewBox="0 0 16 16"
-              >
-                <path d="M11 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM5 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z" />
-                <path d="M8 14a1 1 0 1 0 0-2 1 1 0 0 0 0 2" />
-              </svg>
-              {editMode ? (
-                <input
-                  type="text"
-                  name="mobileNumber"
-                  value={formData.mobileNumber || ""}
-                  className="form-control"
-                  onChange={handleChange}
-                />
-              ) : (
-                <p className="ms-2"> {profileData.mobileNumber}</p>
-              )}
-            </div>
-            <div className="d-flex">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                style={{ marginTop: "4px", color: "#5ddec2" }}
-                width="16"
-                height="16"
-                fill="currentColor"
-                class="bi bi-envelope-at"
-                viewBox="0 0 16 16"
-              >
-                <path d="M2 2a2 2 0 0 0-2 2v8.01A2 2 0 0 0 2 14h5.5a.5.5 0 0 0 0-1H2a1 1 0 0 1-.966-.741l5.64-3.471L8 9.583l7-4.2V8.5a.5.5 0 0 0 1 0V4a2 2 0 0 0-2-2zm3.708 6.208L1 11.105V5.383zM1 4.217V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v.217l-7 4.2z" />
-                <path d="M14.247 14.269c1.01 0 1.587-.857 1.587-2.025v-.21C15.834 10.43 14.64 9 12.52 9h-.035C10.42 9 9 10.36 9 12.432v.214C9 14.82 10.438 16 12.358 16h.044c.594 0 1.018-.074 1.237-.175v-.73c-.245.11-.673.18-1.18.18h-.044c-1.334 0-2.571-.788-2.571-2.655v-.157c0-1.657 1.058-2.724 2.64-2.724h.04c1.535 0 2.484 1.05 2.484 2.326v.118c0 .975-.324 1.39-.639 1.39-.232 0-.41-.148-.41-.42v-2.19h-.906v.569h-.03c-.084-.298-.368-.63-.954-.63-.778 0-1.259.555-1.259 1.4v.528c0 .892.49 1.434 1.26 1.434.471 0 .896-.227 1.014-.643h.043c.118.42.617.648 1.12.648m-2.453-1.588v-.227c0-.546.227-.791.573-.791.297 0 .572.192.572.708v.367c0 .573-.253.744-.564.744-.354 0-.581-.215-.581-.8Z" />
-              </svg>
-              {editMode ? (
-                <input
-                  type="text"
-                  name="email"
-                  value={formData.email || ""}
-                  className="form-control"
-                  onChange={handleChange}
-                />
-              ) : (
-                <p className="ms-2"> {profileData.email}</p>
-              )}
-            </div>
-          </div>
-          <div className="col-md-3 mt-5">
-            <p className="fw-bold">Personal info</p>
-            <div className="d-flex">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                style={{ marginTop: "4px", color: "#5ddec2" }}
-                width="16"
-                height="16"
-                fill="currentColor"
-                class="bi bi-flag"
-                viewBox="0 0 16 16"
-              >
-                <path d="M14.778.085A.5.5 0 0 1 15 .5V8a.5.5 0 0 1-.314.464L14.5 8l.186.464-.003.001-.006.003-.023.009a12 12 0 0 1-.397.15c-.264.095-.631.223-1.047.35-.816.252-1.879.523-2.71.523-.847 0-1.548-.28-2.158-.525l-.028-.01C7.68 8.71 7.14 8.5 6.5 8.5c-.7 0-1.638.23-2.437.477A20 20 0 0 0 3 9.342V15.5a.5.5 0 0 1-1 0V.5a.5.5 0 0 1 1 0v.282c.226-.079.496-.17.79-.26C4.606.272 5.67 0 6.5 0c.84 0 1.524.277 2.121.519l.043.018C9.286.788 9.828 1 10.5 1c.7 0 1.638-.23 2.437-.477a20 20 0 0 0 1.349-.476l.019-.007.004-.002h.001M14 1.221c-.22.078-.48.167-.766.255-.81.252-1.872.523-2.734.523-.886 0-1.592-.286-2.203-.534l-.008-.003C7.662 1.21 7.139 1 6.5 1c-.669 0-1.606.229-2.415.478A21 21 0 0 0 3 1.845v6.433c.22-.078.48-.167.766-.255C4.576 7.77 5.638 7.5 6.5 7.5c.847 0 1.548.28 2.158.525l.028.01C9.32 8.29 9.86 8.5 10.5 8.5c.668 0 1.606-.229 2.415-.478A21 21 0 0 0 14 7.655V1.222z" />
-              </svg>
-              {editMode ? (
-                <input
-                  type="text"
-                  name="nationality"
-                  value={formData.nationality || ""}
-                  className="form-control"
-                  onChange={handleChange}
-                />
-              ) : (
-                <p className="ms-2"> {profileData.nationality}</p>
-              )}
-            </div>
-            <div className="d-flex">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                style={{ marginTop: "4px", color: "#5ddec2" }}
-                width="16"
-                height="16"
-                fill="currentColor"
-                class="bi bi-calendar-event"
-                viewBox="0 0 16 16"
-              >
-                <path d="M11 6.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5z" />
-                <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z" />
-              </svg>
-              {editMode ? (
-                <input
-                  type="date"
-                  name="date_of_birth"
-                  value={formData.date_of_birth || ""}
-                  className="form-control"
-                  onChange={handleChange}
-                />
-              ) : (
-                <p className="ms-2">
-                  {" "}
-                  {new Date(profileData.date_of_birth).toLocaleDateString(
-                    "en-GB"
+           
+
+              <span className="idd">{profileData?.username}</span>
+              <div className="d-flex flex-row justify-content-center align-items-center gap-2">
+                <span className="idd1">{profileData?.email}</span>
+              </div>
+
+              <div className="d-flex mt-1 ">
+                {/* Removed the Edit Profile button */}
+                <button className="btn1 btn-dark" onClick={handleAddInfo}>
+                  Edit Profile
+                </button>
+              </div>
+              <div className="text mt-3">
+                <span>
+                  {editMode ? (
+                    <textarea
+                      style={{
+                        width: "100%",
+                        padding: "10px",
+                        margin: "10px 0",
+                        borderRadius: "5px",
+                        border: "1px solid #ccc",
+                        alignItems: "left",
+                      }}
+                      name="wallet"
+                      value={editedData.wallet || ""} // Default to empty string if no description
+                     
+                      placeholder="wallet"
+                    />
+                  ) : (
+                    <>Wallet : {profileData?.wallet}</> // Display updated name
                   )}
-                </p>
-              )}
-            </div>
-            <div className="d-flex">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                style={{ marginTop: "4px", color: "#5ddec2" }}
-                width="16"
-                height="16"
-                fill="currentColor"
-                class="bi bi-suitcase-lg"
-                viewBox="0 0 16 16"
-              >
-                <path d="M5 2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2h3.5A1.5 1.5 0 0 1 16 3.5v9a1.5 1.5 0 0 1-1.5 1.5H14a.5.5 0 0 1-1 0H3a.5.5 0 0 1-1 0h-.5A1.5 1.5 0 0 1 0 12.5v-9A1.5 1.5 0 0 1 1.5 2zm1 0h4a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1M1.5 3a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5H3V3zM15 12.5v-9a.5.5 0 0 0-.5-.5H13v10h1.5a.5.5 0 0 0 .5-.5m-3 .5V3H4v10z" />
-              </svg>
-              {editMode ? (
-                <input
-                  type="text"
-                  name="work_status"
-                  value={formData.work_status || ""}
-                  className="form-control"
-                  onChange={handleChange}
-                />
-              ) : (
-                <p className="ms-2"> {profileData.work_status}</p>
-              )}
-            </div>
-          </div>
-          <div className="col-md-3 mt-5">
-            <p className="fw-bold">Wallet</p>
-            <div className="d-flex">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                style={{ marginTop: "4px", color: "#5ddec2" }}
-                width="16"
-                height="16"
-                fill="currentColor"
-                class="bi bi-wallet"
-                viewBox="0 0 16 16"
-              >
-                <path d="M0 3a2 2 0 0 1 2-2h13.5a.5.5 0 0 1 0 1H15v2a1 1 0 0 1 1 1v8.5a1.5 1.5 0 0 1-1.5 1.5h-12A2.5 2.5 0 0 1 0 12.5zm1 1.732V12.5A1.5 1.5 0 0 0 2.5 14h12a.5.5 0 0 0 .5-.5V5H2a2 2 0 0 1-1-.268M1 3a1 1 0 0 0 1 1h12V2H2a1 1 0 0 0-1 1" />
-              </svg>
-              <p className="ms-2"> {profileData.wallet}</p>
+                </span>
+              </div>
+
+              <div className="text mt-3">
+                <span>
+                  {editMode ? (
+                    <textarea
+                      style={{
+                        width: "100%",
+                        padding: "10px",
+                        margin: "10px 0",
+                        borderRadius: "5px",
+                        border: "1px solid #ccc",
+                        alignItems: "left",
+                      }}
+                      name="loyalityPoints"
+                      value={editedData.loyaltyPoints || ""} // Default to empty string if no description
+                      
+                      placeholder="loyalityPoints"
+                    />
+                  ) : (
+                    <>Loyality Points : {profileData?.loyaltyPoints}</> // Display updated description
+                  )}
+                </span>
+                
+              </div>
+
+              {/* Footer with social media icons */}
+              <div className="social-media-icons">
+                <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer">
+                  <FaFacebook size={24} style={{ marginRight: "10px" ,marginTop:"20px"}} />
+                </a>
+                <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer">
+                  <FaInstagram size={24}  style={{marginTop:"20px"}}  />
+                </a>
+              </div>
             </div>
 
-            <div className="d-flex">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                style={{ marginTop: "4px", color: "#5ddec2" }}
-                width="16"
-                height="16"
-                fill="currentColor"
-                class="bi bi-coin"
-                viewBox="0 0 16 16"
-              >
-                <path d="M5.5 9.511c.076.954.83 1.697 2.182 1.785V12h.6v-.709c1.4-.098 2.218-.846 2.218-1.932 0-.987-.626-1.496-1.745-1.76l-.473-.112V5.57c.6.068.982.396 1.074.85h1.052c-.076-.919-.864-1.638-2.126-1.716V4h-.6v.719c-1.195.117-2.01.836-2.01 1.853 0 .9.606 1.472 1.613 1.707l.397.098v2.034c-.615-.093-1.022-.43-1.114-.9zm2.177-2.166c-.59-.137-.91-.416-.91-.836 0-.47.345-.822.915-.925v1.76h-.005zm.692 1.193c.717.166 1.048.435 1.048.91 0 .542-.412.914-1.135.982V8.518z" />
-                <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16" />
-                <path d="M8 13.5a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11m0 .5A6 6 0 1 0 8 2a6 6 0 0 0 0 12" />
-              </svg>
-              <p className="ms-2"> {profileData.loyaltyPoints} Points</p>
-            </div>
-            <div className="d-flex">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                style={{ marginTop: "4px", color: "#5ddec2" }}
-                width="16"
-                height="16"
-                fill="currentColor"
-                class="bi bi-dice-2"
-                viewBox="0 0 16 16"
-              >
-                <path d="M13 1a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zM3 0a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V3a3 3 0 0 0-3-3z" />
-                <path d="M5.5 4a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m8 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0" />
-              </svg>
-              <p className="ms-2">Level {profileData.level}</p>
-            </div>
-            <button className="btn btn-edit w-50" onClick={handleRedeemPoints}>
-              Redeem Points
-            </button>
-            {message && (
-              <p
-                className="mt-2"
-                style={{ color: isSuccess ? "green" : "black" }}
-              >
-                {message}
-              </p>
-            )}
           </div>
-        </div>
-        <div className="col-12 mt-5 w-100">
-          <div className="select-preferences-container w-50 ps-5" style={{marginTop: "-250px", marginRight: "250px"}}>
-            <p className="fs-3">Select My Preferences</p>
-            <div className="search-bar">
-              <input
-                type="text"
-                placeholder="Search preferences..."
-                value={searchTerm}
-                onChange={handleSearch}
-              />
-            </div>
-            <div className="selected-preferences">
-              {selectedPreferences.map((preference) => (
-                <div key={preference} className="selected-item px-2">
-                  {preference}
-                  <div class="close-pref" onClick={() => handleRemove(preference)}>
-         	<div class="line one"></div>
-         	<div class="line two"></div>
-        </div>
+
+
+          {/* Create Profile Form */}
+          {editMode2 ? (
+            <div className="card p-4 ms-3" style={{ width: "400px" }}>
+              <h2>Create Profile</h2>
+              {error && <div className="alert alert-danger">{error}</div>}
+              <form>
+
+                {/* Email Field */}
+                <div className="mb-3">
+                  <label htmlFor="email" className="form-label custom-label" style={{ color: "#5ddec2" }}>Email</label>
+                  <input
+                    type="email"
+                    className="form-control custom-input"
+                    id="email"
+                    name="email"
+                    value={editedData.email || ""}
+                    onChange={handleInputChange}
+                    required
+                    readOnly={!editMode2}  // Set readOnly based on editMode2
+                  />
                 </div>
-              ))}
-            </div>
-            <div className="preferences-list mt-2">
-              {filteredPreferences.map((preference) => (
-                <div
-                  key={preference}
-                  className="preference-item"
-                  onClick={() => handleSelect(preference)}
-                >
-                  {preference}
+                
+                {/* Description Field */}
+                <div className="mb-3">
+                      
+                  <label htmlFor="mobileNumber" className="form-label custom-label" style={{ color: "#5ddec2" }}>Phone</label>
+                  <input
+                    type="text"
+                    className="form-control custom-input"
+                    id="mobileNumber"
+                    name="mobileNumber"
+                    value={editedData.mobileNumber || ""}
+                    onChange={handleInputChange}
+                    required
+                    readOnly={!editMode2}  // Set readOnly based on editMode2
+                  />
                 </div>
-              ))}
+                <div className="mb-3">
+  <label htmlFor="date_of_birth" className="form-label custom-label" style={{ color: "#5ddec2" }}>Date Of Birth</label>
+  <input
+    type="date"
+    className="form-control custom-input"
+    id="date_of_birth"
+    name="date_of_birth"
+    value={editedData.date_of_birth || ""}
+    onChange={handleInputChange}
+    required
+    readOnly={!editMode2} // Set readOnly based on editMode2
+  />
+</div>
+
+
+                <div className="mb-3">
+                  <label htmlFor="nationality" className="form-label custom-label" style={{ color: "#5ddec2" }}>Nationality</label>
+                  <input
+                    type="text"
+                    className="form-control custom-input"
+                    id="nationality"
+                    name="nationality"
+                    value={editedData.nationality || ""}
+                    onChange={handleInputChange}
+                    required
+                    readOnly={!editMode2}  // Set readOnly based on editMode2
+                  />
+                </div>
+                <div className="mb-3">
+                  <label htmlFor="work_status" className="form-label custom-label" style={{ color: "#5ddec2" }}>Work Status</label>
+                  <input
+                    type="text"
+                    className="form-control custom-input"
+                    id="work_status"
+                    name="work_status"
+                    value={editedData.work_status || ""}
+                    onChange={handleInputChange}
+                    required
+                    readOnly={!editMode2}  // Set readOnly based on editMode2
+                  />
+                </div>
+
+
+
+
+                {/* Save Profile Button */}
+                <div style={{ display: 'flex', justifyContent: 'center' }}>
+                  <button
+                    type="button"
+                    className="btn1"
+                    onClick={() => handleCreateProfileSave(editedData)}
+                    disabled={!editMode2}
+                  >
+                    Save Profile
+                  </button>
+                </div>
+              </form>
             </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+          ) : (
+            <div className="card p-4 ms-3" style={{ width: "400px" }}>
+              <h2 className="mb-4">Profile</h2>
+
+
+
+              {/* Email Field (Read-Only) */}
+              <div className="mb-3">
+                <label htmlFor="email" className="form-label custom-label " style={{ color: "#5ddec2" }}>Email</label>
+                <p>
+                  {editedData.email || ""}
+                </p>
+
+              </div>
+              {/* Name Field (Read-Only) */}
+              
+
+              {/* Description Field (Read-Only) */}
+              <div className="mb-3">
+                <label htmlFor="phone" className="form-label custom-label" style={{ color: "#5ddec2" }}>Phone</label>
+                <p >
+                    {editedData.mobileNumber || ""}
+                </p>
+              </div>
+              <div className="mb-3">
+  <label htmlFor="date_of_birth" className="form-label custom-label" style={{ color: "#5ddec2" }}>Date Of Birth</label>
+  <p>
+    {editedData.date_of_birth 
+      ? new Date(editedData.date_of_birth).toLocaleDateString('en-GB')  // Format the date in DD/MM/YYYY
+      : ""}
+  </p>
+</div>
+
+
+              <div className="mb-3">
+                <label htmlFor="nationality" className="form-label custom-label" style={{ color: "#5ddec2" }}>Nationality</label>
+                <p >
+                    {editedData.nationality || ""}
+                </p>
+              </div>
+
+              <div className="mb-3">
+                <label htmlFor="work_status" className="form-label custom-label" style={{ color: "#5ddec2" }}>Work Status</label>
+                <p >
+                    {editedData.work_status || ""}
+                </p>
+              </div>
+              { (
+ <div 
+ style={{
+   position: 'absolute',
+   top: '15px',
+   right: '15px',
+   fontSize: '28px', // Adjust the size of the stars
+   color: '#FFB300', // Darker yellow color
+ }}
+>
+ {profileData?.level === 1 && "★"}  {/* One star for level 1 */}
+ {profileData?.level === 2 && "★★"} {/* Two stars for level 2 */}
+ {profileData?.level === 3 && "★★★"} {/* Three stars for level 3 */}
+</div>
+
+
+)}
+            </div>
+          )}
+
+
+
+
+
+          <style>
+            {`
+          * * {
+    margin: 0;
+    padding: 0
+}
+     /* Resize Navbar Font */
+          .navbar-nav .nav-link {
+            font-size: 14px; /* Change this to adjust font size */
+          }
+
+          .navbar-brand {
+            font-size: 20px; /* Change this to adjust the brand font size */
+          }
+
+body {
+    background-color: #ffffff
+}
+    .social-media-icons {
+  display: flex;  /* Align icons in a row */
+  justify-content: center;  /* Center the icons horizontally */
+  gap: 2px;  /* Add some spacing between the icons */
+  margin-top: -2px;  /* Push the icons to the bottom */
+  padding-top: 20px;  /* Add some spacing from the top if necessary */
 }
 
+
+.card {
+    width: 350px;
+    background-color: #fcfcfc;
+    border: none;
+    cursor: pointer;
+    transition: all 0.5s;
+    margin-top: 70px;
+}
+
+.image img {
+    transition: all 0.5s
+}
+
+.card:hover .image img {
+    transform: scale(1.5)
+}
+
+.btn {
+    height: 140px;
+    width: 140px;
+    border-radius: 50%
+}
+
+.name {
+    font-size: 22px;
+    font-weight: bold
+}
+
+.idd {
+    font-size: 16px;
+    font-weight: 600;
+    margin-top:10px;
+}
+
+.idd1 {
+    font-size: 12px
+}
+
+.number {
+    font-size: 22px;
+    font-weight: bold
+}
+
+.follow {
+    font-size: 12px;
+    font-weight: 500;
+    color: #444444
+}
+
+.btn1 {
+    height: 40px;
+    width: 200px;
+    border: none;
+    background-color: #5ddec2;
+    color: #000;
+    font-size: 15px;
+    margin-top:5px;
+}
+
+.text span {
+    font-size: 13px;
+    color: #545454;
+    font-weight: 500
+}
+
+.icons i {
+    font-size: 19px
+}
+
+hr .new1 {
+    border: 1px solid
+}
+
+.join {
+    font-size: 14px;
+    color: #a0a0a0;
+    font-weight: bold
+}
+
+.date {
+    background-color: #ccc
+}
+            .custom-input {
+  color: black; /* Text color */
+  border: 2px solid #5ddec2; /* Border color */
+  border-radius: 5px; /* Optional: for rounded corners */
+  padding: 10px; /* Optional: for padding inside the input */
+}
+
+.custom-input:focus {
+  border-color: #5ddec2; /* Border color stays the same on focus */
+  outline: none; /* Remove the default focus outline */
+}
+
+          .btn1:hover {
+            
+    background-color: #5ddec2;
+    color: white;
+    box-shadow: #5ddec2 0px 0px 10px;
+          }
+        `}
+          </style>
+        </div>
+      )}
+    </div>
+
+  );
+};
 export default ViewProfile;

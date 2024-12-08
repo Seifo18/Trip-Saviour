@@ -12,6 +12,7 @@ import {
 import SideBarTourist from "./components/Navigation/SideBarTourist.js";
 import Login from "./components/Login";
 import Loginalt from "./components/LandingPage/Login-alt.js";
+import CheckOutCart from "./components/CheckOutPage.js";
 import Profile from "./components/Profile";
 import CreateProfile from "./components/CreateProfile";
 import ProfileCreationSuccess from "./components/ProfileCreationSuccess";
@@ -432,6 +433,7 @@ const App = () => {
         <Route path="/book-transportation" element={<BookTransportation />} />
         <Route path="/attended-activites" element={<AttendedActivities />} />
         <Route path="/login-final" element={<LoginFinal />} />
+        <Route path="/checkoutcart" element={<CheckOutCart />} />
         <Route
           path="/seller-productsales-table"
           element={<SellerQuantitySales />}
