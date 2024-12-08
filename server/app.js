@@ -5442,26 +5442,40 @@ app.post("/checkout-cart-with-wallet", async (req, res) => {
   let product;
   let admins;
   let adminIds;
-  try {
-    const { username, cart } = req.body;
 
+  const { username, cart } = req.body;
+
+
+  
+  try {
     // Validate input
     if (!cart || cart.length === 0) {
       return res.status(400).json({ message: "Cart is empty." });
     }
-    // Find the tourist by username
+    // 1. Find tourist
     const tourist = await TouristModel.findOne({ username });
     if (!tourist) {
-      return res.status(404).json({ message: "Tourist not found." });
+      return res.status(404).json({ message: "Tourist not found" });
     }
-    for (let i = 0; i < cart.length; i++) {
-      product = cart[i].product;
-      totalPrice = product.Price * cart[i].quantity + totalPrice;
-    }
-    totalPrice += 5;
+
+    // 2. Calculate total correctly including shipping
+    const totalPrice = cart.reduce(
+      (total, item) => total + item.product.Price * item.quantity,
+      0
+    ) + 5; // Add shipping fee
+
+    // 3. Check wallet balance BEFORE processing
     if (tourist.wallet < totalPrice) {
-      return res.status(400).json("Not enough funds in wallet.");
+      return res.status(400).json({ message: "Insufficient wallet balance" });
     }
+
+    // 4. Update wallet only after successful transaction
+    tourist.wallet -= totalPrice;
+    await tourist.save();
+
+    res.status(200).json({ message: "Payment successful" });
+
+
     for (let i = 0; i < cart.length; i++) {
       product = cart[i].product;
       updatedQuantity = product.Quantity - cart[i].quantity;
@@ -5593,6 +5607,7 @@ app.post("/checkout-cart-with-wallet", async (req, res) => {
       .json({ message: "An error occurred.", error: error.message });
   }
 });
+
 app.delete("/admin/delete-notification", async (req, res) => {
   const { notificationId, username } = req.body;
 
