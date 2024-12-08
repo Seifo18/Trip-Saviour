@@ -246,7 +246,7 @@ base-currency (string): The currency code to convert from (e.g. USD)
 }
 ```
 
-For detailed  documentation, visit [Exchange Rate  Docs](https://.exchangerate-.com).
+For detailed  documentation, visit [Exchange Rate  Docs](https://api.exchangerate-api.com).
 
 ---
 ## Testing
