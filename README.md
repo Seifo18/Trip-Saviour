@@ -2,10 +2,9 @@
  <div align="center">
   <h1>Trip Saviour ⛱️⛵🌊</h1>
 </div>
-<div align="center">
- <img src="https://github.com/user-attachments/assets/601c1fd1-2676-453a-8a29-ee3c5b59b865" width="600" height="400">
-</div>
- 
+
+ ![WhatsApp Image 2024-12-09 at 00 22 53_0f113704](https://github.com/user-attachments/assets/7f82cabb-2617-42b9-87ad-c23bf625505f)
+
 
 Introducing our comprehensive travel platform, designed to simplify and enhance your vacation planning experience. Whether you're envisioning a journey through historic landmarks, a relaxing retreat on serene beaches, or fun-filled family adventures, our app brings all the essential tools together to help you create the perfect trip.
 
@@ -81,7 +80,8 @@ Airbnb code style is what we attempted to stay consistent  with throughout the e
 
 1. **Home Page**  
    ![Home Page](example_home_page.png)
-2. **Itinerary View**  
+
+3. **Itinerary View**  
    ![Itinerary](example_itinerary_view.png)
 
 ---
