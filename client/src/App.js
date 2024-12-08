@@ -114,7 +114,7 @@ import MyPromoCodes from "./components/MyPromoCodes"; // Import the component
 import ProductAdminSellerPage from "./components/ProductAdminSellerPage.js";
 import AdvertiserDocument from "./components/AdvertiserViewDocument.js";
 import CreatePromoCode from "./components/CreatePromoCode"; // Import the new component
-import ActivityFlaggedDetails from './components/ActivitiesFlaggedDetails.js'; // Adjust the path as necessary
+import ActivityFlaggedDetails from "./components/ActivitiesFlaggedDetails.js"; // Adjust the path as necessary
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 import TouristPurchases from "./components/TouristPurchases";
@@ -160,10 +160,12 @@ import SellerQuantitySales from "./components/SellerSalesTable.js";
 import AdminProductPage from "./components/AdminSalesTable.js";
 import TourGuideDocument from "./components/TourGuideDocuments.js";
 import SellerViewDocument from "./components/SellerViewDocument.js";
-import TourGuideFinalProfile from "./components/TourGuideFinalProfile.js"
+import TourGuideFinalProfile from "./components/TourGuideFinalProfile.js";
 
-import Orders from "./components/TouristOrderr.js" ;
+import Orders from "./components/TouristOrderr.js";
 import ItineraryFlagedDetails from "./components/ItineraryFlagedDetails"; // Import the new component
+import AdvertiserActivityDetails from "./components/advertiser/AdvertiserActivityDetails.js";
+import ProductTouristRate from "./components/Profile/ProductTouristRate.js";
 
 const Navigation = () => {
   const location = useLocation();
@@ -334,7 +336,6 @@ const App = () => {
           element={<TouristChangePassword />}
         />
         <Route path="/reset-password" element={<ResetPassword />} />
-
         <Route path="/tourist-itinerary" element={<TouristItinerary />} />
         <Route path="/guest-itinerary" element={<ViewItinerariesGuest />} />
         <Route path="/tourist-profile2" element={<TouristProfile2 />} />
@@ -418,9 +419,15 @@ const App = () => {
           path="/tourist-products-details/:id"
           element={<TouristProductDetails />}
         />
-        <Route path="/share/itinerary/:id" element={<ItineraryGuestDetails />} />
+        <Route
+          path="/share/itinerary/:id"
+          element={<ItineraryGuestDetails />}
+        />
         <Route path="/itinerary/:id" element={<ItineraryDetails />} />
-        <Route path="/viewhistorical-guest" element={<ViewHistoricalPlacesGuest />} />
+        <Route
+          path="/viewhistorical-guest"
+          element={<ViewHistoricalPlacesGuest />}
+        />
         <Route path="/hp-guest-details/:id" element={<ViewHPGuestDetails />} />
         <Route path="/tourist-hp" element={<TouristHistoricalPlaces2 />} />
         <Route path="/tourist-hp-details/:id" element={<TouristHPDetails />} />
@@ -468,7 +475,6 @@ const App = () => {
           path="/itinerary-flagged/:id"
           element={<ItineraryFlagedDetails />}
         />{" "}
-       
         <Route
           path="/tour-guide-profile-final"
           element={<TourGuideFinalProfile />}
@@ -477,10 +483,17 @@ const App = () => {
           path="/activity-flagged/:id"
           element={<ActivityFlaggedDetails />}
         />
-
-        <Route path="/viewsaveditineraries" element={<ViewSavedItineraries />} />
+        <Route
+          path="/viewsaveditineraries"
+          element={<ViewSavedItineraries />}
+        />
         <Route path="/viewsavedactivities" element={<ViewSavedActivities />} />
         <Route path="/my-promo-codes" element={<MyPromoCodes />} />
+        <Route
+          path="/advertiser-activity-details/:id"
+          element={<AdvertiserActivityDetails />}
+        />
+        <Route path="/rate-products" element={<ProductTouristRate />} />
       </Routes>
     </Router>
   );

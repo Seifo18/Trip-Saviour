@@ -2673,7 +2673,6 @@ app.put("/advertisers/change-password", async (req, res) => {
   }
 });
 
-
 app.put("/tourist/change-password", async (req, res) => {
   try {
     const { username, currentPassword, newPassword } = req.body;

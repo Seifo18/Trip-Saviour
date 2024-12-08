@@ -7,10 +7,7 @@ const TouristAttendedActivities = () => {
   const location = useLocation();
   const [activities, setActivities] = useState([]);
   const [error, setError] = useState(null);
-  const [selectedRatings, setSelectedRatings] = useState({});
-  const [submittedRatings, setSubmittedRatings] = useState({});
-  const [feedbacks, setFeedbacks] = useState({});
-  const [submittedFeedbacks, setSubmittedFeedbacks] = useState({});
+  const [submitStatuses, setSubmitStatuses] = useState({});
   const [tempRating, setTempRating] = useState({});
   const [tempFeedback, setTempFeedback] = useState({});
 
@@ -36,7 +33,6 @@ const TouristAttendedActivities = () => {
         }));
 
         setActivities(filteredActivities);
-        console.log(activities);
       } catch (error) {
         setError(
           error.response
@@ -60,31 +56,44 @@ const TouristAttendedActivities = () => {
 
   const handleSubmit = async (activityId) => {
     try {
-      // Submit Rating
+      // Validate rating and feedback before submitting
       const rating = tempRating[activityId];
-      if (rating !== undefined) {
-        await axios.post(
-          `http://localhost:3002/tourists/rateActivityAttended/${id}`,
-          { activityId: activityId, rating }
-        );
+      const feedback = tempFeedback[activityId];
+
+      if (rating === undefined || !feedback) {
+        setSubmitStatuses((prev) => ({
+          ...prev,
+          [activityId]: "Error: Please provide both a rating and feedback.",
+        }));
+        return;
       }
 
+      // Submit Rating
+      await axios.post(
+        `http://localhost:3002/tourists/rateActivityAttended/${id}`,
+        { activityId, rating }
+      );
+
       // Submit Feedback
-      const feedback = tempFeedback[activityId];
-      if (feedback) {
-        await axios.post(
-          `http://localhost:3002/tourists/commentActivity/${id}`,
-          { activityId, comment: feedback }
-        );
-      }
+      await axios.post(`http://localhost:3002/tourists/commentActivity/${id}`, {
+        activityId,
+        comment: feedback,
+      });
 
       // Update UI after successful submission
       setTempRating((prev) => ({ ...prev, [activityId]: undefined }));
       setTempFeedback((prev) => ({ ...prev, [activityId]: "" }));
 
-      alert("Rating and feedback submitted successfully!");
+      setSubmitStatuses((prev) => ({
+        ...prev,
+        [activityId]: "Rating and feedback submitted successfully!",
+      }));
     } catch (error) {
       console.error("Error submitting rating/feedback:", error);
+      setSubmitStatuses((prev) => ({
+        ...prev,
+        [activityId]: "Error submitting feedback. Please try again.",
+      }));
     }
   };
 
@@ -94,7 +103,7 @@ const TouristAttendedActivities = () => {
     <>
       <TouristNavbar />
       <div className="container-fluid">
-        {/* Itineraries Section */}
+        {/* Activities Section */}
         <div className="container my-5">
           <div className="row text-center">
             {activities.map((activity, index) => (
@@ -134,7 +143,7 @@ const TouristAttendedActivities = () => {
                   </div>
 
                   <div style={{ flex: 1 }}>
-                    <strong>Rate Itinerary:</strong>
+                    <strong>Rate Activity:</strong>
                     {[1, 2, 3, 4, 5].map((star) => (
                       <span
                         key={star}
@@ -147,7 +156,7 @@ const TouristAttendedActivities = () => {
                             star
                               ? "#ffc107"
                               : "#ddd",
-                          cursor: activity.isRated1 ? "not-allowed" : "pointer",
+                          cursor: activity.isRated ? "not-allowed" : "pointer",
                         }}
                       >
                         ★
@@ -169,7 +178,14 @@ const TouristAttendedActivities = () => {
                     />
                   </div>
 
-                  <div style={{ flex: 1 }}>
+                  <div
+                    className="d-flex flex-column"
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      flex: 1,
+                    }}
+                  >
                     <button
                       onClick={() => handleSubmit(activity._id)}
                       type="submit"
@@ -178,6 +194,22 @@ const TouristAttendedActivities = () => {
                       Submit
                     </button>
                   </div>
+
+                  {/* Display Submit Status */}
+                  {submitStatuses[activity._id] && (
+                    <span
+                      style={{
+                        color: submitStatuses[activity._id].includes("Error")
+                          ? "red"
+                          : "green",
+                        fontSize: "14px",
+                        marginLeft: "10px",
+                        alignSelf: "center",
+                      }}
+                    >
+                      {submitStatuses[activity._id]}
+                    </span>
+                  )}
                 </div>
               </div>
             ))}
@@ -201,91 +233,5 @@ const styles = {
     fontSize: "15px",
   },
 };
-
-{
-  /* <>
-<TouristNavbar />
-<div className="container mt-5">
-  <h2 className="text-center mb-4">Attended Activities</h2>
-  {activities.length > 0 ? (
-    <div className="row">
-      {activities.map((activity) => (
-        <div className="col-md-4 mb-4" key={activity._id}>
-          <div className="card h-100 shadow-sm">
-            <div className="card-header bg-primary text-white">
-              <h5 className="card-title mb-0">{activity.name}</h5>
-            </div>
-            <div className="card-body text-center">
-              <p>
-                <strong>Date:</strong>{" "}
-                {new Date(activity.date).toLocaleDateString()}
-              </p>
-              <p>
-                <strong>Time:</strong> {activity.time}
-              </p>
-              <p>
-                <strong>Location:</strong> {activity.location}
-              </p>
-              <p>
-                <strong>Category:</strong> {activity.category}
-              </p>
-              <p>
-                <strong>Tags:</strong> {activity.tags.join(", ")}
-              </p>
-              <div>
-                <p className="card-text">Rate this activity:</p>
-                {renderStars(
-                  selectedRatings[activity._id] || 0,
-                  activity._id,
-                  true
-                )}
-              </div>
-              {!submittedRatings[activity._id] &&
-                selectedRatings[activity._id] && (
-                  <button
-                    className="btn btn-primary btn-sm mt-2"
-                    onClick={() => handleRatingSubmit(activity._id)}
-                  >
-                    Submit Rating
-                  </button>
-                )}
-              <div className="mt-3">
-                <textarea
-                  rows="3"
-                  className="form-control"
-                  placeholder="Provide feedback..."
-                  value={feedbacks[activity._id] || ""}
-                  onChange={(e) =>
-                    handleFeedbackChange(activity._id, e.target.value)
-                  }
-                  disabled={submittedFeedbacks[activity._id]}
-                  style={{ resize: "none" }}
-                />
-                {!submittedFeedbacks[activity._id] &&
-                  feedbacks[activity._id] && (
-                    <button
-                      className="btn btn-secondary btn-sm mt-2"
-                      onClick={() => handleFeedbackSubmit(activity._id)}
-                    >
-                      Submit Feedback
-                    </button>
-                  )}
-              </div>
-            </div>
-            <div className="card-footer text-muted text-center">
-              Activity ID: {activity._id}
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
-  ) : (
-    <div className="text-center mt-4">
-      <p className="text-muted">No attended activities found.</p>
-    </div>
-  )}
-</div>
-</> */
-}
 
 export default TouristAttendedActivities;

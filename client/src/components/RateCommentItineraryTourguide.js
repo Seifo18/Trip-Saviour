@@ -15,6 +15,8 @@ const RateCommentItinerary = () => {
   const [tempRating1, setTempRating1] = useState({});
   const [tempRating2, setTempRating2] = useState({});
 
+  const [submitStatuses, setSubmitStatuses] = useState([]); // Array to hold status for each itinerary
+
   const fetchData = async () => {
     try {
       const user = JSON.parse(localStorage.getItem("user"));
@@ -118,6 +120,21 @@ const RateCommentItinerary = () => {
 
   const handleClick = async (index) => {
     try {
+      console.log(itineraries[index]);
+      if (
+        !tempRating1[index] ||
+        !tempRating2[index] ||
+        !itineraries[index].comment1 ||
+        !itineraries[index].comment2
+      ) {
+        setSubmitStatuses((prev) => {
+          const updatedStatuses = [...prev];
+          updatedStatuses[index] =
+            "Error: Please provide both a rating and a review.";
+          return updatedStatuses;
+        });
+        return;
+      }
       // Submit rating1
       if (tempRating1[index] !== undefined) {
         await axios.put(
@@ -146,9 +163,20 @@ const RateCommentItinerary = () => {
       // Clear temporary ratings
       setTempRating1((prev) => ({ ...prev, [index]: undefined }));
       setTempRating2((prev) => ({ ...prev, [index]: undefined }));
+
+      setSubmitStatuses((prev) => {
+        const updatedStatuses = [...prev];
+        updatedStatuses[index] = "Submitted successfully!";
+        return updatedStatuses;
+      });
     } catch (error) {
       console.error("Error submitting feedback:", error);
       setError("Could not submit feedback. Please try again.");
+      setSubmitStatuses((prev) => {
+        const updatedStatuses = [...prev];
+        updatedStatuses[index] = "Error Submitting";
+        return updatedStatuses;
+      });
     }
   };
 
@@ -270,14 +298,25 @@ const RateCommentItinerary = () => {
                       value={itinerary.comment2}
                       onChange={(e) => handleCommentChange2(index, e)}
                     />
-                    <button
-                      onClick={() => handleClick(index)}
-                      type="submit"
-                      style={styles.submitButton}
-                    >
-                      Submit
-                    </button>
                   </div>
+                  <button
+                    className="btn btn-primary mt-3 w-100"
+                    onClick={() => handleClick(index)}
+                  >
+                    Submit Feedback
+                  </button>
+
+                  {submitStatuses[index] && (
+                    <div
+                      className={`alert mt-2 ${
+                        submitStatuses[index].startsWith("Error")
+                          ? "alert-danger"
+                          : "alert-success"
+                      }`}
+                    >
+                      {submitStatuses[index]}
+                    </div>
+                  )}
                 </div>
               </div>
             ))}
@@ -287,143 +326,5 @@ const RateCommentItinerary = () => {
     </>
   );
 };
-
-const styles = {
-  submitButton: {
-    padding: "5px 10px",
-    backgroundColor: "#5ddec2",
-    color: "#fff",
-    border: "none",
-    borderRadius: "5px",
-    cursor: "pointer",
-    transition: "background-color 0.3s",
-    marginBottom: "10px",
-    fontSize: "15px",
-  },
-};
-
-{
-  /* <div style={{ padding: "20px", fontFamily: "Arial, sans-serif", maxWidth: "800px", margin: "0 auto" }}>
-            <h2 style={{ textAlign: "center" }}>Your Past Itineraries</h2>
-            {error && <p style={{ color: "red" }}>{error}</p>}
-            {itineraries.length > 0 ? (
-                itineraries.map((itinerary, index) => (
-                    <div
-                        key={index}
-                        style={{
-                            border: "1px solid #ddd",
-                            borderRadius: "8px",
-                            padding: "15px",
-                            marginBottom: "20px",
-                            backgroundColor: "#f9f9f9",
-                            boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
-                        }}
-                    >
-                        <h3>{itinerary.Itinerary_Name}</h3>
-                        <p>
-                            <strong>Date:</strong> {new Date(itinerary.date_time).toLocaleString()}
-                        </p>
-                        <p>
-                            <strong>Tour Guide:</strong> {itinerary.tourGuideName}
-                        </p>
-                        <div style={{ display: "flex", justifyContent: "space-between", gap: "20px" }}>
-                            <div style={{ flex: 1 }}>
-                                <p>
-                                    <strong>Rate Itinerary:</strong>
-                                </p>
-                                {[1, 2, 3, 4, 5].map((star) => (
-                                    <span
-                                        key={star}
-                                        onClick={() => !itinerary.isRated1 && handleRating1(index, star)}
-                                        style={{
-                                            fontSize: "24px",
-                                            color: itinerary.rating1 >= star ? "#ffc107" : "#ddd",
-                                            cursor: itinerary.isRated1 ? "not-allowed" : "pointer",
-                                        }}
-                                    >
-                                        ★
-                                    </span>
-                                ))}
-                                <textarea
-                                    style={{
-                                        width: "100%",
-                                        marginTop: "10px",
-                                        padding: "10px",
-                                        borderRadius: "5px",
-                                        border: "1px solid #ddd",
-                                    }}
-                                    rows="3"
-                                    placeholder="Leave a comment"
-                                    value={itinerary.comment1}
-                                    onChange={(e) => handleCommentChange1(index, e)}
-                                />
-                                <button
-                                    onClick={() => handleSubmitComment1(index)}
-                                    style={{
-                                        marginTop: "10px",
-                                        padding: "10px 20px",
-                                        border: "none",
-                                        borderRadius: "5px",
-                                        backgroundColor: "#007bff",
-                                        color: "#fff",
-                                        cursor: "pointer",
-                                    }}
-                                >
-                                    Submit Comment
-                                </button>
-                            </div>
-                            <div style={{ flex: 1 }}>
-                                <p>
-                                    <strong>Rate Tour Guide {itinerary.tourGuideName}:</strong>
-                                </p>
-                                {[1, 2, 3, 4, 5].map((star) => (
-                                    <span
-                                        key={star}
-                                        onClick={() => !itinerary.isRated2 && handleRating2(index, star)}
-                                        style={{
-                                            fontSize: "24px",
-                                            color: itinerary.rating2 >= star ? "#ffc107" : "#ddd",
-                                            cursor: itinerary.isRated2 ? "not-allowed" : "pointer",
-                                        }}
-                                    >
-                                        ★
-                                    </span>
-                                ))}
-                                <textarea
-                                    style={{
-                                        width: "100%",
-                                        marginTop: "10px",
-                                        padding: "10px",
-                                        borderRadius: "5px",
-                                        border: "1px solid #ddd",
-                                    }}
-                                    rows="3"
-                                    placeholder="Leave a comment"
-                                    value={itinerary.comment2}
-                                    onChange={(e) => handleCommentChange2(index, e)}
-                                />
-                                <button
-                                    onClick={() => handleSubmitComment2(index)}
-                                    style={{
-                                        marginTop: "10px",
-                                        padding: "10px 20px",
-                                        border: "none",
-                                        borderRadius: "5px",
-                                        backgroundColor: "#28a745",
-                                        color: "#fff",
-                                        cursor: "pointer",
-                                    }}
-                                >
-                                    Submit Comment
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                ))
-            ) : (
-                <p>No past itineraries found.</p>
-            )}
-        </div> */
-}
 
 export default RateCommentItinerary;
