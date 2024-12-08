@@ -166,6 +166,9 @@ import Orders from "./components/TouristOrderr.js";
 import ItineraryFlagedDetails from "./components/ItineraryFlagedDetails"; // Import the new component
 import AdvertiserActivityDetails from "./components/advertiser/AdvertiserActivityDetails.js";
 import ProductTouristRate from "./components/Profile/ProductTouristRate.js";
+import AdminSellerProductDetails from './components/AdminSellerproductsdetails';
+import StepByStep from './components/tourist-guest/StepByStep.js' ;
+import SelectPreferences from './components/TouristPrefrences' ;
 
 const Navigation = () => {
   const location = useLocation();
@@ -494,6 +497,22 @@ const App = () => {
           element={<AdvertiserActivityDetails />}
         />
         <Route path="/rate-products" element={<ProductTouristRate />} />
+        <Route
+          path="/admin-seller-product-details/:id"
+          element={<AdminSellerProductDetails />}
+        />
+         <Route
+          path="/step-by-step"
+          element={<StepByStep />}
+        />
+
+        <Route
+          path="/tourist-prefrences"
+          element={<SelectPreferences />}
+        />
+
+
+
       </Routes>
     </Router>
   );

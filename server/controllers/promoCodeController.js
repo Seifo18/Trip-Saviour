@@ -2,7 +2,6 @@ const PromoCode = require("../models/PromoCode");
 const Tourist = require("../models/Tourist");
 const nodemailer = require("nodemailer");
 
-
 // Create a new promo code
 exports.createPromoCode = async (req, res) => {
   try {
@@ -33,7 +32,6 @@ exports.createPromoCode = async (req, res) => {
     res.status(500).json({ message: "Error creating promo code.", error });
   }
 };
-
 
 // New Function: Send Birthday Promo Codes
 exports.sendBirthdayPromoCodes = async (req, res) => {
@@ -86,13 +84,13 @@ const sendPromoCodeEmail = async (email, promoCode, discount) => {
     const transporter = nodemailer.createTransport({
       service: "gmail",
       auth: {
-        user: process.env.EMAIL_USER,  // Replace with your email
+        user: process.env.EMAIL_USER, // Replace with your email
         pass: process.env.EMAIL_PASS, // Replace with your email password or app-specific password
       },
     });
 
     const mailOptions = {
-      from: process.env.EMAIL_USER, 
+      from: process.env.EMAIL_USER,
       to: email,
       subject: "Happy Birthday! Here's Your Promo Code 🎉",
       text: `Happy Birthday! As a special gift, here's a promo code just for you: ${promoCode}. Enjoy a ${discount}% discount on anything on our website!`,

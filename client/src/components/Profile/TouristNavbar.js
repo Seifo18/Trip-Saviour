@@ -1,12 +1,12 @@
-import { useNavigate } from "react-router-dom";
-import React, { useState } from "react";
+import { useNavigate } from 'react-router-dom';
+import React, { useState , useEffect} from "react";
 import axios from "axios";
 
 function TouristCustomNavbar({ handleSignup, handleLogin }) {
-  const [errorMessage, setErrorMessage] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
   const [modalShow, setModalShow] = useState(false);
-  const [modalType, setModalType] = useState(""); // Track modal type (admin or governor)
+  const [modalType, setModalType] = useState(''); // Track modal type (admin or governor)
   const [messageType, setMessageType] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -26,163 +26,386 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
   const [formData, setFormData] = useState({});
   const [alertMessage, setAlertMessage] = useState("");
   const [showAlert, setShowAlert] = useState(false);
-  const handleChangePassword = async (e) => {
-    e.preventDefault();
-    const user = JSON.parse(localStorage.getItem("user")); // Retrieve logged-in user's data
+  const [searchTerm, setSearchTerm] = useState('');
+  const [preferences, setPreferences] = useState([]); // Example preferences
+  const [selectedPreferences, setSelectedPreferences] = useState([]);
+  const [filteredPreferences, setFilteredPreferences] = useState(preferences);
 
-    if (newPassword !== confirmNewPassword) {
-      setMessage("New password and confirmation do not match.");
+  useEffect(() => {
+    const fetchPreferences = async () => {
+      try {
+        const response = await axios.get("http://localhost:3002/AllPreferences");
+        // Assuming the response is an array of objects with a `name` property
+        const preferenceNames = response.data.map((preference) => preference.Name);
+        setPreferences(preferenceNames);
+      } catch (err) {
+        console.error("Error fetching preferences:", err);
+      }
+    };
+
+    fetchPreferences();
+  }, []); 
+
+  
+
+  const fetchTouristPreferences = async () => {
+    try {
+      let username = localStorage.getItem("username");
+      console.log("Raw username from localStorage:", username);
+      
+      // Remove quotes if present
+      username = username.replace(/^"|"$/g, '');
+      console.log("Processed username:", username);
+  
+      // Log the full URL being called
+      console.log("Fetching preferences from:", `/tourist/getPreference?username=${username}`);
+  
+      const response = await axios.get(`http://localhost:3002/tourist/getPreference?username=${username}`);
+      
+      // Log the entire response
+      console.log("Full response:", response);
+      console.log("Response data:", response.data);
+  
+      // Check if preferences exist and set them
+      if (response.data && response.data.preferences) {
+        setSelectedPreferences(response.data.preferences);
+        console.log("Set preferences:", response.data.preferences);
+      } else {
+        console.log("No preferences found");
+        setSelectedPreferences([]); // Ensure it's an empty array if no preferences
+      }
+    } catch (error) {
+      console.error("Full error details:", error);
+      
+      // Log more specific error information
+      if (error.response) {
+        // The request was made and the server responded with a status code
+        console.error("Error response data:", error.response.data);
+        console.error("Error response status:", error.response.status);
+        console.error("Error response headers:", error.response.headers);
+      } else if (error.request) {
+        // The request was made but no response was received
+        console.error("No response received", error.request);
+      } else {
+        // Something happened in setting up the request
+        console.error("Error setting up request:", error.message);
+      }
+    }
+  };
+  
+
+const handleChangePassword = async (e) => {
+  e.preventDefault();
+  const user = JSON.parse(localStorage.getItem("user")); // Retrieve logged-in user's data
+
+  if (newPassword !== confirmNewPassword) {
+    setMessage("New password and confirmation do not match.");
+    return;
+  }
+
+  try {
+    const response = await axios.put("http://localhost:3002/tourist/change-password", {
+      username: user.username,
+      currentPassword,
+      newPassword,
+    });
+
+    // Check response data for success
+    if (response.data.success) {
+      setMessage("Password changed successfully!");
+      setTimeout(() => {
+        navigate("/tourist-profile2"); // Change this to your actual login route
+      }, 2000); // Redirect after 2 seconds
+    } else {
+      setMessage(response.data.message || "Current password is incorrect.");
+    }
+
+  } catch (err) {
+    console.error("Error changing password:", err.response);
+    setMessage(err.response?.data?.message || "An error occurred. Please try again.");
+  }
+};
+
+
+
+const handlePreferencesSubmit = async () => {
+  try {
+    let username = localStorage.getItem("username");
+console.log(username);  // This logs the raw value, which may have extra quotes
+
+// Remove the extra quotes (escaped characters)
+username = username.replace(/^"|"$/g, '');  // Removes leading and trailing quotes if present
+
+console.log(username);  // Should log "seiff" without extra quotes
+
+if (!username || !selectedPreferences || selectedPreferences.length === 0) {
+  alert("User is not logged in or preferences are missing.");
+  return;
+}
+
+
+    // Trim each preference in the selectedPreferences array
+    const trimmedPreferences = selectedPreferences.map(preference => preference.trim());
+
+    // Ensure preferences is an array
+    if (!Array.isArray(trimmedPreferences)) {
+      alert("Preferences must be an array.");
       return;
     }
 
-    try {
-      const response = await axios.put(
-        "http://localhost:3002/tourist/change-password",
-        {
-          username: user.username,
-          currentPassword,
-          newPassword,
-        }
-      );
+    // Prepare the data to send
+    const data = {
+      username: username, // Cleaned username
+      preferences: trimmedPreferences,  // Trimmed preferences
+      action: "add", // Assuming "add" action; this can change based on your use case
+    };
 
-      // Check response data for success
-      if (response.data.success) {
-        setMessage("Password changed successfully!");
-        setTimeout(() => {
-          navigate("/tourist-profile2"); // Change this to your actual login route
-        }, 2000); // Redirect after 2 seconds
-      } else {
-        setMessage(response.data.message || "Current password is incorrect.");
-      }
-    } catch (err) {
-      console.error("Error changing password:", err.response);
-      setMessage(
-        err.response?.data?.message || "An error occurred. Please try again."
+    console.log(data); // Check what you're sending
+
+    // Make POST request with axios
+    const response = await axios.post("http://localhost:3002/tourist/updatePreferences", data, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+
+    console.log(response.data);
+    alert(response.data.message || "Preferences updated successfully!");
+
+  } catch (err) {
+    console.error("Error submitting preferences:", err);
+    alert(`Failed to update preferences: ${err.message}`);
+  }
+};
+
+
+
+
+   
+    const handleSubmit = (e) => {
+      e.preventDefault();
+      // Handle form submission for Admin
+    };
+  
+    const handleSubmit2 = (e) => {
+      e.preventDefault();
+      // Handle form submission for Governor
+    };
+  
+    const handlePreferencesClick = () => {
+      setModalType('preferences');  // Show the Preferences modal
+      setModalShow(true);  // Show the modal
+      fetchTouristPreferences();
+      console.log(selectedPreferences) ;
+    };
+  
+    const handleSearch = (e) => {
+      setSearchTerm(e.target.value);
+      setFilteredPreferences(
+        preferences.filter((preference) =>
+          preference.toLowerCase().includes(e.target.value.toLowerCase())
+        )
       );
-    }
-  };
-  const handleAccountDeletionRequest = async () => {
-    const user = JSON.parse(localStorage.getItem("user")); // Retrieve user data
-    const username = user?.username || "";
+    };
+  
+    const handleSelect = (preference) => {
+      setSelectedPreferences((prev) => {
+        // Check if the preference already exists
+        if (prev.includes(preference)) {
+          return prev; // Do nothing if it already exists
+        }
+        return [...prev, preference]; // Add the new preference
+      });
+    };
+    
+  
+    const handleRemove = async (preference) => {
+      // Create a new array without the specified preference
+      const updatedPreferences = selectedPreferences.filter((item) => item !== preference);
+      const removedPreferences = selectedPreferences.filter((item) => item === preference);
+      // Log the original and updated preferences for clarity
+      console.log("Original Preferences:", selectedPreferences);
+      console.log("Preference to Remove:", preference);
+      console.log("Updated Preferences:", updatedPreferences);
+    
+      // Optimistically update local state
+      setSelectedPreferences(updatedPreferences);
+    
+      try {
+        let username = localStorage.getItem("username");
+        username = username.replace(/^"|"$/g, '');  // Remove extra quotes
+    
+        if (!username) {
+          alert("User is not logged in.");
+          return;
+        }
+    
+        // Prepare the data to send
+        const data = {
+          username: username,
+          preferences: removedPreferences,  // Send the full updated array
+          action: "remove"
+        };
+    
+        console.log("Detailed Data Being Sent:", JSON.stringify(data, null, 2));
+    
+        const response = await axios.post("http://localhost:3002/tourist/updatePreferences", data, {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        });
+    
+        console.log("Full Server Response:", response);
+        console.log("Server Response Data:", response.data);
+    
+        if (response.data.success === false) {
+          // Revert local state if server update fails
+          setSelectedPreferences(selectedPreferences);
+          alert(response.data.message || "Failed to remove preference");
+        } else {
+          alert(response.data.message || "Preference removed successfully!");
+        }
+    
+      } catch (err) {
+        // Revert local state
+        setSelectedPreferences(selectedPreferences);
+        
+        console.error("Comprehensive Error Details:", {
+          errorMessage: err.message,
+          errorResponse: err.response,
+          errorRequest: err.request
+        });
+        
+        // Comprehensive error handling
+        if (err.response) {
+          console.error("Detailed Server Error:", err.response.data);
+          alert(`Failed to update preferences: ${err.response.data.message || err.message}`);
+        } else if (err.request) {
+          alert("No response received from server. Please check your connection.");
+        } else {
+          alert(`Error: ${err.message}`);
+        }
+      }
+    };
+
+ 
+const handleAccountDeletionRequest = async () => {
+  const user = JSON.parse(localStorage.getItem("user")); // Retrieve user data
+  const username = user?.username || "";
+
+  if (!username) {
+    alert("User is not logged in or username is missing.");
+    return;
+  }
+
+  try {
+    const response = await axios.post("http://localhost:3002/request-account-deletion", {
+      Username: username,
+      status: "pending",
+      requestDate: new Date(),
+    });
+    alert(response.data.message);
+  } catch (error) {
+    console.error("Error requesting account deletion:", error);
+    alert("Failed to submit account deletion request. Please try again later.");
+  }
+
+  setShowDeleteModal(false); // Close the modal after action
+};
+const handleRedeemPoints = async () => {
+  try {
+    const user = JSON.parse(localStorage.getItem("user"));
+    const username = user?.username;
 
     if (!username) {
-      alert("User is not logged in or username is missing.");
-      return;
+      return alert("User not found.");
     }
 
+    const response = await axios.post(
+      "http://localhost:3002/tourist/redeem-points",
+      { username }
+    );
+
+    // Set success message for the alert
+    setAlertMessage(response.data.message);
+    setShowAlert(true);
+
+    // Hide the alert after 3 seconds
+    setTimeout(() => {
+      setShowAlert(false);
+    }, 1000);
+
+    // Update other data if necessary
+    setWallet(response.data.newWalletBalance);
+    setLoyaltyPoints(response.data.remainingPoints);
+    setLevel(response.data.newlevel); // Set new level
+
+    fetchData();
+  } catch (error) {
+    console.error("Error redeeming points:", error);
+    setAlertMessage("Failed to redeem points. Please try again.");
+    setShowAlert(true);
+
+    setTimeout(() => {
+      setShowAlert(false);
+    }, 3000);
+  }
+};
+
+const fetchData = async () => {
+  const user = JSON.parse(localStorage.getItem("user"));
+  if (user) {
+    const { username } = user;
     try {
-      const response = await axios.post(
-        "http://localhost:3002/request-account-deletion",
+      const response = await fetch(
+        `http://localhost:3002/tourist/profile/${username}`,
         {
-          Username: username,
-          status: "pending",
-          requestDate: new Date(),
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
         }
       );
-      alert(response.data.message);
-    } catch (error) {
-      console.error("Error requesting account deletion:", error);
-      alert(
-        "Failed to submit account deletion request. Please try again later."
-      );
-    }
 
-    setShowDeleteModal(false); // Close the modal after action
-  };
-  const handleRedeemPoints = async () => {
-    try {
-      const user = JSON.parse(localStorage.getItem("user"));
-      const username = user?.username;
-
-      if (!username) {
-        return alert("User not found.");
+      if (!response.ok) {
+        throw new Error("Failed to fetch profile data");
       }
 
-      const response = await axios.post(
-        "http://localhost:3002/tourist/redeem-points",
-        { username }
-      );
-
-      // Set success message for the alert
-      setAlertMessage(response.data.message);
-      setShowAlert(true);
-
-      // Hide the alert after 3 seconds
-      setTimeout(() => {
-        setShowAlert(false);
-      }, 1000);
-
-      // Update other data if necessary
-      setWallet(response.data.newWalletBalance);
-      setLoyaltyPoints(response.data.remainingPoints);
-      setLevel(response.data.newlevel); // Set new level
-
-      fetchData();
-    } catch (error) {
-      console.error("Error redeeming points:", error);
-      setAlertMessage("Failed to redeem points. Please try again.");
-      setShowAlert(true);
-
-      setTimeout(() => {
-        setShowAlert(false);
-      }, 3000);
-    }
-  };
-
-  const fetchData = async () => {
-    const user = JSON.parse(localStorage.getItem("user"));
-    if (user) {
-      const { username } = user;
-      try {
-        const response = await fetch(
-          `http://localhost:3002/tourist/profile/${username}`,
-          {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-            },
-          }
-        );
-
-        if (!response.ok) {
-          throw new Error("Failed to fetch profile data");
-        }
-
-        const data = await response.json();
-        setProfileData(data);
-        setFormData(data); // Initialize form data with fetched data
-      } catch (err) {
-        console.error(err);
-        setProfileData(null);
-      } finally {
-        setLoading(false);
-      }
-    } else {
+      const data = await response.json();
+      setProfileData(data);
+      setFormData(data); // Initialize form data with fetched data
+    } catch (err) {
+      console.error(err);
+      setProfileData(null);
+    } finally {
       setLoading(false);
     }
-  };
+  } else {
+    setLoading(false);
+  }
+};
   return (
     <nav className="container-fluid shadow-sm navbar navbar-expand-lg navbar-light bg-white ">
-      {showAlert && (
-        <div
-          style={{
-            position: "fixed",
-            top: "10px", // Adjusted to make it appear at the top
-            left: "50%",
-            transform: "translateX(-50%)",
-            backgroundColor: "#5ddec2", // Light green color
-            color: "white",
-            padding: "10px 20px",
-            borderRadius: "5px",
-            fontSize: "16px",
-            zIndex: 9999,
-            width: "auto",
-            boxShadow: "0 4px 8px rgba(0, 0, 0, 0.2)",
-          }}
-        >
-          {alertMessage}
-        </div>
-      )}
+       {showAlert && (
+      <div
+        style={{
+          position: "fixed",
+          top: "10px", // Adjusted to make it appear at the top
+          left: "50%",
+          transform: "translateX(-50%)",
+          backgroundColor: "#5ddec2", // Light green color
+          color: "white",
+          padding: "10px 20px",
+          borderRadius: "5px",
+          fontSize: "16px",
+          zIndex: 9999,
+          width: "auto",
+          boxShadow: "0 4px 8px rgba(0, 0, 0, 0.2)",
+        }}
+      >
+        {alertMessage}
+      </div>
+    )}
       <a className="navbar-brand fs-3" href="/" style={{ color: "#9095A1" }}>
         <img alt="Logo" className="logo" />
       </a>
@@ -384,17 +607,17 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
                   Activities
                 </a>
               </li>
-              <li>
-                <a
-                  className="dropdown-item"
-                  style={{ cursor: "pointer" }}
-                  onClick={() => navigate("/rate-products")}
-                >
-                  Products
-                </a>
-              </li>
-            </ul>
+            </ul>  
           </li>
+          <li className="nav-item">
+            <a
+              className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"
+              onClick={handlePreferencesClick} // Trigger modal on Preferences button click
+            >
+              Preferences
+            </a>
+          </li>
+          
         </ul>
         <div className="d-flex ms-auto">
           <li className="nav-item wishlist">
@@ -452,8 +675,8 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
                 </a>
               </li>
               <li>
-                <a className="dropdown-item" onClick={handleRedeemPoints}>
-                  Redeem Points
+                <a className="dropdown-item" onClick={handleRedeemPoints} >
+                 Redeem Points
                 </a>
               </li>
               <li>
@@ -462,18 +685,14 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
                   href="#"
                   onClick={() => {
                     setModalShow(true);
-                    setModalType("change-password");
+                    setModalType('change-password'); 
                   }}
                 >
                   Change Password
                 </a>
               </li>
               <li>
-                <a
-                  className="dropdown-item"
-                  onClick={() => setShowDeleteModal(true)}
-                  style={{ color: "red" }}
-                >
+                <a className="dropdown-item" onClick={() => setShowDeleteModal(true)} style={{ color: "red" }}>
                   Delete account
                 </a>
               </li>
@@ -482,264 +701,331 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
         </div>
       </div>
       {modalShow && (
-        <div
-          className="modal d-flex align-items-center justify-content-center"
-          tabIndex="-1"
-          style={{
-            display: modalShow ? "block" : "none",
-            backgroundColor: "rgba(0, 0, 0, 0.5)",
-            zIndex: 1050,
-          }}
-        >
-          <div
-            className="modal-dialog modal-dialog-centered"
-            style={{
-              maxWidth: "35%",
-              width: "80%",
-            }}
-          >
-            <div className="modal-content">
-              <div className="modal-header">
-                <h5 className="modal-title">
-                  {modalType === "admin" && "Add New Admin"}
-                  {modalType === "governor" && "Add Tourism Governor"}
-                  {modalType === "change-password" && "Change Password"}
-                </h5>
-                <button
-                  type="button"
-                  className="btn-close"
-                  onClick={() => setModalShow(false)}
-                  aria-label="Close"
-                ></button>
-              </div>
-
-              <div className="modal-body">
-                {errorMessage && (
-                  <div className="alert alert-danger" role="alert">
-                    {errorMessage}
-                  </div>
-                )}
-                {successMessage && (
-                  <div className="alert alert-success" role="alert">
-                    {successMessage}
-                  </div>
-                )}
-                {/* Change Password Form */}
-                {modalType === "change-password" && (
-                  <form
-                    onSubmit={handleChangePassword}
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "15px",
-                    }}
-                  >
-                    <div
-                      className="form-group"
-                      style={{ position: "relative" }}
-                    >
-                      <label htmlFor="currentPassword">Current Password</label>
-                      <input
-                        type={showCurrentPassword ? "text" : "password"}
-                        className="form-control"
-                        id="currentPassword"
-                        placeholder="Enter current password"
-                        value={currentPassword}
-                        onChange={(e) => setCurrentPassword(e.target.value)}
-                        required
-                        style={{
-                          padding: "10px 40px 10px 10px",
-                          borderRadius: "5px",
-                          border: "1px dashed #ccc",
-                        }}
-                      />
-                      <span
-                        role="button"
-                        onClick={() =>
-                          setShowCurrentPassword(!showCurrentPassword)
-                        }
-                        style={{
-                          position: "absolute",
-                          top: "50%",
-                          right: "10px",
-                          cursor: "pointer",
-                          color: "#5ddec2",
-                        }}
-                      >
-                        {showCurrentPassword ? "👁️" : "🙈"}
-                      </span>
-                    </div>
-
-                    <div
-                      className="form-group"
-                      style={{ position: "relative" }}
-                    >
-                      <label htmlFor="newPassword">New Password</label>
-                      <input
-                        type={showNewPassword ? "text" : "password"}
-                        className="form-control"
-                        id="newPassword"
-                        placeholder="Enter new password"
-                        value={newPassword}
-                        onChange={(e) => setNewPassword(e.target.value)}
-                        required
-                        style={{
-                          padding: "10px 40px 10px 10px",
-                          borderRadius: "5px",
-                          border: "1px dashed #ccc",
-                        }}
-                      />
-                      <span
-                        role="button"
-                        onClick={() => setShowNewPassword(!showNewPassword)}
-                        style={{
-                          position: "absolute",
-                          top: "50%",
-                          right: "10px",
-                          cursor: "pointer",
-                          color: "#5ddec2",
-                        }}
-                      >
-                        {showNewPassword ? "👁️" : "🙈"}
-                      </span>
-                    </div>
-
-                    <div
-                      className="form-group"
-                      style={{ position: "relative" }}
-                    >
-                      <label htmlFor="confirmNewPassword">
-                        Confirm New Password
-                      </label>
-                      <input
-                        type={showConfirmNewPassword ? "text" : "password"}
-                        className="form-control"
-                        id="confirmNewPassword"
-                        placeholder="Confirm new password"
-                        value={confirmNewPassword}
-                        onChange={(e) => setConfirmNewPassword(e.target.value)}
-                        required
-                        style={{
-                          padding: "10px 40px 10px 10px",
-                          borderRadius: "5px",
-                          border: "1px dashed #ccc",
-                        }}
-                      />
-                      <span
-                        role="button"
-                        onClick={() =>
-                          setShowConfirmNewPassword(!showConfirmNewPassword)
-                        }
-                        style={{
-                          position: "absolute",
-                          top: "50%",
-                          right: "10px",
-                          cursor: "pointer",
-                          color: "#5ddec2",
-                        }}
-                      >
-                        {showConfirmNewPassword ? "👁️" : "🙈"}
-                      </span>
-                    </div>
-
-                    <button type="submit" style={styles.submitButton}>
-                      Change Password
-                    </button>
-                  </form>
-                )}
-              </div>
-            </div>
-          </div>
+  <div
+    className="modal fade show d-flex align-items-center justify-content-center"
+    tabIndex="-1"
+    style={{
+      display: 'block',
+      backgroundColor: 'rgba(0, 0, 0, 0.5)',
+      zIndex: 1050,
+    }}
+  >
+    <div 
+      className="modal-dialog modal-dialog-centered" 
+      style={{
+        maxWidth: '500px',
+        width: '90%',
+        margin: '0 auto',
+      }}
+    >
+      <div 
+        className="modal-content" 
+        style={{
+          maxHeight: '80vh',
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
+        <div className="modal-header">
+          <h5 className="modal-title">
+            {modalType === 'preferences' && 'Select My Preferences'}
+            {modalType === 'change-password' && 'Change Password'}
+          </h5>
+          <button
+            type="button"
+            className="btn-close"
+            onClick={() => setModalShow(false)}
+            aria-label="Close"
+          ></button>
         </div>
-      )}
-      {showDeleteModal && (
-        <div
-          className="modal fade show d-flex align-items-center justify-content-center"
-          tabIndex="-1"
-          style={{
-            display: "block",
-            backgroundColor: "rgba(0, 0, 0, 0.5)",
-            zIndex: 1050,
-          }}
-        >
-          <div
-            className="modal-dialog modal-dialog-centered"
-            style={{
-              maxWidth: "30%",
-              width: "80%",
-            }}
-          >
-            <div
-              className="modal-content"
-              style={{
-                borderRadius: "10px",
-                padding: "20px",
-              }}
-            >
-              <div className="modal-header">
-                <h5 className="modal-title">Confirm Account Deletion</h5>
-                <button
-                  type="button"
-                  className="btn-close"
-                  onClick={() => setShowDeleteModal(false)}
-                  aria-label="Close"
-                ></button>
-              </div>
-              <div className="modal-body">
-                <p
-                  style={{
-                    fontSize: "16px",
-                    color: "#333",
-                    marginBottom: "20px",
-                  }}
-                >
-                  Are you sure you want to <strong>permanently delete</strong>{" "}
-                  your account? This action cannot be undone, and all your data
-                  will be lost.
-                </p>
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "center", // Center-align the buttons
-                    alignItems: "center",
-                    gap: "10px", // Reduced gap between buttons
-                    marginTop: "20px",
-                  }}
-                >
-                  <button
-                    onClick={() => setShowDeleteModal(false)}
-                    style={{
-                      backgroundColor: "#d3d3d3", // Light gray for Cancel button
-                      color: "#333",
-                      border: "none",
-                      padding: "10px 12px", // Reduced size
-                      borderRadius: "4px",
-                      fontSize: "13px",
-                      width: "100px",
-                    }}
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={handleAccountDeletionRequest}
-                    style={{
-                      backgroundColor: "#ff4d4d", // Red color for Delete button
-                      color: "#fff",
-                      border: "none",
-                      padding: "10px 12px", // Reduced size
-                      borderRadius: "4px",
-                      fontSize: "13px",
-                      width: "100px",
-                    }}
-                  >
-                    Delete
-                  </button>
+
+        {modalType === 'preferences' && (
+          <div className="modal-body">
+            <div className="search-bar mb-3">
+              <input
+                type="text"
+                className="form-control"
+                placeholder="Search preferences..."
+                value={searchTerm}
+                onChange={handleSearch}
+              />
+            </div>
+
+            {selectedPreferences.length > 0 && (
+              <div className="selected-preferences mb-3">
+                <h6>Selected Preferences:</h6>
+                <div className="d-flex flex-wrap gap-2">
+                  {selectedPreferences.map((preference) => (
+                   <div
+                   key={preference}
+                   className="badge btn btn-lg btn-buy px-1 mt-2 me-2 mb-1 d-flex align-items-center justify-content-center ms-1"
+                   style={{
+                     padding: "0.15rem 0.35rem",
+                     fontSize: "0.9rem",
+                     height: "2.5rem",
+                     lineHeight: "1",
+                     width: "auto",
+                     minWidth: "2rem",
+                     textAlign: "center"
+                   }}
+                 >
+                      {preference}
+                      <button 
+                        className="btn btn-sm btn-close ms-2" 
+                        onClick={() => handleRemove(preference)}
+                      />
+                    </div>
+                  ))}
                 </div>
               </div>
+            )}
+
+            <div className="preferences-list">
+              <h6>Available Preferences:</h6>
+              <div 
+                className="list-group" 
+                style={{ 
+                  maxHeight: '250px', 
+                  overflowY: 'auto',
+                }}
+              >
+                {preferences.map((preference) => (
+                  <button
+                    key={preference}
+                    className="list-group-item list-group-item-action"
+                    onClick={() => handleSelect(preference)}
+                  >
+                    {preference}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* New Submit Button */}
+            <div className="modal-footer">
+              <button 
+                type="button" 
+                className="btn btn-lg btn-buy px-4 mt-2 me-2 flex-grow-1 mb-1"
+                onClick={handlePreferencesSubmit}
+                disabled={selectedPreferences.length === 0}
+              >
+                Save Preferences
+              </button>
             </div>
           </div>
+        )}
+
+        {modalType === 'change-password' && (
+          <div className="modal-body">
+            {errorMessage && (
+              <div className="alert alert-danger" role="alert">
+                {errorMessage}
+              </div>
+            )}
+            {successMessage && (
+              <div className="alert alert-success" role="alert">
+                {successMessage}
+              </div>
+            )}
+
+            <form onSubmit={handleChangePassword} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+              {/* Current Password */}
+              <div className="form-group" style={{ position: 'relative' }}>
+                <label htmlFor="currentPassword">Current Password</label>
+                <input
+                  type={showCurrentPassword ? 'text' : 'password'}
+                  className="form-control"
+                  id="currentPassword"
+                  placeholder="Enter current password"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  required
+                  style={{
+                    padding: '10px 40px 10px 10px',
+                    borderRadius: '5px',
+                    border: '1px dashed #ccc',
+                  }}
+                />
+                <span
+                  role="button"
+                  onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                  style={{
+                    position: 'absolute',
+                    top: '50%',
+                    right: '10px',
+                    cursor: 'pointer',
+                    color: '#5ddec2',
+                  }}
+                >
+                  {showCurrentPassword ? '👁️' : '🙈'}
+                </span>
+              </div>
+
+              {/* New Password */}
+              <div className="form-group" style={{ position: 'relative' }}>
+                <label htmlFor="newPassword">New Password</label>
+                <input
+                  type={showNewPassword ? 'text' : 'password'}
+                  className="form-control"
+                  id="newPassword"
+                  placeholder="Enter new password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  required
+                  style={{
+                    padding: '10px 40px 10px 10px',
+                    borderRadius: '5px',
+                    border: '1px dashed #ccc',
+                  }}
+                />
+                <span
+                  role="button"
+                  onClick={() => setShowNewPassword(!showNewPassword)}
+                  style={{
+                    position: 'absolute',
+                    top: '50%',
+                    right: '10px',
+                    cursor: 'pointer',
+                    color: '#5ddec2',
+                  }}
+                >
+                  {showNewPassword ? '👁️' : '🙈'}
+                </span>
+              </div>
+
+              {/* Confirm New Password */}
+              <div className="form-group" style={{ position: 'relative' }}>
+                <label htmlFor="confirmNewPassword">Confirm New Password</label>
+                <input
+                  type={showConfirmNewPassword ? 'text' : 'password'}
+                  className="form-control"
+                  id="confirmNewPassword"
+                  placeholder="Confirm new password"
+                  value={confirmNewPassword}
+                  onChange={(e) => setConfirmNewPassword(e.target.value)}
+                  required
+                  style={{
+                    padding: '10px 40px 10px 10px',
+                    borderRadius: '5px',
+                    border: '1px dashed #ccc',
+                  }}
+                />
+                <span
+                  role="button"
+                  onClick={() => setShowConfirmNewPassword(!showConfirmNewPassword)}
+                  style={{
+                    position: 'absolute',
+                    top: '50%',
+                    right: '10px',
+                    cursor: 'pointer',
+                    color: '#5ddec2',
+                  }}
+                >
+                  {showConfirmNewPassword ? '👁️' : '🙈'}
+                </span>
+              </div>
+
+              <button type="submit" className="btn btn-lg btn-buy px-4 mt-2 me-2 flex-grow-1  mb-1">
+                Change Password
+              </button>
+            </form>
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+)}
+
+ {showDeleteModal && (
+  <div
+    className="modal fade show d-flex align-items-center justify-content-center"
+    tabIndex="-1"
+    style={{
+      display: 'block',
+      backgroundColor: 'rgba(0, 0, 0, 0.5)',
+      zIndex: 1050,
+    }}
+  >
+    <div
+      className="modal-dialog modal-dialog-centered"
+      style={{
+        maxWidth: '30%',
+        width: '80%',
+      }}
+    >
+      <div
+        className="modal-content"
+        style={{
+          borderRadius: '10px',
+          padding: '20px',
+        }}
+      >
+        <div className="modal-header">
+          <h5 className="modal-title">
+            Confirm Account Deletion
+          </h5>
+          <button
+            type="button"
+            className="btn-close"
+            onClick={() => setShowDeleteModal(false)}
+            aria-label="Close"
+          ></button>
         </div>
-      )}
+        <div className="modal-body">
+          <p
+            style={{
+              fontSize: '16px',
+              color: '#333',
+              marginBottom: '20px',
+            }}
+          >
+            Are you sure you want to <strong>permanently delete</strong> your account? 
+            This action cannot be undone, and all your data will be lost.
+          </p>
+          <div
+  style={{
+    display: 'flex',
+    justifyContent: 'center', // Center-align the buttons
+    alignItems: 'center',
+    gap: '10px', // Reduced gap between buttons
+    marginTop: '20px',
+  }}
+>
+  <button
+    onClick={() => setShowDeleteModal(false)}
+    style={{
+      backgroundColor: '#d3d3d3', // Light gray for Cancel button
+      color: '#333',
+      border: 'none',
+      padding: '10px 12px', // Reduced size
+      borderRadius: '4px',
+      fontSize: '13px',
+      width: '100px',
+    }}
+  >
+    Cancel
+  </button>
+  <button
+    onClick={handleAccountDeletionRequest}
+    style={{
+      backgroundColor: '#ff4d4d', // Red color for Delete button
+      color: '#fff',
+      border: 'none',
+      padding: '10px 12px', // Reduced size
+      borderRadius: '4px',
+      fontSize: '13px',
+      width: '100px',
+    }}
+  >
+    Delete
+  </button>
+</div>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+)}
     </nav>
   );
 }
@@ -785,12 +1071,14 @@ const styles = {
     width: "100%",
   },
   submitButton: {
-    backgroundColor: "#5ddec2",
-    color: "#fff",
-    border: "none",
-    padding: "10px 20px",
-    borderRadius: "5px",
-    marginLeft: "auto", // This moves the button to the right
+  
+    backgroundColor: '#5ddec2',
+    color: '#fff',
+    border: 'none',
+    padding: '10px 20px',
+    borderRadius: '5px',
+    marginLeft: 'auto', // This moves the button to the right
+   
   },
   message: {
     textAlign: "center",
@@ -798,5 +1086,6 @@ const styles = {
     marginTop: "15px",
   },
 };
+
 
 export default TouristCustomNavbar;

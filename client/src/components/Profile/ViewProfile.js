@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import "./Tourist.css";
-import TouristNavbar from "./TouristNavbar";
+import TouristNavbar from "./TouristNavbar.js";
 import defaultProfileImage from "../../images/no-profile-picture-icon.jpeg";
 
 import { FaEdit } from "react-icons/fa";

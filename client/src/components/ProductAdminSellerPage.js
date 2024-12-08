@@ -136,8 +136,8 @@ function ProductAdminSellerPage() {
 
   const handleViewDetails = (product) => {
     // Save the product name to localStorage before navigating
-    localStorage.setItem("productName", product.Name);
-    navigate(`/view-products-details/${product._id}`); // Navigate to ProductDetailsPage with the product ID
+    localStorage.setItem("productId", product._id);
+    navigate(`/admin-seller-product-details/${product._id}`); // Navigate to ProductDetailsPage with the product ID
   };
 
   const handleCloseModal = () => {
@@ -206,7 +206,7 @@ function ProductAdminSellerPage() {
           class="bi bi-sort-down"
           viewBox="0 0 16 16 "
           style={{
-            position: "fixed", // Same position as the search icon
+           // position: "fixed", // Same position as the search icon
             top: "100px", // Adjust vertical position (distance from top)
             right: "60px", // Adjust horizontal position (distance from right)
             fill: "#4ed4b7", // Same color as search icon
@@ -224,7 +224,7 @@ function ProductAdminSellerPage() {
           width="24"
           height="24"
           style={{
-            position: "fixed",
+          //  position: "fixed",
             top: "100px",
             right: "20px",
             fill: "#4ed4b7",
@@ -239,7 +239,7 @@ function ProductAdminSellerPage() {
           <div
             className="filter-slider"
             style={{
-              position: "absolute",
+           //   position: "absolute",
               top: "150px", // Adjust this value to move the filter slider further down
               right: "20px",
               backgroundColor: "#ffffff",
@@ -326,7 +326,8 @@ function ProductAdminSellerPage() {
         {
           <div
             className="search-containerProduct"
-            style={{ position: "fixed", top: "100px", right: "500px" }}
+            style={{ //position: "fixed",
+               top: "100px", right: "500px" }}
           >
             <input
               type="text"

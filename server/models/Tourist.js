@@ -96,6 +96,7 @@ const TouristSchema = new mongoose.Schema(
       },
     ],
 
+    touristprefrences: [{ type: String }] ,
     wishlist: [
       {
         type: mongoose.Schema.Types.ObjectId,
@@ -157,6 +158,7 @@ const TouristSchema = new mongoose.Schema(
 
     deliveryAddresses: [{ type: String }],
   },
+  
   { collection: "Tourists" }
 );
 

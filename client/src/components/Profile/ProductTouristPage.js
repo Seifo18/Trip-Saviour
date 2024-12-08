@@ -169,7 +169,7 @@ function ProductTouristPage() {
     try {
       await axios.put(`http://localhost:3002/tourists/addToCart/${touristId}`, {
         productId,
-        quantity,
+        quantity : 1,
       });
       alert("Product added to cart successfully!");
     } catch (err) {

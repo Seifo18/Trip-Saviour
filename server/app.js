@@ -1835,10 +1835,10 @@ app.get("/sortRating", sortRating);
 const editProductDetailsPrice = async (req, res) => {
   try {
     const { productId } = req.params;
-    const { Details, Price } = req.body;
+    const { Description , Name , Quantity , Price } = req.body;
     const product = await productModel.findByIdAndUpdate(
       productId,
-      { Details, Price },
+      { Description , Name , Quantity , Price },
       { new: true, runValidators: true }
     );
     res.status(200).json(product);
@@ -6066,6 +6066,101 @@ app.put("/accept-terms", async (req, res) => {
       .json({ message: "An error occurred while accepting the terms." });
   }
 });
+
+app.post("/tourist/updatePreferences", async (req, res) => {
+  const { username, preferences, action } = req.body;
+
+  try {
+    // Ensure username is provided
+    if (!username) {
+      return res.status(400).json({ message: "Username is required" });
+    }
+
+    // Ensure preferences is an array
+    if (!Array.isArray(preferences)) {
+      return res.status(400).json({ message: "Preferences must be an array" });
+    }
+
+    // Ensure action is either "add" or "remove"
+    if (action !== "add" && action !== "remove") {
+      return res.status(400).json({ message: "Invalid action, must be 'add' or 'remove'" });
+    }
+
+    // Find the tourist by username
+    const tourist = await TouristModel.findOne({ username });
+
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found" });
+    }
+
+    // Handle adding or removing preferences
+    for (let pref of preferences) {
+      if (action === "add") {
+        // Only add the preference if it is not already in the array
+        if (!tourist.touristprefrences.includes(pref)) {
+          tourist.touristprefrences.push(pref);
+        }
+      } else if (action === "remove") {
+        // Remove the preference if it exists
+        tourist.touristprefrences = tourist.touristprefrences.filter(
+          (item) => item !== pref
+        );
+      }
+    }
+
+    // Save the updated tourist document
+    await tourist.save();
+
+    return res.status(200).json({ message: "Preferences updated successfully"  ,
+      prefrences : tourist.touristprefrences
+    });
+  } catch (err) {
+    console.error("Error updating preferences:", err);
+    return res.status(500).json({ message: "Server error while updating preferences" });
+  }
+});
+
+app.get("/AllPreferences", async (req, res) => {
+  try {
+    // Fetch all preferences from the database
+    const preferences = await PreferenceModel.find();
+
+    // Send the preferences as the response
+    res.status(200).json(preferences);
+  } catch (err) {
+    console.error("Error fetching preferences:", err);
+    res.status(500).json({ message: "Server error while retrieving preferences" });
+  }
+});
+
+app.get("/tourist/getPreference", async (req, res) => {
+  try {
+    const { username } = req.query; // Get username from query parameters
+    
+    // Check if username is provided
+    if (!username) {
+      return res.status(400).json({ message: "Username is required" });
+    }
+
+    // Find the tourist by username
+    const tourist = await TouristModel.findOne({ username });
+
+    // Check if the tourist exists
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found" });
+    }
+
+    // Send the preferences
+    return res.status(200).json({ preferences: tourist.touristprefrences });
+
+  } catch (err) {
+    console.error("Error fetching preferences:", err);
+    return res.status(500).json({ message: "Server error while fetching preferences" });
+  }
+});
+
+
+
 
 // Start the server
 app.listen(3002, () => {
