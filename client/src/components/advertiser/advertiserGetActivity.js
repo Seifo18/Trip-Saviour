@@ -25,6 +25,8 @@ const ActivitiesView = () => {
 
   const navigate = useNavigate();
 
+  const user = JSON.parse(localStorage.getItem("user"));
+
   // Fetch all activities on component mount
   useEffect(() => {
     const fetchActivities = async () => {
@@ -32,8 +34,12 @@ const ActivitiesView = () => {
         const response = await axios.get(
           "http://localhost:3002/advertiser/getAllActivities"
         );
-        setActivities(response.data);
-        console.log("Fetched Activities:", response.data);
+
+        // Filter activities based on user's username
+        const userActivities = response.data.filter(
+          (activity) => activity.advertiserUsername === user.username
+        );
+        setActivities(userActivities);
       } catch (err) {
         console.error("Error fetching activities:", err);
         setError("Error fetching activities. Please try again.");
@@ -41,7 +47,7 @@ const ActivitiesView = () => {
     };
 
     fetchActivities();
-  }, [activities]);
+  }, [user.username]);
 
   // Handle input change for advertiserUsername
   const handleAdvertiserUsernameChange = (event) => {

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
@@ -19,6 +19,32 @@ function AdvertiserNavbar() {
   const [showConfirmNewPassword, setShowConfirmNewPassword] = useState(false); // State for toggling password visibility
   const [modalType, setModalType] = useState("");
   const [modalShow, setModalShow] = useState(false);
+
+  const [flaggedActivities, setFlaggedActivities] = useState([]);
+  const [showNotifications, setShowNotifications] = useState(false);
+
+  useEffect(() => {
+    const fetchFlaggedActivities = async () => {
+      try {
+        const user = JSON.parse(localStorage.getItem("user"));
+        if (user) {
+          const response = await fetch(`http://localhost:3002/activities`);
+          const data = await response.json();
+          // Filter activities that are flagged and belong to the current advertiser
+          const flagged = data.filter(
+            (activity) =>
+              activity.isFlagged &&
+              activity.advertiserUsername === user.username
+          );
+          setFlaggedActivities(flagged);
+        }
+      } catch (err) {
+        console.error("Error fetching flagged activities:", err);
+      }
+    };
+
+    fetchFlaggedActivities();
+  }, []);
 
   const handleAccountDeletionRequest = async () => {
     const user = JSON.parse(localStorage.getItem("user")); // Retrieve user data
@@ -164,54 +190,125 @@ function AdvertiserNavbar() {
             </li>
           </ul>
           <div className="d-flex ms-auto">
-            <li className="nav-item dropdown">
-              <img
-                src="https://via.placeholder.com/40"
-                alt="Profile"
-                className="rounded-circle dropdown-toggle me-lg-3"
+            <div className="d-flex flex-row align-items-center ms-auto">
+              <svg
+                id="Notification"
+                xmlns="http://www.w3.org/2000/svg"
+                width="25"
+                height="25"
+                fill="#5ddec2"
+                className="bi bi-bell"
+                viewBox="0 0 16 16"
+                onClick={() => setShowNotifications(!showNotifications)}
                 style={{ cursor: "pointer" }}
-                id="profileDropdown"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
-              />
-              <ul
-                className="dropdown-menu dropdown-menu-end me-2"
-                aria-labelledby="navbarDropdownMenuLink"
               >
-                <li>
-                  <a
-                    className="dropdown-item"
-                    onClick={() => navigate("/advertiser-finalprofile")}
-                  >
-                    View Profile
-                  </a>
-                </li>
-                <li>
-                  <a
-                    className="dropdown-item"
-                    href="#"
-                    onClick={() => {
-                      setModalShow(true);
-                      setModalType("change-password");
-                    }}
-                  >
-                    Change Password
-                  </a>
-                </li>
-                <li>
-                  <a
-                    className="dropdown-item"
-                    onClick={() => setShowDeleteModal(true)}
-                    style={{ color: "red" }}
-                  >
-                    Delete account
-                  </a>
-                </li>
-              </ul>
-            </li>
+                <path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2M8 1.918l-.797.161A4 4 0 0 0 4 6c0 .628-.134 2.197-.459 3.742-.16.767-.376 1.566-.663 2.258h10.244c-.287-.692-.502-1.49-.663-2.258C12.134 8.197 12 6.628 12 6a4 4 0 0 0-3.203-3.92zM14.22 12c.223.447.481.801.78 1H1c.299-.199.557-.553.78-1C2.68 10.2 3 6.88 3 6c0-2.42 1.72-4.44 4.005-4.901a1 1 0 1 1 1.99 0A5 5 0 0 1 13 6c0 .88.32 4.2 1.22 6" />
+              </svg>
+
+              <li className="nav-item dropdown">
+                <svg
+                  alt="Profile"
+                  style={{ cursor: "pointer" }}
+                  id="profileDropdown"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="25"
+                  height="25"
+                  fill="#5ddec2"
+                  class="bi bi-person-circle"
+                  viewBox="0 0 16 16"
+                >
+                  <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
+                  <path
+                    fill-rule="evenodd"
+                    d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1"
+                  />
+                </svg>
+                <ul
+                  className="dropdown-menu dropdown-menu-end me-2"
+                  aria-labelledby="navbarDropdownMenuLink"
+                >
+                  <li>
+                    <a
+                      className="dropdown-item"
+                      onClick={() => navigate("/advertiser-finalprofile")}
+                    >
+                      View Profile
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      className="dropdown-item"
+                      href="#"
+                      onClick={() => {
+                        setModalShow(true);
+                        setModalType("change-password");
+                      }}
+                    >
+                      Change Password
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      className="dropdown-item"
+                      onClick={() => setShowDeleteModal(true)}
+                      style={{ color: "red" }}
+                    >
+                      Delete account
+                    </a>
+                  </li>
+                </ul>
+              </li>
+            </div>
           </div>
         </div>
       </nav>
+
+      {showNotifications && (
+        <div
+          className="notification-dropdown"
+          style={{
+            position: "absolute",
+            top: "40px", // Adjust as needed
+            right: "0",
+            backgroundColor: "#fff",
+            border: "1px solid #ccc",
+            borderRadius: "5px",
+            boxShadow: "0 4px 8px rgba(0,0,0,0.1)",
+            zIndex: 1050,
+            width: "300px", // Adjust width as needed
+            maxHeight: "400px",
+            overflowY: "auto",
+          }}
+        >
+          {flaggedActivities.length > 0 ? (
+            flaggedActivities.map((activity, index) => (
+              <div
+                key={index}
+                style={{
+                  padding: "10px",
+                  borderBottom: "1px solid #eee",
+                }}
+              >
+                {" "}
+                <p style={{ color: "#000000", margin: 0 }}>
+                  Your activity "{activity.name}" has been flagged as
+                  inappropriate by admin.
+                </p>
+                <small style={{ color: "#666" }}>
+                  {new Date(activity.date).toLocaleDateString()}
+                </small>
+              </div>
+            ))
+          ) : (
+            <p style={{ padding: "10px", textAlign: "center", color: "#666" }}>
+              No flagged activities
+            </p>
+          )}
+        </div>
+      )}
+
       {showDeleteModal && (
         <div
           className="modal fade show d-flex align-items-center justify-content-center"
