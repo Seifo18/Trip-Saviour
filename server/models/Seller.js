@@ -30,6 +30,7 @@ const SellerSchema = new mongoose.Schema({
   status: { type: String, default: "Pending" },
   revenue: { type: Number, default: 0 },
   notifications: [{ message: String }],
+  termsAndConditions: { type: Boolean, default: false },
 });
 
 const SellerModel = mongoose.model("Seller", SellerSchema);

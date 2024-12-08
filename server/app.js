@@ -125,8 +125,10 @@ const SellerModel = require("./models/Seller.js");
 const Activity = require("./models/Activity.js");
 const AccountDeletionRequest = require("./models/RequestDelete.js");
 const Tourist = require("./models/Tourist.js");
+//const Bookmark = require('./models/Bookmark.js');
 
 /////MAYA's///////////
+
 const currencyController = require("./controllers/currencyController");
 app.get("/api/convert-currency", currencyController.convertCurrency);
 
@@ -178,6 +180,32 @@ app.get("/activities/:id", async (req, res) => {
     res.status(500).json({ message: "Failed to retrieve activity" });
   }
 });
+
+const Bookmark = require("./models/Bookmark"); // Import your Bookmark model
+
+const BookmarkController = require("./controllers/BookmarkController"); // Adjust the path based on your structure
+
+// Route to add a bookmark
+app.post("/api/bookmark/add", BookmarkController.addBookmark);
+
+// Route to get all bookmarks for a specific tourist
+app.get("/api/bookmark/tourist/:touristId", BookmarkController.getBookmarks);
+
+// Route to remove a bookmark
+app.delete("/api/bookmark/remove", BookmarkController.removeBookmark);
+
+const PromoCodeController = require("./controllers/promoCodeController");
+
+// Route to create a promo code
+app.post("/api/promo-code", PromoCodeController.createPromoCode);
+app.post(
+  "/api/send-birthday-promo",
+  PromoCodeController.sendBirthdayPromoCodes
+);
+app.get(
+  "/api/promo-codes/:touristId",
+  PromoCodeController.getPromoCodesForTourist
+);
 
 // ================== Ahmed Routes =========================//
 const PromoCode = require("./models/PromoCode.js");
@@ -5914,17 +5942,15 @@ app.get("/touristOrders/:id", async (req, res) => {
     res.status(500).json({ message: "Error fetching orders", error });
   }
 });
-
-app.get("/touristCurrentOrders/:id", async (req, res) => {
+app.get("/touristCurrentOrders/:username", async (req, res) => {
   try {
-    console.log("fl current orders");
-    const { id } = req.params;
+    const { username } = req.params;
 
     // Get today's date as a string in the same format as ETA (assuming ISO string)
     const today = new Date().toISOString().split("T")[0];
     const currentDateTime = new Date().toISOString();
-    // Find the orders where ETA > today for the given tourist ID
-    const orders = await Tourist.findById(id)
+    // Find the tourist by username
+    const tourist = await Tourist.findOne({ username })
       .populate({
         path: "orders.order.product", // Populate product details
         model: "Product",
@@ -5932,8 +5958,12 @@ app.get("/touristCurrentOrders/:id", async (req, res) => {
       .select("orders")
       .exec();
 
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found" });
+    }
+
     // Filter the orders based on ETA
-    const filteredOrders = orders.orders.filter(
+    const filteredOrders = tourist.orders.filter(
       (order) => order.ETA >= currentDateTime
     );
 
@@ -5948,15 +5978,15 @@ app.get("/touristCurrentOrders/:id", async (req, res) => {
   }
 });
 
-app.get("/touristPastOrders/:id", async (req, res) => {
+app.get("/touristPastOrders/:username", async (req, res) => {
   try {
-    const { id } = req.params;
+    const { username } = req.params;
 
     // Get today's date as a string in the same format as ETA (assuming ISO string)
     const today = new Date().toISOString().split("T")[0];
     const currentDateTime = new Date().toISOString();
-    // Find the orders where ETA > today for the given tourist ID
-    const orders = await Tourist.findById(id)
+    // Find the tourist by username
+    const tourist = await Tourist.findOne({ username })
       .populate({
         path: "orders.order.product", // Populate product details
         model: "Product",
@@ -5964,8 +5994,12 @@ app.get("/touristPastOrders/:id", async (req, res) => {
       .select("orders")
       .exec();
 
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found" });
+    }
+
     // Filter the orders based on ETA
-    const filteredOrders = orders.orders.filter(
+    const filteredOrders = tourist.orders.filter(
       (order) => order.ETA < currentDateTime
     );
 
@@ -5975,18 +6009,19 @@ app.get("/touristPastOrders/:id", async (req, res) => {
 
     res.status(200).json(filteredOrders);
   } catch (error) {
-    console.error("Error fetching current orders:", error);
-    res.status(500).json({ message: "Error fetching current orders", error });
+    console.error("Error fetching past orders:", error);
+    res.status(500).json({ message: "Error fetching past orders", error });
   }
 });
 
-app.get("/touristOrderDetails/:touristId", async (req, res) => {
+app.get("/touristOrderDetails/:username", async (req, res) => {
   try {
-    const { touristId } = req.params; // Extract touristId and orderId from URL params
-    const { orderId } = req.query;
-    // Find the tourist by their ID and ensure the order exists in their orders array
+    const { username } = req.params; // Extract username from URL params
+    const { orderId } = req.query; // Extract orderId from query params
+
+    // Find the tourist by username and ensure the order exists in their orders array
     const tourist = await Tourist.findOne({
-      _id: touristId, // Match the tourist by their ID
+      username, // Match the tourist by their username
       "orders._id": orderId, // Ensure the order exists in their orders array
     })
       .populate({
@@ -6154,38 +6189,39 @@ app.get("/tourist/get-delivery-addresses", async (req, res) => {
   }
 });
 // Route to accept terms and conditions
-app.post("/accept-terms", async (req, res) => {
+app.put("/accept-terms", async (req, res) => {
   try {
-    const { username, role } = req.body;
+    const { username } = req.body;
 
-    if (!username || !role) {
+    if (!username) {
       return res
         .status(400)
         .json({ message: "Username and role are required." });
     }
 
     // Find the terms and conditions entry for the user
-    let termsEntry = await TermsAndConditions.findOne({ username });
-
-    // If terms entry does not exist, create a new one
-    if (!termsEntry) {
-      termsEntry = new TermsAndConditions({
-        username,
-        role,
-        accepted: true,
-        acceptanceDate: Date.now(),
-      });
+    let user = await SellerModel.findOne({ username });
+    if (user) {
+      user.termsAndConditions = true;
+      await user.save();
+      res.status(200).json({ message: "Terms accepted successfully." });
     } else {
-      // Update the accepted status and date if entry exists
-      termsEntry.accepted = true;
-      termsEntry.acceptanceDate = Date.now();
+      user = await TourGuideModel.findOne({ username });
+      if (user) {
+        user.termsAndConditions = true;
+        await user.save();
+        res.status(200).json({ message: "Terms accepted successfully." });
+      } else {
+        user = await AdvertiserModel.findOne({ username });
+        if (user) {
+          user.termsAndConditions = true;
+          await user.save();
+          res.status(200).json({ message: "Terms accepted successfully." });
+        }
+      }
     }
 
-    // Save the updated or newly created terms entry
-    await termsEntry.save();
-
     // Also update the user's localStorage status
-    res.status(200).json({ message: "Terms accepted successfully." });
   } catch (err) {
     console.error("Error accepting terms:", err);
     res

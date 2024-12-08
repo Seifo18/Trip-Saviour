@@ -3,13 +3,19 @@ import axios from "axios";
 import CurrencySelector from "./CurrencySelector"; // Import CurrencySelector component
 import ShareLink from "./ShareLink"; // Import the ShareLink component
 
+
+import { useNavigate } from "react-router-dom"; // Import useNavigate
+
+
 const Itineraries = () => {
   const [itineraries, setItineraries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [currency, setCurrency] = useState('USD'); // Currency state
   const [searchTerm, setSearchTerm] = useState("");
+  const navigate = useNavigate(); // Add this line
 
+  
   // Filter states
   const [budget, setBudget] = useState("");
   const [date, setDate] = useState("");
@@ -152,6 +158,38 @@ const Itineraries = () => {
     );
   });
 
+
+  const handleBookmark = async (itinerary) => {
+    const user = JSON.parse(localStorage.getItem("user")); // Ensure a user is logged in
+    const touristId = user ? user._id : null;
+  
+    if (!touristId) {
+      alert("You must be logged in to bookmark an itinerary.");
+      return;
+    }
+  
+    try {
+      await axios.post("http://localhost:3002/api/bookmark/add", {
+        touristId: touristId,
+        eventId: itinerary._id,
+        type: "itinerary",
+      });
+      alert("Itinerary bookmarked successfully!");
+    } catch (error) {
+      if (error.response && error.response.status === 400 && error.response.data.message === "Event already bookmarked") {
+        alert("This itinerary is already bookmarked.");
+      } else {
+        console.error("Error bookmarking itinerary:", error);
+        alert("Failed to bookmark itinerary. Please try again.");
+      }
+    }
+  };
+  
+  
+
+  
+  
+
   // Styles
   const containerStyle = {
     maxWidth: "1200px",
@@ -251,6 +289,23 @@ const Itineraries = () => {
   return (
     <div style={containerStyle}>
       <h2 style={headerStyle}>Itineraries</h2>
+      
+      <button
+  onClick={() => navigate("/viewsaveditineraries")} // Redirect to the Saved Itineraries page
+  style={{
+    marginBottom: "20px",
+    padding: "10px 20px",
+    backgroundColor: "#007bff",
+    color: "#fff",
+    border: "none",
+    borderRadius: "5px",
+    cursor: "pointer",
+    fontSize: "16px",
+  }}
+>
+  View Saved Itineraries
+</button>
+
 
       {/* Currency Selector */}
       <CurrencySelector selectedCurrency={currency} onCurrencyChange={setCurrency} />
@@ -359,6 +414,25 @@ const Itineraries = () => {
                 {/* Add the ShareLink component here for each itinerary */}
               <ShareLink type="itinerary" id={itinerary._id} />
               
+
+
+                {/* Bookmark Button */}
+                 <button
+                   onClick={() => handleBookmark(itinerary)}
+                   style={{
+                    marginTop: "10px",
+                    padding: "10px 20px",
+                    fontSize: "16px",
+                    backgroundColor: "#ffc107",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: "5px",
+                   cursor: "pointer",
+                   }}
+                 >
+                   Bookmark
+                 </button>
+
                 <button
                 onClick={() => handleItineraryBooking(itinerary.Itinerary_Name)}
                 style={{

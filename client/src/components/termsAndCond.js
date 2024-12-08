@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
 const TermsAndConditions = () => {
   const [isChecked, setIsChecked] = useState(false);
   const navigate = useNavigate();
@@ -10,22 +10,23 @@ const TermsAndConditions = () => {
 
     if (user && role) {
       try {
-        const response = await axios.post("http://localhost:3002/accept-terms", {
+        const response = await axios.put("http://localhost:3002/accept-terms", {
           username: user.username,
-          role,
         });
+
+        console.log("test");
 
         if (response.status === 200) {
           // Update local storage to prevent future redirection
-          localStorage.setItem(`${user.username}_termsAccepted`, "true");
-
+          user.termsAndConditions = true;
+          localStorage.setItem("user", JSON.stringify(user));
           // Redirect based on the role
           if (role === "Tourguide") {
             navigate("/tourguide-finalprofile");
           } else if (role === "Seller") {
             navigate("/adminsellerproduct2");
           } else if (role === "Advertiser") {
-            navigate("/advertiser-profile");
+            navigate("/activities-view");
           }
         }
       } catch (error) {
@@ -200,28 +201,55 @@ const TermsAndConditions = () => {
           <ol>
             <li>
               <h3>Terms of use</h3>
-              <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Tenetur, quidem doloribus cumque vero, culpa voluptates dolorum reprehenderit nihil nisi odit necessitatibus voluptate voluptatibus magni ducimus sed accusamus illo nobis veniam.</p>
+              <p>
+                Lorem ipsum dolor sit amet consectetur adipisicing elit.
+                Tenetur, quidem doloribus cumque vero, culpa voluptates dolorum
+                reprehenderit nihil nisi odit necessitatibus voluptate
+                voluptatibus magni ducimus sed accusamus illo nobis veniam.
+              </p>
             </li>
             <li>
               <h3>Intellectual property rights</h3>
-              <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Tenetur, quidem doloribus cumque vero, culpa voluptates dolorum reprehenderit nihil nisi odit necessitatibus voluptate voluptatibus magni ducimus sed accusamus illo nobis veniam.</p>
+              <p>
+                Lorem ipsum dolor sit amet consectetur adipisicing elit.
+                Tenetur, quidem doloribus cumque vero, culpa voluptates dolorum
+                reprehenderit nihil nisi odit necessitatibus voluptate
+                voluptatibus magni ducimus sed accusamus illo nobis veniam.
+              </p>
             </li>
             <li>
               <h3>Prohibited activities</h3>
-              <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Tenetur, quidem doloribus cumque vero, culpa voluptates dolorum reprehenderit nihil nisi odit necessitatibus voluptate voluptatibus magni ducimus sed accusamus illo nobis veniam.</p>
+              <p>
+                Lorem ipsum dolor sit amet consectetur adipisicing elit.
+                Tenetur, quidem doloribus cumque vero, culpa voluptates dolorum
+                reprehenderit nihil nisi odit necessitatibus voluptate
+                voluptatibus magni ducimus sed accusamus illo nobis veniam.
+              </p>
             </li>
             <li>
               <h3>Termination clause</h3>
-              <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Tenetur, quidem doloribus cumque vero, culpa voluptates dolorum reprehenderit nihil nisi odit necessitatibus voluptate voluptatibus magni ducimus sed accusamus illo nobis veniam.</p>
+              <p>
+                Lorem ipsum dolor sit amet consectetur adipisicing elit.
+                Tenetur, quidem doloribus cumque vero, culpa voluptates dolorum
+                reprehenderit nihil nisi odit necessitatibus voluptate
+                voluptatibus magni ducimus sed accusamus illo nobis veniam.
+              </p>
             </li>
             <li>
               <h3>Governing law</h3>
-              <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Tenetur, quidem doloribus cumque vero, culpa voluptates dolorum reprehenderit nihil nisi odit necessitatibus voluptate voluptatibus magni ducimus sed accusamus illo nobis veniam.</p>
+              <p>
+                Lorem ipsum dolor sit amet consectetur adipisicing elit.
+                Tenetur, quidem doloribus cumque vero, culpa voluptates dolorum
+                reprehenderit nihil nisi odit necessitatibus voluptate
+                voluptatibus magni ducimus sed accusamus illo nobis veniam.
+              </p>
             </li>
           </ol>
         </div>
         <div className="tc_item tc_foot">
-          <button className="accept_btn" onClick={handleProceed}>Proceed</button>
+          <button className="accept_btn" onClick={handleProceed}>
+            Proceed
+          </button>
         </div>
       </div>
     </div>

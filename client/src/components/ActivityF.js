@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom"; // Import useNavigate
 import CurrencySelector from "./CurrencySelector"; // Ensure to import the CurrencySelector component
 import ShareLink from "./ShareLink"; // Import the ShareLink component
 
+
+
 const ActivityF = () => {
   const [activities, setActivities] = useState([]);
   const [sortBy, setSortBy] = useState("");
@@ -122,6 +124,43 @@ const ActivityF = () => {
     }
   };
 
+
+  const handleActivityBookmark = async (activity) => {
+    const user = JSON.parse(localStorage.getItem("user")); // Ensure a user is logged in
+    const touristId = user ? user._id : null;
+  
+    if (!touristId) {
+      alert("You must be logged in to bookmark an activity.");
+      return;
+    }
+  
+    try {
+      // Direct API call for activity bookmarking
+      await axios.post("http://localhost:3002/api/bookmark/add", {
+        touristId: touristId,
+        eventId: activity._id,
+        type: "activities",
+      });
+      alert("Activity bookmarked successfully!");
+    }  catch (error) {
+      // Check if the error is because it's already bookmarked
+      if (error.response && error.response.data && error.response.data.message) {
+        if (error.response.data.message === "Event already bookmarked") {
+          alert("This activity is already bookmarked.");
+        } else {
+          alert(error.response.data.message); // Handle other server messages
+        }
+      } else {
+        console.error("Error bookmarking activity:", error);
+        alert("Failed to bookmark activity. Please try again.");
+      }
+    }
+  };
+  
+
+
+  
+
   // Inline styles for a professional, modern look
   const containerStyle = {
     padding: "20px",
@@ -205,6 +244,23 @@ const ActivityF = () => {
     <div style={{ padding: "20px" }}>
       <h2>Available Activities</h2>
 
+      <button
+        onClick={() => navigate("/viewsavedactivities")}
+        style={{
+        marginBottom: "20px",
+        padding: "10px 20px",
+        fontSize: "16px",
+        backgroundColor: "#007bff",
+        color: "#fff",
+        border: "none",
+        borderRadius: "5px",
+        cursor: "pointer",
+       }}
+     >
+        View Saved Activities
+     </button>
+
+
       {/* Currency Selector */}
       <CurrencySelector onCurrencyChange={handleCurrencyChange} />
 
@@ -263,7 +319,26 @@ const ActivityF = () => {
               </p>
 
               <ShareLink type="activity" id={activity._id} />
-              
+
+
+               {/* Bookmark Button */}
+                <button
+                   onClick={() => handleActivityBookmark(activity)}
+                    style={{
+                    marginTop: "10px",
+                    marginRight: "10px",
+                    padding: "10px 20px",
+                    fontSize: "16px",
+                    backgroundColor: "#ffc107",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: "5px",
+                    cursor: "pointer",
+                    }}
+               >
+                   Bookmark
+                </button>
+ 
               <button
                 onClick={() => handleBooking(activity.name)}
                 style={{

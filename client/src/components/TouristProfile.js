@@ -354,6 +354,21 @@ const handleOrders = () => {
             WishList
           </button>
 
+          <button
+        onClick={() => navigate("/my-promo-codes")}
+        style={{
+          padding: "10px 20px",
+          fontSize: "16px",
+          backgroundColor: "#007bff",
+          color: "#fff",
+          border: "none",
+          borderRadius: "5px",
+          cursor: "pointer",
+        }}
+      >
+        View My Promo Codes
+      </button>
+
           <button className={`${styles.btn} ${styles.btnWarning}`} onClick={handleOrders}>
             Orders
           </button>

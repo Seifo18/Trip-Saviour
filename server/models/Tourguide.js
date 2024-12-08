@@ -14,12 +14,11 @@ const TourGuideSchema = new mongoose.Schema(
       certificates: { type: String, required: true }, // Path or URL to certificates
     },
     status: { type: String, default: "Pending" },
-    totalRating: {type: [Number],
-      default:[]
-    },
+    totalRating: { type: [Number], default: [] },
     rating: { type: Number, min: 0, max: 5, default: 1 },
-    comments: {type: [String], default:[]}
-    },
+    comments: { type: [String], default: [] },
+    termsAndConditions: { type: Boolean, default: false },
+  },
   { collection: "tour_guide" }
 );
 
