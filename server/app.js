@@ -11,6 +11,7 @@ const otpRoutes = require("./routes/otpRoutes");
 const stripe = require("stripe")(
   "STRIPE_SECRET_REMOVED"
 );
+const promoCodeController = require("./controllers/promoCodeController");
 
 require("dotenv").config();
 const fs = require("fs");
@@ -4845,15 +4846,20 @@ app.post("/reset-password", async (req, res) => {
       adminModel,
     ];
 
+
+
     let userFound = false;
 
     // Iterate through all user models to find and update the user
     for (const model of userModels) {
       const user = await model.findOne({ email });
       if (user) {
-        // Hash the new password
-        const hashedPassword = await bcrypt.hash(newPassword, 10);
-        user.password = hashedPassword;
+        // Handle different casing for the password field
+        if (model.modelName === 'Admin' || model.modelName === 'TourismGoverner') {
+          user.Password = newPassword; // Capital 'P' for Admin and TourismGoverner
+        } else {
+          user.password = newPassword; // Lowercase 'p' for other models
+        }
 
         // Save the updated user
         await user.save();
@@ -4877,6 +4883,7 @@ app.post("/reset-password", async (req, res) => {
     return res.status(500).json({ message: "Server error. Please try again." });
   }
 });
+
 
 app.get("/admin/sales-report", async (req, res) => {
   try {
@@ -5278,6 +5285,11 @@ app.get("/tour-guide-report/:username", async (req, res) => {
 
 const promoCodeController = require("./controllers/promoCodeController");
 app.use("/api", otpRoutes);
+
+
+// Route to create a promo code
+app.post("/api/promo-code", promoCodeController.createPromoCode);
+
 
 // Route to create a promo code
 app.post("/api/promo-code", promoCodeController.createPromoCode);

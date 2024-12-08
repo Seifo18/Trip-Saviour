@@ -1,33 +1,36 @@
-.img-bg-plane{
+/* Existing styles */
+
+.img-bg-plane {
     background-size: cover;
     width: auto;
     background-position: center;
     height: 80vh;
-}
-
-.img-container-rosemary {
-    background-size: cover; /* Ensures the image covers the entire container */
-    background-position: center; /* Centers the image within the container */
-    background-repeat: no-repeat; /* Prevents the image from repeating */
-    width: 100%; /* Ensures the container takes up the full width */
-    height: 630px; /* Ensures the container takes up the full height */
+  }
+  
+  .img-container-rosemary {
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    width: 100%;
+    height: 630px;
     margin-top: 100px;
-}
-
-.container-first{
+  }
+  
+  .container-first {
     margin-top: 170px;
-}
-.card-info{
+  }
+  
+  .card-info {
     width: 55%;
-}
-
-.btn-more{
+  }
+  
+  .btn-more {
     color: #5ddec2;
     background-color: white;
     border: #5ddec2 solid;
-}
-
-.btn-more:hover{
+  }
+  
+  .btn-more:hover {
     border: #5ddec2 solid;
     color: #5ddec2;
     box-shadow: #5ddec2 0px 0px 10px;
@@ -50,57 +53,56 @@
     color: white;
     background-color: #5ddec2;
     border: #5ddec2 solid;
-}
-
-.btn-login:hover{
+  }
+  
+  .btn-login:hover {
     border: #5ddec2 solid;
     color: white;
     box-shadow: #5ddec2 0px 0px 10px;
-}
-
-.img-square{
+  }
+  
+  .img-square {
     object-fit: cover;
     height: 400px;
     width: 400px;
     border-radius: 5px;
-}
-
-.img-collage{
-   height: fit-content;
-   max-width: 100%;
-  max-height: 100%;
-}
-
-.actv-div{
+  }
+  
+  .img-collage {
+    height: fit-content;
+    max-width: 100%;
+    max-height: 100%;
+  }
+  
+  .actv-div {
     background-repeat: no-repeat;
     background-size: 59%;
     background-position-x: -5%;
     background-position-y: -7%;
-}
-
-.select-zone{
+  }
+  
+  .select-zone {
     background-color: white;
     border-color: black;
     color: black;
     appearance: none;
     width: 30%;
   }
-
-  .btn-view{
+  
+  .btn-view {
     color: white;
     background-color: #5ddec2;
     border: #5ddec2 solid;
-    
   }
-
-  .filter-div{
+  
+  .filter-div {
     background-color: rgb(255, 255, 255, 0.3);
     border-radius: 10px;
     width: 85%;
     padding: 0px;
   }
   
-  .btn-go{
+  .btn-go {
     color: white;
     background-color: #5ddec2;
     border: #5ddec2 solid;
@@ -108,3 +110,5 @@
     width: 30%;
     margin: auto;
   }
+  
+  

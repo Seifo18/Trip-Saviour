@@ -4,8 +4,8 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import "../LandingPage/csstest.css";
 
-const LoginModal = () => {
-  const [role, setRole] = useState("");
+const LoginModal = ({ setShowForgotPassword, closeLogin }) => {
+  const [role, setRole] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
     username: "",
@@ -286,18 +286,19 @@ const LoginModal = () => {
               Login
             </button>
             <p style={styles.forgotPassword}>
-              <a
-                href="#"
-                onClick={() => navigate("/forgot-password")}
-                style={styles.link}
-                onMouseEnter={(e) =>
-                  (e.target.style.textDecoration = "underline")
-                }
-                onMouseLeave={(e) => (e.target.style.textDecoration = "none")}
-              >
-                Forgot Password?
-              </a>
-            </p>
+  <a
+    href="#"
+    onClick={(e) => {
+      e.preventDefault();
+      setShowForgotPassword(); // This toggles the ForgotPassword modal
+    }}
+    style={styles.link}
+  >
+    Forgot Password?
+  </a>
+</p>
+
+
           </form>
         )}
       </div>

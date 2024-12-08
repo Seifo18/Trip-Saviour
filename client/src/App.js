@@ -146,8 +146,8 @@ import TouristActivity from "./components/TouristActivity.js";
 import SellerFinalProfile from "./components/SellerFinalProfile.js";
 import SellerProductPage from "./components/SellerProductPage.js";
 import AdvertiserFinalProfile from "./components/advertiser/AdvertiserFInalProfile.js";
-import ForgotPassword from "./components/forgotPassword.js";
-import OtpVerification from "./components/otpVerification.js";
+import ForgotPassword from './components/LandingPage/forgotPassword.js';
+import OtpVerification from './components/otpVerification.js';
 import ResetPassword from "./components/Profile/ResetPassword.js";
 import RevReportT from "./components/RevenueReport.js";
 import RevReportA from "./components/RevenueReportAd.js";
@@ -339,6 +339,9 @@ const App = () => {
           element={<TouristChangePassword />}
         />
         <Route path="/reset-password" element={<ResetPassword />} />
+
+        
+
         <Route path="/tourist-itinerary" element={<TouristItinerary />} />
         <Route path="/guest-itinerary" element={<ViewItinerariesGuest />} />
         <Route path="/tourist-profile2" element={<TouristProfile2 />} />
@@ -481,7 +484,8 @@ const App = () => {
         <Route
           path="/tour-guide-profile-final"
           element={<TourGuideFinalProfile />}
-        />
+        />        <Route path="/tour-guide-profile-final" element={<TourGuideProfileFinal />} />
+
         <Route
           path="/activity-flagged/:id"
           element={<ActivityFlaggedDetails />}
