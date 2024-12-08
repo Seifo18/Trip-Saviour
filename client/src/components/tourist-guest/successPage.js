@@ -47,8 +47,12 @@ const SuccessPage = () => {
           .then((response) => response.json())
           .then((bookingResponse) => {
             console.log("Activity booking response:", bookingResponse);
+            alert(bookingResponse.message);
           })
-          .catch((error) => console.error("Error booking activity:", error));
+          .catch((error) => {
+            console.error("Error booking activity:", error);
+            alert(error.message);
+          });
       }
       if (sessionDetails.data.category === "itinerary") {
         const itineraryName =
@@ -66,8 +70,12 @@ const SuccessPage = () => {
           .then((response) => response.json())
           .then((bookingResponse) => {
             console.log("Itinerary booking response:", bookingResponse);
+            alert(bookingResponse.message);
           })
-          .catch((error) => console.error("Error booking itinerary:", error));
+          .catch((error) => {
+            console.error("Error booking itinerary:", error);
+            alert(error.message);
+          });
       }
       if (sessionDetails.data.category === "cart") {
         const lineItems = sessionDetails.data.lineItems;
@@ -82,8 +90,12 @@ const SuccessPage = () => {
           .then((response) => response.json())
           .then((bookingResponse) => {
             console.log("Cart booking response:", bookingResponse);
+            alert(bookingResponse.message);
           })
-          .catch((error) => console.error("Error booking cart:", error));
+          .catch((error) => {
+            console.error("Error booking cart:", error);
+            alert(error.message);
+          });
       }
       if (sessionDetails.data.category === "transportation") {
         const transportation = sessionDetails.data.products;
@@ -96,8 +108,10 @@ const SuccessPage = () => {
               transportationDetails: transportation,
             }
           );
+          alert(response.message);
         } catch (err) {
           console.error(err);
+          alert(err.message);
         }
       }
       if (sessionDetails.data.category === "flight") {
@@ -111,8 +125,10 @@ const SuccessPage = () => {
               flightDetails: flight,
             }
           );
+          alert(response.message);
         } catch (err) {
           console.error(err);
+          alert(err.message);
         }
       }
       if (sessionDetails.data.category === "hotel") {
@@ -126,14 +142,16 @@ const SuccessPage = () => {
               flightDetails: hotel,
             }
           );
+          alert(response.message);
         } catch (err) {
           console.error(err);
+          alert(err.message);
         }
       }
     }
 
     // Redirect to /tourist-profile2 after booking
-    alert("booked succesfully");
+    //alert("booked succesfully");
     navigate("/tourist-profile2");
   };
 

@@ -13,6 +13,7 @@ import backButtonImage from "../../images/backbutton.png";
 import TouristNavbar from "./TouristNavbar";
 import departure from "../../images/departures.svg";
 import arrival from "../../images/arrivals.svg";
+import { loadStripe } from "@stripe/stripe-js";
 
 const TouristActivites = () => {
   const [activities, setActivities] = useState([]);
@@ -223,6 +224,43 @@ const TouristActivites = () => {
     } catch (error) {
       console.error("Error booking activity:", error.message);
       alert("Failed to book activity. Please try again.");
+    }
+  };
+  const handleBookWithCard = async (activity) => {
+    const user = JSON.parse(localStorage.getItem("user"));
+    const username = user ? user.username : null;
+    if (!username) {
+      alert("You Must Be Signed In To Book Transportation");
+      return;
+    }
+    try {
+      const toBePayedFor = activity;
+      const category = "activity";
+      const currency = "USD";
+      const stripe = await loadStripe(
+        "pk_test_51QP32KJw0GnOmOhiEcjFRPOQuAaeMvLFua47d32A2oZRpH6RjplhiKrp98clFipprosXFawCqzGEGAYK2OpulYI400jvrMVbHU"
+      );
+      const body = {
+        //need to get as input to the CardPayment component
+        category: category,
+        products: toBePayedFor,
+        currency: currency,
+      };
+      const headers = {
+        "content-Type": "application/json",
+      };
+      const response = await fetch(
+        "http://localhost:3002/create-checkout-session",
+        {
+          method: "post",
+          headers: headers,
+          body: JSON.stringify(body),
+        }
+      );
+      const session = await response.json();
+      const result = stripe.redirectToCheckout({ sessionId: session.id });
+    } catch (error) {
+      console.error("Error:", error);
     }
   };
 
@@ -839,7 +877,10 @@ const TouristActivites = () => {
                     >
                       {/* Book Button */}
                       <div className="d-flex flex-column text-start w-50">
-                        <button className="btn btn-lg btn-more px-4 mt-2 flex-grow-1 me-2 mb-1">
+                        <button
+                          className="btn btn-lg btn-more px-4 mt-2 flex-grow-1 me-2 mb-1"
+                          onClick={() => handleBooking(activity)}
+                        >
                           Book
                         </button>
                         {/* <ShareLink type="itinerary" id={itinerary._id} /> */}

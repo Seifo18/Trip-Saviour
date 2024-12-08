@@ -180,6 +180,7 @@ app.get("/activities/:id", async (req, res) => {
 });
 
 // ================== Ahmed Routes =========================//
+const PromoCode = require("./models/PromoCode.js");
 app.get("/filterHistoricalPlaces", async (req, res) => {
   //bta3t reem tourist/guest
   const { sortBy, budget, date, language, tags } = req.query;
@@ -3487,7 +3488,29 @@ app.post("/activities/book-activity", async (req, res) => {
 
     // Save changes to both activity and tourist
     await Promise.all([activity.save(), tourist.save()]);
+    try {
+      const transporter2 = nodemailer.createTransport({
+        service: "gmail", // or your email provider
+        auth: {
+          user: process.env.EMAIL_USER,
+          pass: process.env.EMAIL_PASS,
+        },
+      });
 
+      const mailOptions2 = {
+        from: process.env.EMAIL_USER,
+        to: tourist.email, // Assuming `tourist.email` is valid
+        subject: `Checkout Receipt`,
+        text: `Dear ${tourist.username}, \n\nThank you for booking activity: ${activity.name} from trip saviour :). Total: ${activity.price} USD.\n\nRegards,\nYour Store Team`,
+      };
+
+      await transporter2.sendMail(mailOptions2);
+      console.log("Receipt alert email sent to tourist.");
+    } catch (emailError) {
+      console.error(
+        `Failed to send receipt email to ${tourist.email}: ${emailError.message}`
+      );
+    }
     res.status(200).json({
       message: "Activity booked successfully and loyalty points awarded!",
       updatedActivity: activity,
@@ -3501,8 +3524,6 @@ app.post("/activities/book-activity", async (req, res) => {
   }
 });
 app.post("/activities/book-activity-with-card", async (req, res) => {
-  //di lw wallet payment
-
   try {
     // Find the activity by name and ensure it's open for booking
     const { name, username } = req.body;
@@ -3554,13 +3575,44 @@ app.post("/activities/book-activity-with-card", async (req, res) => {
       tourist.level = 3;
     }
 
+    // Check if the activity already exists in bookedActivities
+    const activityExists = tourist.bookedActivities.some((bookedActivity) =>
+      bookedActivity.equals(activity._id)
+    );
+
+    if (activityExists) {
+      return res.status(500).json({ message: "Activity already booked ." });
+    }
     // Update the activity as booked and associate it with the user
     tourist.bookedActivities.push(activity);
     activity.bookedBy.push(username);
 
     // Save changes to both activity and tourist
     await Promise.all([activity.save(), tourist.save()]);
+    const totalPrice = activity.price + 5;
+    try {
+      const transporter2 = nodemailer.createTransport({
+        service: "gmail", // or your email provider
+        auth: {
+          user: process.env.EMAIL_USER,
+          pass: process.env.EMAIL_PASS,
+        },
+      });
 
+      const mailOptions2 = {
+        from: process.env.EMAIL_USER,
+        to: tourist.email, // Assuming `tourist.email` is valid
+        subject: `Checkout Receipt`,
+        text: `Dear ${tourist.username}, \n\nThank you for booking activity: ${activity.name} from trip saviour :). Total: ${totalPrice} USD.\n\nRegards,\nYour Store Team`,
+      };
+
+      await transporter2.sendMail(mailOptions2);
+      console.log("Receipt alert email sent to tourist.");
+    } catch (emailError) {
+      console.error(
+        `Failed to send receipt email to ${tourist.email}: ${emailError.message}`
+      );
+    }
     res.status(200).json({
       message: "Activity booked successfully and loyalty points awarded!",
       updatedActivity: activity,
@@ -4794,6 +4846,63 @@ app.post("/addTransportWithCard", async (req, res) => {
     return res.status(500).json({ message: "Server error. Please try again." });
   }
 });
+app.post("/validatePromoCode", async (req, res) => {
+  try {
+    const { promoCode, username } = req.body;
+
+    // Ensure both promoCode and username are provided
+    if (!promoCode || !username) {
+      return res
+        .status(400)
+        .json({ message: "Promo code and username are required." });
+    }
+
+    // Find the tourist by username
+    const tourist = await TouristModel.findOne({ username });
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found." });
+    }
+
+    // Find the promo code
+    const promo = await PromoCode.findOne({ code: promoCode });
+    if (!promo) {
+      return res.status(404).json({ message: "Promo code not found." });
+    }
+
+    // Check if promo code is active
+    if (!promo.isActive) {
+      return res.status(400).json({ message: "Promo code is inactive." });
+    }
+
+    // Check if promo code has expired
+    if (new Date() > promo.expiryDate) {
+      return res.status(400).json({ message: "Promo code has expired." });
+    }
+
+    // Check if timesUsed exceeds usageLimit
+    if (promo.timesUsed >= promo.usageLimit) {
+      return res
+        .status(400)
+        .json({ message: "Promo code usage limit reached." });
+    }
+
+    // Check if the promo code is tied to the tourist (only if touristId exists)
+    if (
+      promo.touristId &&
+      promo.touristId.toString() !== tourist._id.toString()
+    ) {
+      return res
+        .status(400)
+        .json({ message: "Promo code is not valid for this user." });
+    }
+
+    // All checks passed, return the discount
+    return res.status(200).json({ discount: promo.discount });
+  } catch (error) {
+    console.error("Error validating promo code:", error);
+    return res.status(500).json({ message: "Internal server error." });
+  }
+});
 app.post("/reset-password", async (req, res) => {
   try {
     const { email, newPassword } = req.body;
@@ -5384,7 +5493,7 @@ app.post("/checkout-cart-with-card", async (req, res) => {
         from: process.env.EMAIL_USER,
         to: tourist.email, // Assuming `tourist.email` is valid
         subject: `Checkout Receipt`,
-        text: `Dear ${tourist.name}, \n\nThank you for purchasing from trip saviour :). Total: ${totalPrice} USD.\n\nRegards,\nYour Store Team`,
+        text: `Dear ${tourist.username}, \n\nThank you for purchasing from trip saviour :). Total: ${totalPrice} USD.\n\nRegards,\nYour Store Team`,
       };
 
       await transporter2.sendMail(mailOptions2);
@@ -5592,6 +5701,42 @@ app.delete("/admin/delete-notification", async (req, res) => {
     res.status(500).json({ message: "An error occurred", error: err.message });
   }
 });
+app.get("/admin/get-notifications/:username", async (req, res) => {
+  try {
+    const { username } = req.params;
+
+    // Find the admin by username
+    const admin = await adminModel.findOne({ username });
+
+    if (!admin) {
+      return res.status(404).json({ message: "Admin not found." });
+    }
+
+    // Send the notifications array as a response
+    return res.status(200).json({ notifications: admin.notifications });
+  } catch (err) {
+    console.error("Error fetching notifications:", err);
+    return res.status(500).json({ message: "Internal server error." });
+  }
+});
+app.get("/seller/get-notifications/:username", async (req, res) => {
+  try {
+    const { username } = req.params;
+
+    // Find the admin by username
+    const seller = await SellerModel.findOne({ username });
+
+    if (!seller) {
+      return res.status(404).json({ message: "Seller not found." });
+    }
+
+    // Send the notifications array as a response
+    return res.status(200).json({ notifications: seller.notifications });
+  } catch (err) {
+    console.error("Error fetching notifications:", err);
+    return res.status(500).json({ message: "Internal server error." });
+  }
+});
 app.delete("/seller/delete-notification", async (req, res) => {
   const { notificationId, username } = req.body;
 
@@ -5650,7 +5795,7 @@ app.post("/create-checkout-session", async (req, res) => {
           price_data: {
             currency: currency, //7ot el currency el s7
             product_data: { name: products.name, images: [products.image] },
-            unit_amount: Math.round(products.convertedPrice * 100),
+            unit_amount: Math.round(products.price * 100),
           },
           quantity: 1,
         },
@@ -5772,11 +5917,12 @@ app.get("/touristOrders/:id", async (req, res) => {
 
 app.get("/touristCurrentOrders/:id", async (req, res) => {
   try {
+    console.log("fl current orders");
     const { id } = req.params;
 
     // Get today's date as a string in the same format as ETA (assuming ISO string)
     const today = new Date().toISOString().split("T")[0];
-
+    const currentDateTime = new Date().toISOString();
     // Find the orders where ETA > today for the given tourist ID
     const orders = await Tourist.findById(id)
       .populate({
@@ -5787,7 +5933,9 @@ app.get("/touristCurrentOrders/:id", async (req, res) => {
       .exec();
 
     // Filter the orders based on ETA
-    const filteredOrders = orders.orders.filter((order) => order.ETA >= today);
+    const filteredOrders = orders.orders.filter(
+      (order) => order.ETA >= currentDateTime
+    );
 
     filteredOrders.forEach((order) => {
       order.status = "On the way";
@@ -5806,7 +5954,7 @@ app.get("/touristPastOrders/:id", async (req, res) => {
 
     // Get today's date as a string in the same format as ETA (assuming ISO string)
     const today = new Date().toISOString().split("T")[0];
-
+    const currentDateTime = new Date().toISOString();
     // Find the orders where ETA > today for the given tourist ID
     const orders = await Tourist.findById(id)
       .populate({
@@ -5817,7 +5965,9 @@ app.get("/touristPastOrders/:id", async (req, res) => {
       .exec();
 
     // Filter the orders based on ETA
-    const filteredOrders = orders.orders.filter((order) => order.ETA < today);
+    const filteredOrders = orders.orders.filter(
+      (order) => order.ETA < currentDateTime
+    );
 
     filteredOrders.forEach((order) => {
       order.status = "Arrived";
@@ -5972,6 +6122,35 @@ app.put("/tourist/add-delivery-address", async (req, res) => {
     res
       .status(500)
       .json({ message: "An error occurred while adding the address." });
+  }
+});
+app.get("/tourist/get-delivery-addresses", async (req, res) => {
+  try {
+    const { username } = req.body;
+
+    // Validate input
+    if (!username) {
+      return res.status(400).json({ message: "Username is required." });
+    }
+
+    // Find the tourist by username
+    const tourist = await TouristModel.findOne({ username });
+
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found." });
+    }
+
+    // Get delivery addresses (last 3 or empty array)
+    const deliveryAddresses = tourist.deliveryAddresses || [];
+    const lastThreeAddresses = deliveryAddresses.slice(-3);
+
+    // Return the response
+    return res.status(200).json({ deliveryAddresses: lastThreeAddresses });
+  } catch (error) {
+    console.error("Error fetching delivery addresses:", error);
+    return res
+      .status(500)
+      .json({ message: "Internal server error.", error: error.message });
   }
 });
 // Route to accept terms and conditions
