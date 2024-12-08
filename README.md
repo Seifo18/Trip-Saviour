@@ -1,0 +1,513 @@
+ <h1 style="text-align: center;">Introducing Our All-in-One Travel Planner</h1>
+
+Introducing our comprehensive travel platform, designed to simplify and enhance your vacation planning experience. Whether you're envisioning a journey through historic landmarks, a relaxing retreat on serene beaches, or fun-filled family adventures, our app brings all the essential tools together to help you create the perfect trip.
+
+![License](https://img.shields.io/badge/license-MIT-blue)
+
+---
+
+## Table of Contents
+1. [About the Project](#about-the-project)
+2. [Motivation](#motivation)
+3. [Build Status](#build-status)
+4. [Code Style](#code-style)
+5. [Screenshots](#screenshots)
+6. [Features](#features)
+7. [Tech Stack](#tech-stack)
+8. [Installation](#installation)
+9. [How to Use](#how-to-use)
+10. [API Documentation](#api-documentation)
+10. [Testing](#testing)
+11. [Roadmap](#roadmap)
+12. [Contributing](#contributing)
+13. [Credits](#credits)
+14. [License](#license)
+15. [Contact](#contact)
+16. [Acknowledgments](#acknowledgments)
+
+---
+
+# About the Project
+
+The **Virtual Trip Planner** simplifies travel planning by offering:
+- Personalized recommendations based on user preferences (budget, interests, travel dates).
+- Interactive maps for visualizing destinations and routes.
+- Seamless integration with travel APIs for real-time data on flights, hotels, and activities.
+
+This project aims to make travel planning hassle-free and enjoyable.
+
+---
+
+# Motivation
+
+This project was developed as part of the Advanced Computer Lab course (CSEN 704) at the German University in Cairo, Egypt. It was collaboratively designed and implemented by a team of 10 Media Engineering students.The project reflects the culmination of our theoretical knowledge and practical skills, with a focus on innovative problem-solving and teamwork.
+
+---
+
+# Build Status
+
+![Build Status](https://img.shields.io/badge/build-passing-brightgreen) 
+![Tests](https://img.shields.io/badge/tests-93%25-success) 
+- **Current Status:** Stable and functional.
+- **Sprint Development:** Completed over 3 sprints.
+- **Functioning Features:** Most planned features have been implemented and tested successfully.
+- **Known Issues:**  Minimal issues identified in:
+- issue 1
+- issue 2
+- issue 3
+
+- **Test Coverage:** Key functionalities have been tested manually to ensure reliability.
+
+- **Release Version:** v1.0 (Final Submission)
+
+---
+# Code Style
+
+ 
+![Code Style](https://img.shields.io/badge/code%20style-Airbnb-yellow)
+
+
+Airbnb code style is what we attempted to stay consistent  with throughout the entire development of the project with some very minor inconsistencies (e.g., mixed quotes and variable naming). In future developments, we plan to resolve these inconsistincies.
+
+---
+# Screenshots
+
+1. **Home Page**  
+   ![Home Page](example_home_page.png)
+2. **Itinerary View**  
+   ![Itinerary](example_itinerary_view.png)
+
+---
+---
+# Features
+
+### **User Management**
+- **Account Management**: Secure login, password reset via OTP, and password change.
+- **User Registration**: Flexible sign-up options for tourists, tour guides, advertisers, sellers, and admins.
+- **Profile Management**: Create, read, update, and profiles for all user roles, with specialized fields tailored to each type.
+- **Document Verification**: Upload and validate ID documents for roles requiring verification, such as tour guides, sellers and advertisers.
+- **Terms and Conditions**: Enforce acceptance of terms before using the platform.
+
+### **Tourist Features**
+- **Vacation Planning**: Customize itineraries based on preferences like budget, historic areas, beaches, and shopping.
+- **Activity and Event Booking**: Book flights, hotels, transportation, events, and itineraries within the platform.
+- **Notifications**: Receive timely alerts for upcoming events, flagged activities, and promotional offers.
+- **Payment and Wallet**: Flexible payment options, including wallet, credit card, cash on delivery and Stripe integration. Wallet updates after cancellations or point redemption.
+- **Loyalty Rewards**: Earn points, levels, and badges for bookings and redeem them for wallet credits.
+- **Social Interaction**: Share activities and itineraries, rate and review tour guides, itineraries, and events.
+- **Wishlist and Cart**: Bookmark activities,add product to wishlist, add products to cart  and manage purchases through a cart system.
+
+### **Tour Guide Features**
+- **Itinerary Management**: Create, read, update, and delete customizable itineraries with detailed activity breakdowns.
+- **Reporting and Analytics**: View and filter reports on revenue, bookings, and tourist participation.
+- **Notifications**: Get notified about flagged activities and system updates.
+
+### **Advertiser Features**
+- **Activity Management**: Create and manage activities with categories, tags, discounts, and booking details.
+- **Reporting**: Analyze sales and attendance data, with filtering options for deeper insights.
+- **Promotional Tools**: Use curated tags and categories to improve activity visibility.
+
+### **Seller Features**
+- **Product Management**: Manage an in-app gift shop with product listings, images, pricing, and inventory tracking.
+- **Wishlist and Cart Integration**: Engage tourists with product wishlists and seamless checkout.
+- **Sales Reporting**: Analyze sales and inventory to optimize offerings.
+
+### **Admin Features**
+- **Platform Oversight**: Approve or reject registrations for tour guides, advertisers, and sellers based on uploaded documents.
+- **Content Management**: Add, update, or delete categories, preferences, and activities.
+- **Complaint Resolution**: Manage and respond to user complaints with filtering and sorting capabilities.
+- **Reporting**: Generate comprehensive sales reports and track user metrics.
+- **Promo Codes**: Create promotional codes and birthday discounts to drive user engagement.
+
+### **Tourism Governor Features**
+- **Cultural Content Management**: Add and manage museums and historical sites. Assign tags like "monument" or "religious site."
+- **Custom Tags**: Enrich user experiences with tags based on historical periods and themes.
+
+### **Search and Discovery**
+- **Powerful Search**: Search for activities, itineraries, products, and historical locations using names, categories, or tags.
+- **Filtering and Sorting**: Refine searches by budget, date, preferences, ratings, and more.
+- **User Education**: Provide step-by-step guides to help users navigate and maximize the platform.
+
+### **E-commerce and Payment**
+- **Integrated Shopping**: Explore products, save them in a wishlist, and complete purchases through secure checkout.
+- **Dynamic Pricing**: Support multi-currency pricing and special offers for events and products.
+- **Cancellation and Refunds**: Manage cancellations and process refunds back to wallets.
+
+### **Real-Time Updates**
+- **Notification System**: Alerts for flagged events, new bookings, and upcoming activities.
+- **Live Updates**: Ensure tourists and sellers are always aware of the latest system changes and promotions.
+
+### **Miscellaneous Features**
+- **Help and Support**: File and track complaints for any issues encountered.
+
+---
+---
+
+# Tech Stack
+
+- **Frontend**: React.js, Bootstrap
+- **Backend**: Node.js, Express.js
+- **Database**: MongoDB
+- **APIs**: Google Maps API, ExchangeRate API, NodeMailer API, Amadeus API, Stripe API
+
+---
+
+# Installation
+
+### Prerequisites
+- [Express](https://expressjs.com/en/starter/installing.html)
+- [Node.js](https://nodejs.org/en/download/)
+- [Nodemon](https://www.npmjs.com/package/nodemon)
+- [Mongoose](https://www.npmjs.com/package/mongoose)
+- [MongoDB](https://www.mongodb.com/try/download/community)
+- [React](https://www.npmjs.com/package/react)
+- [Git](https://www.npmjs.com/package/git)
+- [Axios](https://www.npmjs.com/package/axios)
+- [Postman](https://www.postman.com/downloads/)
+
+
+
+### Steps
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/Advanced-computer-lab-2024/Trip-Saviour-.git
+   ```
+2. Navigate to the project directory:
+   ```bash
+   cd Trip-Saviour-
+   ```
+3. Navigate to the frontend directory:
+   ```bash
+   cd client
+   ```
+4. Install frontend dependencies:
+   ```bash
+   npm install
+   ```
+5. Navigate to the backend directory:
+   ```bash
+   cd server
+   ```
+6. Install backend dependencies:
+   ```bash
+   npm install
+   ```
+7. Start the server:
+   ```bash
+   node app.js
+   ```
+8. Start the application (in frontend directory/terminal):
+   ```bash
+   npm start
+   ```
+
+---
+
+# How To Use
+
+1. Open the app in your browser at `http://localhost:3000`.
+2. Sign up or log in to access features.
+3. Enter your travel details (destination, dates, preferences).
+4. Review and customize the suggested itinerary.
+5. Save and share your trip plan.
+
+---
+
+# API Documentation
+
+The backend APIs power the Virtual Trip Planner. Here's an example of an endpoint:
+
+### Fetch Destinations
+```http
+GET /api/destinations?query=paris
+```
+#### Parameters:
+- `query` (string): The destination name.
+
+#### Response:
+```json
+{
+  "destinations": [
+    {
+      "name": "Eiffel Tower",
+      "type": "Landmark",
+      "description": "An iconic symbol of Paris."
+    }
+  ]
+}
+```
+
+For detailed API documentation, visit [API Docs](https://example.com/docs).
+
+---
+## Testing
+
+To test the backend routes for the following, you can use Postman. Below are some examples:
+
+### Create a New Activity
+- **Method:** POST
+- **Endpoint:** `/wael/activities`
+- **Headers:** `Content-Type: application/json`
+- **Body:** 
+  ```json
+  {
+    "name": "Hiking Adventure",
+    "description": "A thrilling hike through the mountains.",
+    "location": "Rocky Mountains",
+    "date": "2024-12-15",
+    "price": 50
+  }
+
+  ### Expected Response
+
+### Response Body
+
+1. **Success Response:**
+   - **Status Code:** `201 Created`
+   - **Response Body:**
+     ```json
+     {
+       "message": "Activity created successfully",
+       "activity": {
+         "_id": "unique-activity-id",
+         "name": "Hiking Adventure",
+         "description": "A thrilling hike through the mountains.",
+         "location": "Rocky Mountains",
+         "date": "2024-12-15T00:00:00.000Z",
+         "price": 50,
+         "createdAt": "2024-12-08T12:00:00.000Z",
+         "updatedAt": "2024-12-08T12:00:00.000Z",
+         "__v": 0
+       }
+     }
+     ```
+
+2. **Error Responses:**
+
+   - **Missing Required Fields:**
+     - **Status Code:** `400 Bad Request`
+     - **Response Body:**
+       ```json
+       {
+         "error": "Name, description, location, date, and price are required."
+       }
+       ```
+
+   - **Server Error:**
+     - **Status Code:** `500 Internal Server Error`
+     - **Response Body:**
+       ```json
+       {
+         "error": "Error creating activity"
+       }
+       ```
+
+
+
+### Filter Historical Places by Tags
+- **Method:** GET
+- **Endpoint:** `GET /filterHistoricalPlaces`
+- **Headers:** `Content-Type: application/json`
+- **Description:** Fetches historical places filtered by specified tags. Tags can be provided as a comma-separated list.
+
+- **Query Parameters:**
+  - `tags` (optional): A comma-separated list of tags for filtering (e.g., `Museum,Castle`).
+- **Body:** 
+  ```json
+  {
+    "_id": "unique-id-1",
+    "name": "National History Museum",
+    "description": "Explore the country's rich history.",
+    "location": "Downtown",
+    "historicalSignificance": "An iconic historical landmark.",
+    "entryFeeForeign": 250,
+    "entryFeeNative": 200,
+    "entryFeeStudent": 150,
+    "openingHours": "9:00 AM - 6:00 PM",
+    "pictures": ["image1.jpg", "image2.jpg"],
+    "category": "Museum",
+    "tags": ["Museum", "History"],
+    "type": "Museum",
+    "governorUsername": "governor1",
+    "governorId": "gov-id-1",
+    "createdAt": "2024-12-01T00:00:00.000Z",
+    "updatedAt": "2024-12-01T00:00:00.000Z"
+  }
+
+
+### Update Itinerary by ID
+- **Method:** PUT
+- **Endpoint:** `PUT /itinerary/:id`
+- **Description:** Updates the details of an itinerary by its unique ID. If the itinerary is flagged, a notification email is sent to the associated tour guide.
+- **Path Parameters:**
+  - `id` (required): The unique ID of the itinerary to update.
+- **Request Body:**
+  ```json
+  {
+    "Itinerary_Name": "Cultural City Tour",
+    "tourGuideName": "JohnDoe",
+    "activities": [
+      { "time": "10:00 AM", "name": "Museum Visit" },
+      { "time": "12:00 PM", "name": "Lunch at City Square" }
+    ],
+    "preferences": ["History", "Walking"],
+    "locationToBeVisited": ["City Museum", "Old Town"],
+    "languageOfTour": "English",
+    "price": 50,
+    "date_time": "2024-12-15T10:00:00Z",
+    "accessibility": ["Wheelchair Accessible"],
+    "pickupLocation": "Hotel Lobby",
+    "dropoffLocation": "Hotel Lobby",
+    "booked": true,
+    "rating": 4.5,
+    "isFlagged": true,
+    "bookedBy": ["User123", "User456"]
+  }
+
+### How to Test the previous with Postman
+- Set Method: PUT
+- Set URL: http://<your-server-url>/itinerary/:id (Replace :id with a valid itinerary ID)
+- Set Headers:
+- Content-Type: application/json
+- Set Body: Use the example JSON in the Request Body section.
+- Click Send: Verify the updated itinerary in the response.
+
+
+
+### Register Seller
+- **Method:** `POST`
+- **Endpoint:** `POST /registerSellerReg`
+- **Description:** Registers a new seller with the required information and document uploads. The seller's status is set to "Pending" by default.
+- **Headers:**
+  - `Content-Type: multipart/form-data`
+- **Request Body (Form-Data):**
+  - **Fields:**
+    - `username` (string, required): Unique username for the seller.
+    - `email` (string, required): Unique email address for the seller.
+    - `password` (string, required): Seller's password (should be hashed in production).
+    - `idSellerProof` (file, required): Upload for seller's ID proof.
+    - `taxationRegisteryCard` (file, required): Upload for seller's taxation registry card.
+
+#### Example Form-Data in Postman:
+- **Key:** `username`
+  - **Value:** `sellerUser`
+- **Key:** `email`
+  - **Value:** `seller@example.com`
+- **Key:** `password`
+  - **Value:** `securePassword123`
+- **Key:** `idSellerProof`
+  - **Value:** Upload file (e.g., `idProof.jpg`)
+- **Key:** `taxationRegisteryCard`
+  - **Value:** Upload file (e.g., `taxCard.jpg`)
+
+
+### Expected Response
+
+#### Success Response:
+- **Status Code:** `201 Created`
+- **Response Body:**
+  ```json
+  {
+    "message": "Seller registered successfully",
+    "data": {
+      "_id": "unique-id",
+      "username": "sellerUser",
+      "email": "seller@example.com",
+      "name": "placeholder",
+      "description": "placeholder",
+      "documents": {
+        "idSellerProof": "/path/to/idProof.jpg",
+        "taxationRegisteryCard": "/path/to/taxCard.jpg"
+      },
+      "status": "Pending",
+      "revenue": 0
+    }
+  }
+
+**Our app has many other routes that can be tested with Postman, so we decided to summarize and use different methods with different objects and user types!**
+  
+
+
+---
+
+# Roadmap
+
+- [x] Basic itinerary generation
+- [x] Integration with travel APIs
+- [ ] Social media sharing
+- [ ] Enhanced multi-language support
+
+---
+
+## Contributing
+
+Contributions are welcome! Here's how to contribute:
+1. Fork the repository.
+2. Create a feature branch:
+   ```bash
+   git checkout -b feature/YourFeature
+   ```
+3. Commit your changes:
+   ```bash
+   git commit -m "Add YourFeature"
+   ```
+4. Push the branch:
+   ```bash
+   git push origin feature/YourFeature
+   ```
+5. Submit a pull request.
+
+---
+# Credits
+
+This project was a collaborative effort by a team of 10 Media Engineering students under the guidance of Dr. Mervat Abu-Elkheir, the course professor.
+
+The team was led by Engineer Hadwa Pasha, who served as the product manager, ensuring smooth coordination and alignment of the project goals.
+
+Team Members:
+
+- Nourhan Ibrahim
+- Karim Elesseily
+- Abdelrahman Zidan 
+- Seif Khaled
+- Ahmed Hisham
+- Maya Ahmed
+- Ahmed Ashoub
+- Mohamed Wael
+- Reem Mohamed
+- Mohamed Elsherif
+
+### Resources
+- [Resource 1](https://nodejs.org/en/download/)
+- [Resource 2](https://www.mongodb.com/try/download/community)
+- [Resource 3](https://uiverse.io/)
+- [Resource 4](https://getbootstrap.com/)
+- [Resource 5](https://www.mongodb.com/try/download/community)
+
+---
+
+# License
+
+This project utilizes several third-party tools and APIs, each with its own licensing terms:
+
+- **Stripe CLI:** Licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Permits use, modification, and distribution under the license terms.
+
+- **Nodemailer:** Licensed under the [MIT License](https://nodemailer.com/about/license/).
+- **Google Maps Platform:** Usage is subject to [Google's Terms of Service](https://developers.google.com/maps/terms-20180207).
+- **Amadeus API:** Access requires signing the Amadeus API license agreement. For more information, visit the [Amadeus API Certification Procedure](https://api.dev.amadeus.net/api/Marketing/UserLab/CertificationProcedure.htm).
+
+Please ensure compliance with each license when using these tools and APIs.
+
+---
+
+# Contact
+
+- **Nourhan Ibrahim**: [LinkedIn](http://linkedin.com/in/nourhan-ibrahim-4243a0294) | [Email](mailto:nourhanmorad8@gmail.com)
+- **Project Repository**: [GitHub Repo](https://github.com/Advanced-computer-lab-2024/Trip-Saviour-.git)
+
+---
+
+# Acknowledgments
+
+- [Google Maps API](https://developers.google.com/maps)
+- [ExchangeRate API](https://www.exchangerate-api.com)
