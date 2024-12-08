@@ -248,7 +248,18 @@ const TourGuideNavigationBar = () => {
                 Request Account Deletion
               </a>
             </li>
+            <li className="nav-item">
+                            <a className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3" onClick={() => navigate("/revf-report")}>
+                              Sales Report
+                            </a>
+                            </li>
+                            <li className="nav-item">
+                            <a className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3" onClick={() => navigate("/total-tourist-booked-itinerary")}>
+                              Total contributers
+                            </a>
+                            </li>
           </ul>
+
         </div>
         <div className="d-flex ms-auto">
           <div className="d-flex flex-row align-items-center ms-auto">

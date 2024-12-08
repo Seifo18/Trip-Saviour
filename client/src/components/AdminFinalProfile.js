@@ -2,7 +2,10 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import './AdminFinal.css';
 import AdminNavigationbar from './AdminNavigationBar';
-import { Container, Row, Col, Card, Alert } from 'react-bootstrap';
+import { Container, Row, Col, Card, Alert,Form, Button, Dropdown } from 'react-bootstrap';
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
+import CustomNavbar from "./CustomNavbar";
 import { Bar } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -44,6 +47,14 @@ const AdminFinalProfile = () => {
   const [filterMonth, setFilterMonth] = useState(""); // Filter for product month
   const [filteredProducts, setFilteredProducts] = useState([]);
   const [totalRevenue, setTotalRevenue] = useState(0);
+  const [filterName, setFilterName] = useState("");
+  const [showFilters, setShowFilters] = useState(false);
+  const [uniqueProductNames, setUniqueProductNames] = useState([]);
+  const [startPrice, setStartPrice] = useState(0);
+  const [endPrice, setEndPrice] = useState(100000);
+  const [filteredSalesReport, setFilteredSalesReport] = useState(null);
+  const [uniqueNames, setUniqueNames] = useState([]);
+
   useEffect(() => {
     const fetchStats = async () => {
       try {
@@ -63,7 +74,27 @@ const AdminFinalProfile = () => {
           throw new Error(data.message || 'Failed to fetch sales report.');
         }
 
+        if (data.details && data.details.products && data.details.products.commissionDetails) {
+          data.details.products.commissionDetails = data.details.products.commissionDetails.map(product => ({
+            ...product,
+            date: product.date ? new Date(product.date) : null
+          }));
+        }
+
+        if (data.details) {
+          const allNames = [
+            ...new Set([
+              ...data.details.itineraries.commissionDetails.map(i => i.name),
+              ...data.details.activities.commissionDetails.map(a => a.name),
+              ...data.details.products.commissionDetails.map(p => p.name)
+            ])
+          ];
+          setUniqueNames(allNames);
+        }
+
         setSalesReport(data);
+        setFilteredSalesReport(data);
+        calculateTotalRevenue(data);
       } catch (err) {
         setError(err.message);
       } finally {
@@ -75,6 +106,7 @@ const AdminFinalProfile = () => {
     fetchSalesReport();
   }, []);
 
+  
   const chartData = {
     labels: ['Tourists', 'Tour Guides', 'Advertisers', 'Sellers', 'Tourism Governors'],
     datasets: [
@@ -120,102 +152,227 @@ const AdminFinalProfile = () => {
   };
 // Apply filters based on the entered values
 const applyFilters = () => {
-  let filtered = [...products];
+  if (!salesReport) return;
 
-  // Filter based on product name
-  if (selectedProductName) {
-    filtered = filtered.filter((product) =>
-      product.name.toLowerCase().includes(selectedProductName.toLowerCase())
-    );
-  }
+  const filteredReport = {
+    ...salesReport,
+    details: {
+      itineraries: { commissionDetails: filterData(salesReport.details.itineraries.commissionDetails) },
+      activities: { commissionDetails: filterData(salesReport.details.activities.commissionDetails) },
+      products: { commissionDetails: filterData(salesReport.details.products.commissionDetails) },
+    },
+  };
 
-  // Filter based on date
-  if (filterDate) {
-    filtered = filtered.filter(
-      (product) => product.date && product.date.includes(filterDate)
-    );
-  }
+  setFilteredSalesReport(filteredReport);
+  calculateTotalRevenue(filteredReport);
+  setShowFilters(false);
+};
 
-  // Filter based on month
-  if (filterMonth) {
-    filtered = filtered.filter((product) => {
-      const productMonth = new Date(product.date).getMonth() + 1; // Month is zero-indexed
-      return productMonth === parseInt(filterMonth);
-    });
-  }
-
-  setFilteredProducts(filtered);
-  calculateTotalRevenue(filtered);
+const filterData = (data) => {
+  return data.filter((item) => {
+    const itemDate = new Date(item.date);
+    const matchesName = filterName
+      ? (item.name && item.name.toLowerCase().includes(filterName.toLowerCase()))
+      : true;
+    const matchesDate = filterDate
+      ? itemDate.toDateString() === filterDate.toDateString()
+      : true;
+    const matchesMonth = filterMonth
+      ? itemDate.getMonth() + 1 === parseInt(filterMonth)
+      : true;
+    return matchesName && matchesDate && matchesMonth;
+  });
 };
 
 // Calculate total revenue based on filtered products
-const calculateTotalRevenue = (filtered) => {
-  const revenue = filtered.reduce(
-    (total, item) => total + (item.totalRevenue || 0),
-    0
-  );
+const calculateTotalRevenue = (filteredReport) => {
+  const revenue = Object.values(filteredReport.details).reduce((total, category) => {
+    return total + category.commissionDetails.reduce((categoryTotal, item) => categoryTotal + parseFloat(item.appCommission || 0), 0);
+  }, 0);
   setTotalRevenue(revenue);
 };
 
 const handleFilterChange = (e) => {
   const { name, value } = e.target;
-  if (name === "date") setFilterDate(value);
   if (name === "month") setFilterMonth(value);
 };
+
+const handleFilterView = () => {
+  setShowFilters(!showFilters);
+};
+
+
 
 const handleProductNameSelect = (name) => {
   setSelectedProductName(name);
   applyFilters(); // Reapply filters after selection
 };
-  const renderTable = (data, headers) => (
-    <table style={{
-      marginTop: "20px",
-      width: "100%",
-      borderCollapse: "collapse",
-      backgroundColor: "#ffffff",
-      borderRadius: "8px",
-      overflow: "hidden",
-      boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)"
-    }}>
-      <thead style={{ backgroundColor: "#5ddec2", color: "white" }}>
-        <tr>
-          {headers.map((header, idx) => (
-            <th key={idx} style={{
+const renderTable = (data, headers) => (
+  <table style={{
+    marginTop: "20px",
+    width: "100%",
+    borderCollapse: "collapse",
+    backgroundColor: "#ffffff",
+    borderRadius: "8px",
+    overflow: "hidden",
+    boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)"
+  }}>
+    <thead style={{ backgroundColor: "#5ddec2", color: "white" }}>
+      <tr>
+        {headers.map((header, idx) => (
+          <th key={idx} style={{
+            border: "1px solid #ddd",
+            padding: "12px",
+            textAlign: "center",
+            fontSize: "16px",
+            fontWeight: "bold"
+          }}>{header}</th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {data.map((row, index) => (
+        <tr key={index} style={{
+          backgroundColor: index % 2 === 0 ? "#f9f9f9" : "#ffffff",
+          transition: "background-color 0.3s"
+        }}
+          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#e3f2fd"}
+          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = index % 2 === 0 ? "#f9f9f9" : "#ffffff"}>
+          {Object.values(row).map((value, idx) => (
+            <td key={idx} style={{
               border: "1px solid #ddd",
               padding: "12px",
-              textAlign: "center",
-              fontSize: "16px",
-              fontWeight: "bold"
-            }}>{header}</th>
+              fontSize: "14px",
+              color: "#333",
+              textAlign: "center"
+            }}>{value}</td>
           ))}
         </tr>
-      </thead>
-      <tbody>
-        {data.map((row, index) => (
-          <tr key={index} style={{
-            backgroundColor: index % 2 === 0 ? "#f9f9f9" : "#ffffff",
-            transition: "background-color 0.3s"
-          }}
-            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#e3f2fd"}
-            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = index % 2 === 0 ? "#f9f9f9" : "#ffffff"}>
-            {Object.values(row).map((value, idx) => (
-              <td key={idx} style={{
-                border: "1px solid #ddd",
-                padding: "12px",
-                fontSize: "14px",
-                color: "#333",
-                textAlign: "center"
-              }}>{value}</td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
+      ))}
+    </tbody>
+  </table>
+);
 
   return (
+    <>
+      <CustomNavbar />
+      <div className="container-fluid">
+        <div className="container d-flex flex-row w-100 justify-content-end align-items-center mt-3">
+          <svg
+            className="filterProductBar"
+            onClick={handleFilterView}
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            style={{
+              fill: "#4ed4b7",
+              cursor: "pointer",
+              transition: "transform 0.3s ease",
+            }}
+            viewBox="0 0 16 16"
+          >
+            <path d="M1.5 1.5A.5.5 0 0 1 2 1h12a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.128.334L10 8.692V13.5a.5.5 0 0 1-.342.474l-3 1A.5.5 0 0 1 6 14.5V8.692L1.628 3.834A.5.5 0 0 1 1.5 3.5zm1 .5v1.308l4.372 4.858A.5.5 0 0 1 7 8.5v5.306l2-.666V8.5a.5.5 0 0 1 .128-.334L13.5 3.308V2z" />
+          </svg>
+        </div>
+
+        <div className="d-flex align-items-center">
+          {showFilters && (
+            <div className="ms-3 justify-content-start">
+              <form
+                onSubmit={(e) => { e.preventDefault(); applyFilters(); }}
+                className="container"
+                style={{
+                  position: "absolute",
+                  minWidth: "700px",
+                  maxWidth: "100%",
+                  right: "-18%",
+                  padding: "20px",
+                  borderRadius: "8px",
+                }}
+              >
+                  <div>
+                <div className="position-relative">
+                  <div
+                    className="z-3 card p-3 position-relative w-25"
+                    style={{
+                      marginLeft: "800px",
+                    }}
+                  >
+                    <label>Name:</label>
+                    <Dropdown>
+                      <Dropdown.Toggle variant="light"
+                          id="dropdown-basic"
+                          style={{
+                            border: "1px solid #ced4da",
+                            borderRadius: "0.25rem",
+                            backgroundColor: "#fff",
+                            color: "#495057",
+                            width: "100%",
+                            textAlign: "left",
+                            padding: "0.375rem 0.75rem",
+                            fontSize: "1rem",
+                            lineHeight: "1.5",
+                            cursor: "pointer",
+                          }}>
+                        {filterName || "Select Name"}
+                      </Dropdown.Toggle>
+                      <Dropdown.Menu>
+                        <Dropdown.Item onClick={() => setFilterName("")}>All</Dropdown.Item>
+                        {uniqueNames.map((name, index) => (
+                          <Dropdown.Item key={index} onClick={() => setFilterName(name)}>
+                            {name}
+                          </Dropdown.Item>
+                        ))}
+                      </Dropdown.Menu>
+                    </Dropdown>
+
+                    <label>Date:</label>
+                    <DatePicker
+                      selected={filterDate}
+                      onChange={(date) => setFilterDate(date)}
+                      dateFormat="yyyy-MM-dd"
+                      isClearable
+                      placeholderText="Select a date"
+                      className="form-control"
+                    />
+
+                    <label>Month:</label>
+                    <Form.Control
+                      type="number"
+                      name="month"
+                      value={filterMonth}
+                      onChange={(e) => setFilterMonth(e.target.value)}
+                      placeholder="Filter by month (1-12)"
+                      min="1"
+                      max="12"
+                    />
+
+                    <Button
+                      type="submit"
+                      style={{
+                        width: "100%",
+                        padding: "10px",
+                        backgroundColor: "#5ddec2",
+                        color: "#fff",
+                        border: "none",
+                        borderRadius: "4px",
+                        marginTop: "20px",
+                        cursor: "pointer",
+                        fontSize: "16px",
+                      }}
+                    >
+                      Apply Filters
+                    </Button>
+                  </div>
+                  </div>
+                </div>
+              </form>
+            </div>
+          )}
+        </div>
     <div>
       <AdminNavigationbar />
+
       <Container className="mt-4">
         <h1 className="text-center mb-3">Admin Dashboard</h1>
 
@@ -308,53 +465,59 @@ const handleProductNameSelect = (name) => {
     Total Revenue: ${salesReport?.totalCommission || 0}
   </div>
 </div>
-        <h5 className="mt-4">Itineraries</h5>
-        {salesReport?.details?.itineraries?.commissionDetails?.length > 0 ? (
+<h5 className="mt-4">Itineraries</h5>
+        {filteredSalesReport?.details?.itineraries?.commissionDetails?.length > 0 ? (
           renderTable(
-            salesReport.details.itineraries.commissionDetails.map(({ name, price, appCommission }, idx) => ({
+            filteredSalesReport.details.itineraries.commissionDetails.map(({ name, price, appCommission, date }, idx) => ({
               '#': idx + 1,
               'Itinerary Name': name,
               'Price': `$${price}`,
               'App Commission': `$${appCommission}`,
+              'Date': date ? new Date(date).toLocaleDateString() : "Date not available",
             })),
-            ['#', 'Itinerary Name', 'Price', 'App Commission']
+            ['#', 'Itinerary Name', 'Price', 'App Commission', 'Date']
           )
         ) : (
           <Alert variant="info">No itineraries found.</Alert>
         )}
 
-        <h5 className="mt-4">Activities</h5>
-        {salesReport?.details?.activities?.commissionDetails?.length > 0 ? (
+
+<h5 className="mt-4">Activities</h5>
+        {filteredSalesReport?.details?.activities?.commissionDetails?.length > 0 ? (
           renderTable(
-            salesReport.details.activities.commissionDetails.map(({ name, price, appCommission }, idx) => ({
+            filteredSalesReport.details.activities.commissionDetails.map(({ name, price, appCommission, date }, idx) => ({
               '#': idx + 1,
               'Activity Name': name,
               'Price': `$${price}`,
               'App Commission': `$${appCommission}`,
+              'Date': date ? new Date(date).toLocaleDateString() : "Date not available",
             })),
-            ['#', 'Activity Name', 'Price', 'App Commission']
+            ['#', 'Activity Name', 'Price', 'App Commission', 'Date']
           )
         ) : (
           <Alert variant="info">No activities found.</Alert>
         )}
 
-        <h5 className="mt-4">Sales from the Gift Shop</h5>
-        {salesReport?.details?.products?.commissionDetails?.length > 0 ? (
+<h5 className="mt-4">Sales from the Gift Shop</h5>
+        {filteredSalesReport?.details?.products?.commissionDetails?.length > 0 ? (
           renderTable(
-            salesReport.details.products.commissionDetails.map(({ name, price, quantity, total }, idx) => ({
+            filteredSalesReport.details.products.commissionDetails.map(({ name, price, quantity, appCommission, date }, idx) => ({
               '#': idx + 1,
               'Product Name': name,
               'Price': `$${price}`,
               'Quantity': quantity,
-              'Total Revenue': `$${total}`,
+              'Total Revenue': `$${appCommission}`,
+              'Date': date ? new Date(date).toLocaleDateString() : "Date not available",
             })),
-            ['#', 'Product Name', 'Price', 'Quantity', 'Total Revenue']
+            ['#', 'Product Name', 'Price', 'Quantity', 'Total Revenue', 'Date']
           )
         ) : (
           <Alert variant="info">No purchased products found.</Alert>
         )}
       </Container>
     </div>
+    </div>
+      </>
   );
 };
 

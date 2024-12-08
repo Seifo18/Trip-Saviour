@@ -4890,10 +4890,11 @@ app.get("/admin/sales-report", async (req, res) => {
         name: item.product?.Name || "Unknown Product",
         price: item.product?.Price || 0,
         quantity: item.quantity || 0,
-        total: ((item.product?.Price || 0) * 0.1).toFixed(2),
+        date: item.product?.date || 0, // Convert to ISO string        total: ((item.product?.Price || 0) * 0.1).toFixed(2),
         appCommission: ((item.product?.Price || 0) * 0.1).toFixed(2), // 10% commission
       }))
-    );
+    );           
+
 
     // Calculate total commission for products
     const productCommissionTotal = purchasedProducts.reduce(
@@ -4907,6 +4908,7 @@ app.get("/admin/sales-report", async (req, res) => {
     const itineraryDetails = bookedItineraries.map((itinerary) => ({
       name: itinerary.Itinerary_Name,
       price: itinerary.price,
+      date: itinerary.date_time || "Unknown Date", // Assuming a `date_time` field exists
       appCommission: (itinerary.price * 0.1).toFixed(2),
     }));
 
@@ -4924,6 +4926,7 @@ app.get("/admin/sales-report", async (req, res) => {
     const activityDetails = bookedActivities.map((activity) => ({
       name: activity.name,
       price: activity.price,
+      date: activity.date || "Unknown Date", // Assuming a `date` field exists
       appCommission: (activity.price * 0.1).toFixed(2),
     }));
 
@@ -5055,32 +5058,32 @@ app.get("/sales-report/:username", async (req, res) => {
     // Fetch itineraries for the tour guide
     const itineraries = await ItineraryModel.find({ tourGuideName: username });
 
-    // Fetch activity details for each itinerary (using activity names from the itinerary)
+    // Process itinerary details
     const itineraryDetails = await Promise.all(
       itineraries.map(async (itinerary) => {
-        // Fetch activity details from the Activity model
-        const activities = await ActivityModel.find({
-          name: { $in: itinerary.activities },
-        });
-
-        const activityDetails = activities.map((activity) => ({
-          name: activity.name,
-          price: activity.price,
-          bookings: activity.bookedBy.length,
-          date: activity.date, // Assuming your Activity model has a 'date' field
-          month: new Date(activity.date).toLocaleString("default", {
-            month: "long",
-          }),
-          totalRevenue: (activity.price * 0.1).toFixed(2), // 10% commission
+        // Use the activity array from the itinerary
+        const activityDetails = await Promise.all(itinerary.activity.map(async (activityItem) => {
+          const activity = await ActivityModel.findOne({ name: activityItem.name });
+          return {
+            name: activityItem.name,
+            time: activityItem.time,
+            price: activity ? activity.price : 0,
+            bookings: activity ? activity.bookedBy.length : 0,
+            date: activity ? activity.date : itinerary.date_time,
+            month: new Date(activity ? activity.date : itinerary.date_time).toLocaleString("default", {
+              month: "long",
+            }),
+            totalRevenue: activity ? (activity.price * activity.bookedBy.length * 0.1).toFixed(2) : "0.00", // 10% commission
+          };
         }));
 
         return {
-          Itinerary_Name: itinerary.Itinerary_Name, // Match the field name with the frontend
-          tourGuideName: itinerary.tourGuideName, // Ensure this matches the frontend
-          date: itinerary.date_time, // Add itinerary date
+          Itinerary_Name: itinerary.Itinerary_Name,
+          tourGuideName: itinerary.tourGuideName,
+          date: itinerary.date_time,
           month: new Date(itinerary.date_time).toLocaleString("default", {
             month: "long",
-          }), // Extract month
+          }),
           price: itinerary.price,
           commission: (itinerary.price * 0.1).toFixed(2), // 10% commission for the itinerary
           activities: activityDetails,
