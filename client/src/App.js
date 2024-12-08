@@ -129,7 +129,7 @@ import ViewHistoricalPlacesGuest from "./components/LandingPage/ViewHistoricalPl
 import ViewHPGuestDetails from "./components/LandingPage/ViewHPGuestDetails.js";
 import TouristHPDetails from "./components/Profile/TouristHPDetails.js";
 import TouristProductDetails from "./components/Profile/TouristProductDetails.js";
-
+import ViewHPTourismDetails from "./components/TourismGovernorHistoricalPlacesdetails.js";
 import TourGuideProfile from "./components/tourGuide/TourGuideProfile.js";
 import CreatedHistoricalPlacesView from "./components/TourismGovervorProfile.js";
 //import CustomNavbar from "./components/CustomNavbar";
@@ -424,6 +424,7 @@ const App = () => {
         <Route path="/hp-guest-details/:id" element={<ViewHPGuestDetails />} />
         <Route path="/tourist-hp" element={<TouristHistoricalPlaces2 />} />
         <Route path="/tourist-hp-details/:id" element={<TouristHPDetails />} />
+        <Route path="/tourism-hp-details/:id" element={< ViewHPTourismDetails/>} />
         <Route
           path="/rate-comment-itineraries-tourguide"
           element={<RateCommentItinerary />}
