@@ -1835,10 +1835,10 @@ app.get("/sortRating", sortRating);
 const editProductDetailsPrice = async (req, res) => {
   try {
     const { productId } = req.params;
-    const { Description , Name , Quantity , Price } = req.body;
+    const { Description, Name, Quantity, Price } = req.body;
     const product = await productModel.findByIdAndUpdate(
       productId,
-      { Description , Name , Quantity , Price },
+      { Description, Name, Quantity, Price },
       { new: true, runValidators: true }
     );
     res.status(200).json(product);
@@ -5444,8 +5444,6 @@ app.post("/checkout-cart-with-wallet", async (req, res) => {
 
   const { username, cart } = req.body;
 
-
-  
   try {
     // Validate input
     if (!cart || cart.length === 0) {
@@ -5458,10 +5456,11 @@ app.post("/checkout-cart-with-wallet", async (req, res) => {
     }
 
     // 2. Calculate total correctly including shipping
-    const totalPrice = cart.reduce(
-      (total, item) => total + item.product.Price * item.quantity,
-      0
-    ) + 5; // Add shipping fee
+    const totalPrice =
+      cart.reduce(
+        (total, item) => total + item.product.Price * item.quantity,
+        0
+      ) + 5; // Add shipping fee
 
     // 3. Check wallet balance BEFORE processing
     if (tourist.wallet < totalPrice) {
@@ -5473,7 +5472,6 @@ app.post("/checkout-cart-with-wallet", async (req, res) => {
     await tourist.save();
 
     res.status(200).json({ message: "Payment successful" });
-
 
     for (let i = 0; i < cart.length; i++) {
       product = cart[i].product;
@@ -5635,6 +5633,45 @@ app.delete("/admin/delete-notification", async (req, res) => {
     res.status(500).json({ message: "An error occurred", error: err.message });
   }
 });
+
+app.get("/admin/get-notifications/:username", async (req, res) => {
+  try {
+    const { username } = req.params;
+
+    // Find the admin by username
+    const admin = await adminModel.findOne({ username });
+
+    if (!admin) {
+      return res.status(404).json({ message: "Admin not found." });
+    }
+
+    // Send the notifications array as a response
+    return res.status(200).json({ notifications: admin.notifications });
+  } catch (err) {
+    console.error("Error fetching notifications:", err);
+    return res.status(500).json({ message: "Internal server error." });
+  }
+});
+
+app.get("/seller/get-notifications/:username", async (req, res) => {
+  try {
+    const { username } = req.params;
+
+    // Find the admin by username
+    const seller = await SellerModel.findOne({ username });
+
+    if (!seller) {
+      return res.status(404).json({ message: "Seller not found." });
+    }
+
+    // Send the notifications array as a response
+    return res.status(200).json({ notifications: seller.notifications });
+  } catch (err) {
+    console.error("Error fetching notifications:", err);
+    return res.status(500).json({ message: "Internal server error." });
+  }
+});
+
 app.delete("/seller/delete-notification", async (req, res) => {
   const { notificationId, username } = req.body;
 
@@ -6083,7 +6120,9 @@ app.post("/tourist/updatePreferences", async (req, res) => {
 
     // Ensure action is either "add" or "remove"
     if (action !== "add" && action !== "remove") {
-      return res.status(400).json({ message: "Invalid action, must be 'add' or 'remove'" });
+      return res
+        .status(400)
+        .json({ message: "Invalid action, must be 'add' or 'remove'" });
     }
 
     // Find the tourist by username
@@ -6111,12 +6150,17 @@ app.post("/tourist/updatePreferences", async (req, res) => {
     // Save the updated tourist document
     await tourist.save();
 
-    return res.status(200).json({ message: "Preferences updated successfully"  ,
-      prefrences : tourist.touristprefrences
-    });
+    return res
+      .status(200)
+      .json({
+        message: "Preferences updated successfully",
+        prefrences: tourist.touristprefrences,
+      });
   } catch (err) {
     console.error("Error updating preferences:", err);
-    return res.status(500).json({ message: "Server error while updating preferences" });
+    return res
+      .status(500)
+      .json({ message: "Server error while updating preferences" });
   }
 });
 
@@ -6129,14 +6173,16 @@ app.get("/AllPreferences", async (req, res) => {
     res.status(200).json(preferences);
   } catch (err) {
     console.error("Error fetching preferences:", err);
-    res.status(500).json({ message: "Server error while retrieving preferences" });
+    res
+      .status(500)
+      .json({ message: "Server error while retrieving preferences" });
   }
 });
 
 app.get("/tourist/getPreference", async (req, res) => {
   try {
     const { username } = req.query; // Get username from query parameters
-    
+
     // Check if username is provided
     if (!username) {
       return res.status(400).json({ message: "Username is required" });
@@ -6152,15 +6198,13 @@ app.get("/tourist/getPreference", async (req, res) => {
 
     // Send the preferences
     return res.status(200).json({ preferences: tourist.touristprefrences });
-
   } catch (err) {
     console.error("Error fetching preferences:", err);
-    return res.status(500).json({ message: "Server error while fetching preferences" });
+    return res
+      .status(500)
+      .json({ message: "Server error while fetching preferences" });
   }
 });
-
-
-
 
 // Start the server
 app.listen(3002, () => {
