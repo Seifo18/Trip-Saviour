@@ -2,6 +2,9 @@
  <div align="center">
   <h1>Trip Saviour ⛱️⛵🌊</h1>
 </div>
+<div align="center">
+ <img src="https://github.com/user-attachments/assets/601c1fd1-2676-453a-8a29-ee3c5b59b865" width="600" height="400">
+</div>
  
 
 Introducing our comprehensive travel platform, designed to simplify and enhance your vacation planning experience. Whether you're envisioning a journey through historic landmarks, a relaxing retreat on serene beaches, or fun-filled family adventures, our app brings all the essential tools together to help you create the perfect trip.
