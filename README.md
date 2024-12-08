@@ -1,4 +1,8 @@
- <h1 style="text-align: center;">Introducing Our All-in-One Travel Planner</h1>
+ <h3 style="text-align: left;">Introducing Our All-in-One Travel Planner</h3>
+ <div align="center">
+  <h1>Trip Saviour ⛱️⛵🌊</h1>
+</div>
+ 
 
 Introducing our comprehensive travel platform, designed to simplify and enhance your vacation planning experience. Whether you're envisioning a journey through historic landmarks, a relaxing retreat on serene beaches, or fun-filled family adventures, our app brings all the essential tools together to help you create the perfect trip.
 
