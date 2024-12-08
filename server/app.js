@@ -4900,8 +4900,7 @@ app.get("/admin/sales-report", async (req, res) => {
         date: item.product?.date || 0, // Convert to ISO string        total: ((item.product?.Price || 0) * 0.1).toFixed(2),
         appCommission: ((item.product?.Price || 0) * 0.1).toFixed(2), // 10% commission
       }))
-    );           
-
+    );
 
     // Calculate total commission for products
     const productCommissionTotal = purchasedProducts.reduce(
@@ -5069,20 +5068,28 @@ app.get("/sales-report/:username", async (req, res) => {
     const itineraryDetails = await Promise.all(
       itineraries.map(async (itinerary) => {
         // Use the activity array from the itinerary
-        const activityDetails = await Promise.all(itinerary.activity.map(async (activityItem) => {
-          const activity = await ActivityModel.findOne({ name: activityItem.name });
-          return {
-            name: activityItem.name,
-            time: activityItem.time,
-            price: activity ? activity.price : 0,
-            bookings: activity ? activity.bookedBy.length : 0,
-            date: activity ? activity.date : itinerary.date_time,
-            month: new Date(activity ? activity.date : itinerary.date_time).toLocaleString("default", {
-              month: "long",
-            }),
-            totalRevenue: activity ? (activity.price * activity.bookedBy.length * 0.1).toFixed(2) : "0.00", // 10% commission
-          };
-        }));
+        const activityDetails = await Promise.all(
+          itinerary.activity.map(async (activityItem) => {
+            const activity = await ActivityModel.findOne({
+              name: activityItem.name,
+            });
+            return {
+              name: activityItem.name,
+              time: activityItem.time,
+              price: activity ? activity.price : 0,
+              bookings: activity ? activity.bookedBy.length : 0,
+              date: activity ? activity.date : itinerary.date_time,
+              month: new Date(
+                activity ? activity.date : itinerary.date_time
+              ).toLocaleString("default", {
+                month: "long",
+              }),
+              totalRevenue: activity
+                ? (activity.price * activity.bookedBy.length * 0.1).toFixed(2)
+                : "0.00", // 10% commission
+            };
+          })
+        );
 
         return {
           Itinerary_Name: itinerary.Itinerary_Name,
@@ -5716,6 +5723,25 @@ app.delete("/seller/delete-notification", async (req, res) => {
   }
 });
 
+app.get("/tourist/get-notifications/:username", async (req, res) => {
+  try {
+    const { username } = req.params;
+
+    // Find the admin by username
+    const tourist = await TouristModel.findOne({ username });
+
+    if (!seller) {
+      return res.status(404).json({ message: "Seller not found." });
+    }
+
+    // Send the notifications array as a response
+    return res.status(200).json({ notifications: tourist.notifications });
+  } catch (err) {
+    console.error("Error fetching notifications:", err);
+    return res.status(500).json({ message: "Internal server error." });
+  }
+});
+
 app.post("/create-checkout-session", async (req, res) => {
   console.log("fl checkout");
   const { products, category, currency } = req.body;
@@ -6165,12 +6191,10 @@ app.post("/tourist/updatePreferences", async (req, res) => {
     // Save the updated tourist document
     await tourist.save();
 
-    return res
-      .status(200)
-      .json({
-        message: "Preferences updated successfully",
-        prefrences: tourist.touristprefrences,
-      });
+    return res.status(200).json({
+      message: "Preferences updated successfully",
+      prefrences: tourist.touristprefrences,
+    });
   } catch (err) {
     console.error("Error updating preferences:", err);
     return res

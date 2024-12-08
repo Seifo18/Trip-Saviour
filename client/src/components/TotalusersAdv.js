@@ -1,10 +1,19 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { Container, Row, Col, Card, Alert, Form, Button, Dropdown } from 'react-bootstrap';
+import {
+  Container,
+  Row,
+  Col,
+  Card,
+  Alert,
+  Form,
+  Button,
+  Dropdown,
+} from "react-bootstrap";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import CustomNavbar from "./CustomNavbar";
-import { Bar } from 'react-chartjs-2';
+import { Bar } from "react-chartjs-2";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -13,9 +22,17 @@ import {
   Title,
   Tooltip,
   Legend,
-} from 'chart.js';
+} from "chart.js";
+import AdvertiserNavbar from "./advertiser/AdvertiserNavbar";
 
-ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  Title,
+  Tooltip,
+  Legend
+);
 
 const TouristReportA = () => {
   const [touristReport, setTouristReport] = useState(null);
@@ -47,7 +64,9 @@ const TouristReportA = () => {
         generateMonthlyReport(response.data);
         calculateTotalTourists(response.data);
       } catch (error) {
-        setError(error.response?.data.message || "Error loading tourist report");
+        setError(
+          error.response?.data.message || "Error loading tourist report"
+        );
       } finally {
         setLoading(false);
       }
@@ -61,9 +80,13 @@ const TouristReportA = () => {
     const allMonths = new Set();
 
     (data.activities || []).forEach((activity) => {
-      const activityMonth = new Date(activity.date).toLocaleDateString("en-US", { year: 'numeric', month: 'short' });
+      const activityMonth = new Date(activity.date).toLocaleDateString(
+        "en-US",
+        { year: "numeric", month: "short" }
+      );
       allMonths.add(activityMonth);
-      monthlyData[activityMonth] = (monthlyData[activityMonth] || 0) + activity.totalTourists;
+      monthlyData[activityMonth] =
+        (monthlyData[activityMonth] || 0) + activity.totalTourists;
     });
 
     const months = Array.from(allMonths).sort();
@@ -96,10 +119,10 @@ const TouristReportA = () => {
     labels: Object.keys(monthlyReport),
     datasets: [
       {
-        label: 'Tourists per Month',
+        label: "Tourists per Month",
         data: Object.values(monthlyReport),
-        backgroundColor: 'rgba(93, 222, 194, 0.6)',
-        borderColor: 'rgba(93, 222, 194, 1)',
+        backgroundColor: "rgba(93, 222, 194, 0.6)",
+        borderColor: "rgba(93, 222, 194, 1)",
         borderWidth: 1,
       },
     ],
@@ -110,7 +133,11 @@ const TouristReportA = () => {
     maintainAspectRatio: false,
     plugins: {
       legend: { display: false },
-      title: { display: true, text: 'Tourist Distribution by Month', font: { size: 14 } },
+      title: {
+        display: true,
+        text: "Tourist Distribution by Month",
+        font: { size: 14 },
+      },
     },
     scales: {
       x: { grid: { display: false } },
@@ -119,44 +146,64 @@ const TouristReportA = () => {
   };
 
   const renderTable = (data, headers) => (
-    <table style={{
-      marginTop: "20px",
-      width: "100%",
-      borderCollapse: "collapse",
-      backgroundColor: "#ffffff",
-      borderRadius: "8px",
-      overflow: "hidden",
-      boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)"
-    }}>
+    <table
+      style={{
+        marginTop: "20px",
+        width: "100%",
+        borderCollapse: "collapse",
+        backgroundColor: "#ffffff",
+        borderRadius: "8px",
+        overflow: "hidden",
+        boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
+      }}
+    >
       <thead style={{ backgroundColor: "#5ddec2", color: "white" }}>
         <tr>
           {headers.map((header, idx) => (
-            <th key={idx} style={{
-              border: "1px solid #ddd",
-              padding: "12px",
-              textAlign: "center",
-              fontSize: "16px",
-              fontWeight: "bold"
-            }}>{header}</th>
+            <th
+              key={idx}
+              style={{
+                border: "1px solid #ddd",
+                padding: "12px",
+                textAlign: "center",
+                fontSize: "16px",
+                fontWeight: "bold",
+              }}
+            >
+              {header}
+            </th>
           ))}
         </tr>
       </thead>
       <tbody>
         {data.map((row, index) => (
-          <tr key={index} style={{
-            backgroundColor: index % 2 === 0 ? "#f9f9f9" : "#ffffff",
-            transition: "background-color 0.3s"
-          }}
-            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#e3f2fd"}
-            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = index % 2 === 0 ? "#f9f9f9" : "#ffffff"}>
+          <tr
+            key={index}
+            style={{
+              backgroundColor: index % 2 === 0 ? "#f9f9f9" : "#ffffff",
+              transition: "background-color 0.3s",
+            }}
+            onMouseEnter={(e) =>
+              (e.currentTarget.style.backgroundColor = "#e3f2fd")
+            }
+            onMouseLeave={(e) =>
+              (e.currentTarget.style.backgroundColor =
+                index % 2 === 0 ? "#f9f9f9" : "#ffffff")
+            }
+          >
             {Object.values(row).map((value, idx) => (
-              <td key={idx} style={{
-                border: "1px solid #ddd",
-                padding: "12px",
-                fontSize: "14px",
-                color: "#333",
-                textAlign: "center"
-              }}>{value}</td>
+              <td
+                key={idx}
+                style={{
+                  border: "1px solid #ddd",
+                  padding: "12px",
+                  fontSize: "14px",
+                  color: "#333",
+                  textAlign: "center",
+                }}
+              >
+                {value}
+              </td>
             ))}
           </tr>
         ))}
@@ -169,12 +216,16 @@ const TouristReportA = () => {
   }
 
   if (error) {
-    return <Alert variant="danger" className="mt-5">{error}</Alert>;
+    return (
+      <Alert variant="danger" className="mt-5">
+        {error}
+      </Alert>
+    );
   }
 
   return (
     <>
-      <CustomNavbar />
+      <AdvertiserNavbar />
       <div className="container-fluid">
         <div className="container d-flex flex-row w-100 justify-content-end align-items-center mt-3">
           <svg
@@ -198,7 +249,10 @@ const TouristReportA = () => {
           {showFilters && (
             <div className="ms-3 justify-content-start">
               <form
-                onSubmit={(e) => { e.preventDefault(); applyFilters(); }}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  applyFilters();
+                }}
                 className="container"
                 style={{
                   position: "absolute",
@@ -256,11 +310,20 @@ const TouristReportA = () => {
         </div>
 
         <Container className="mt-4">
-          <h1 className="text-center mb-3">Tourist Report for {touristReport?.username}</h1>
+          <h1 className="text-center mb-3">
+            Tourist Report for {touristReport?.username}
+          </h1>
 
           <Row className="gy-3">
             <Col md={4}>
-              <Card className="text-center" style={{ backgroundColor: '#f7fbfc', color: '#007b83', height: '300px' }}>
+              <Card
+                className="text-center"
+                style={{
+                  backgroundColor: "#f7fbfc",
+                  color: "#007b83",
+                  height: "300px",
+                }}
+              >
                 <Card.Body>
                   <Card.Title>Total Tourists</Card.Title>
                   <Card.Text className="display-6">{totalTourists}</Card.Text>
@@ -269,16 +332,32 @@ const TouristReportA = () => {
               </Card>
             </Col>
             <Col md={4}>
-              <Card className="text-center" style={{ backgroundColor: '#fff5e6', color: '#ff8c00', height: '300px' }}>
+              <Card
+                className="text-center"
+                style={{
+                  backgroundColor: "#fff5e6",
+                  color: "#ff8c00",
+                  height: "300px",
+                }}
+              >
                 <Card.Body>
                   <Card.Title>Filtered Tourists</Card.Title>
-                  <Card.Text className="display-6">{filteredTourists}</Card.Text>
-                  <p>{filterMonth ? `in ${filterMonth}` : 'Select a month to filter'}</p>
+                  <Card.Text className="display-6">
+                    {filteredTourists}
+                  </Card.Text>
+                  <p>
+                    {filterMonth
+                      ? `in ${filterMonth}`
+                      : "Select a month to filter"}
+                  </p>
                 </Card.Body>
               </Card>
             </Col>
             <Col md={4}>
-              <Card className="text-center" style={{ backgroundColor: '#f4f7fc', height: '300px' }}>
+              <Card
+                className="text-center"
+                style={{ backgroundColor: "#f4f7fc", height: "300px" }}
+              >
                 <Card.Body>
                   <Bar data={chartData} options={chartOptions} />
                 </Card.Body>
@@ -311,16 +390,20 @@ const TouristReportA = () => {
           <h5 className="mt-4">Activities:</h5>
           {touristReport?.activities.length > 0 ? (
             renderTable(
-              touristReport.activities.map(({ name, date, totalTourists }, idx) => ({
-                '#': idx + 1,
-                'Activity Name': name,
-                'Date': new Date(date).toLocaleDateString("en-US"),
-                'Total Tourists': totalTourists,
-              })),
-              ['#', 'Activity Name', 'Date', 'Total Tourists']
+              touristReport.activities.map(
+                ({ name, date, totalTourists }, idx) => ({
+                  "#": idx + 1,
+                  "Activity Name": name,
+                  Date: new Date(date).toLocaleDateString("en-US"),
+                  "Total Tourists": totalTourists,
+                })
+              ),
+              ["#", "Activity Name", "Date", "Total Tourists"]
             )
           ) : (
-            <Alert variant="info">No tourist data available for your activities.</Alert>
+            <Alert variant="info">
+              No tourist data available for your activities.
+            </Alert>
           )}
         </Container>
       </div>
@@ -329,4 +412,3 @@ const TouristReportA = () => {
 };
 
 export default TouristReportA;
-

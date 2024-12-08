@@ -33,6 +33,35 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
   const [promocodes, setPromocodes] = useState([]);
   const [showPromocodes, setShowPromocodes] = useState(false);
 
+  const [notifications, setNotifications] = useState([]);
+  const [showNotifications, setShowNotifications] = useState(false);
+
+  useEffect(() => {
+    const fetchNotifications = async () => {
+      try {
+        const user = JSON.parse(localStorage.getItem("user"));
+        if (user) {
+          const response = await fetch(
+            `http://localhost:3002/tourist/get-notifications/${user.username}`
+          );
+          // Assuming the backend sends an array of notification messages
+          const data = await response.json(); // Parse JSON response
+
+          // Check if notifications are present and set the state
+          if (data.notifications) {
+            setNotifications(data.notifications); // Assuming it's an array of messages
+          } else {
+            console.error("No notifications found.");
+          }
+        }
+      } catch (err) {
+        console.error("Error fetching notifications:", err);
+      }
+    };
+
+    fetchNotifications();
+  }, []);
+
   useEffect(() => {
     const fetchPromocodes = async () => {
       try {
@@ -680,8 +709,8 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
               <svg
                 onClick={() => setShowPromocodes(!showPromocodes)}
                 xmlns="http://www.w3.org/2000/svg"
-                width="16"
-                height="16"
+                width="25"
+                height="25"
                 fill="#5ddec2"
                 class="bi bi-ticket"
                 viewBox="0 0 16 16"
@@ -692,6 +721,7 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
               {/* notification icon */}
               <svg
                 id="Notification"
+                onClick={() => setShowNotifications(!showNotifications)}
                 xmlns="http://www.w3.org/2000/svg"
                 width="25"
                 height="25"
@@ -710,8 +740,8 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
-                    width="16"
-                    height="16"
+                    width="25"
+                    height="25"
                     fill="currentColor"
                     class="bi bi-bag-heart"
                     viewBox="0 0 16 16"
@@ -734,15 +764,25 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
                 </a>
               </li>
               <li className="nav-item dropdown">
-                <img
-                  src="https://via.placeholder.com/40"
+                <svg
                   alt="Profile"
-                  className="rounded-circle dropdown-toggle me-lg-3"
                   style={{ cursor: "pointer" }}
                   id="profileDropdown"
                   data-bs-toggle="dropdown"
                   aria-expanded="false"
-                />
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="25"
+                  height="25"
+                  fill="#5ddec2"
+                  class="bi bi-person-circle"
+                  viewBox="0 0 16 16"
+                >
+                  <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
+                  <path
+                    fill-rule="evenodd"
+                    d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1"
+                  />
+                </svg>
                 <ul
                   className="dropdown-menu dropdown-menu-end me-2"
                   aria-labelledby="navbarDropdownMenuLink"
@@ -1049,6 +1089,48 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
                 )}
               </div>
             </div>
+          </div>
+        )}
+
+        {showNotifications && (
+          <div
+            className="notification-dropdown"
+            style={{
+              position: "absolute",
+              top: "40px", // Adjust as needed
+              right: "0",
+              backgroundColor: "#fff",
+              border: "1px solid #ccc",
+              borderRadius: "5px",
+              boxShadow: "0 4px 8px rgba(0,0,0,0.1)",
+              zIndex: 1050,
+              width: "300px", // Adjust width as needed
+              maxHeight: "400px",
+              overflowY: "auto",
+            }}
+          >
+            {notifications.length > 0 ? (
+              notifications.map((notification, index) => (
+                <div
+                  key={index}
+                  style={{
+                    padding: "10px",
+                    borderBottom: "1px solid #eee",
+                  }}
+                >
+                  {" "}
+                  <p style={{ color: "#000000", margin: 0 }}>
+                    {notification.message}
+                  </p>
+                </div>
+              ))
+            ) : (
+              <p
+                style={{ padding: "10px", textAlign: "center", color: "#666" }}
+              >
+                No Notifications
+              </p>
+            )}
           </div>
         )}
 

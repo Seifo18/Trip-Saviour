@@ -1,9 +1,16 @@
 import React, { useState, useEffect } from "react";
-import { Container, Spinner, Alert, Form, Button, Dropdown } from "react-bootstrap";
+import {
+  Container,
+  Spinner,
+  Alert,
+  Form,
+  Button,
+  Dropdown,
+} from "react-bootstrap";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-import CustomNavbar from "./CustomNavbar";
 import axios from "axios";
+import AdvertiserNavbar from "./advertiser/AdvertiserNavbar";
 
 const ActivitySalesReport = () => {
   const [salesReport, setSalesReport] = useState(null);
@@ -36,12 +43,17 @@ const ActivitySalesReport = () => {
     setError("");
 
     try {
-      const response = await axios.get(`http://localhost:3002/advertiser-sales-report/${username}`);
+      const response = await axios.get(
+        `http://localhost:3002/advertiser-sales-report/${username}`
+      );
       const data = response.data;
       console.log(data);
 
       const validActivities = data.activities.map((activity) => {
-        if (activity.date && new Date(activity.date).toString() === "Invalid Date") {
+        if (
+          activity.date &&
+          new Date(activity.date).toString() === "Invalid Date"
+        ) {
           activity.date = null;
         }
         return activity;
@@ -51,7 +63,9 @@ const ActivitySalesReport = () => {
       setFilteredActivities(validActivities);
       calculateTotalRevenue(validActivities);
 
-      const uniqueNames = [...new Set(validActivities.map(activity => activity.name))];
+      const uniqueNames = [
+        ...new Set(validActivities.map((activity) => activity.name)),
+      ];
       setUniqueActivityNames(uniqueNames);
     } catch (err) {
       setError(err.response?.data.message || "Failed to fetch sales report.");
@@ -66,20 +80,21 @@ const ActivitySalesReport = () => {
     let filtered = [...salesReport.activities];
 
     if (filterName) {
-      filtered = filtered.filter((activity) =>
-        activity.name.toLowerCase() === filterName.toLowerCase()
+      filtered = filtered.filter(
+        (activity) => activity.name.toLowerCase() === filterName.toLowerCase()
       );
     }
 
     if (filterDate) {
-      const selectedDate = filterDate.toISOString().split('T')[0];
-      filtered = filtered.filter(activity => {
+      const selectedDate = filterDate.toISOString().split("T")[0];
+      filtered = filtered.filter((activity) => {
         if (!activity.date) return false;
-        const activityDate = new Date(activity.date).toISOString().split('T')[0];
+        const activityDate = new Date(activity.date)
+          .toISOString()
+          .split("T")[0];
         return activityDate === selectedDate;
       });
     }
-    
 
     if (filterMonth) {
       filtered = filtered.filter((activity) => {
@@ -111,44 +126,64 @@ const ActivitySalesReport = () => {
   };
 
   const renderTable = (data, headers) => (
-    <table style={{
-      marginTop: "20px",
-      width: "100%",
-      borderCollapse: "collapse",
-      backgroundColor: "#ffffff",
-      borderRadius: "8px",
-      overflow: "hidden",
-      boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)"
-    }}>
+    <table
+      style={{
+        marginTop: "20px",
+        width: "100%",
+        borderCollapse: "collapse",
+        backgroundColor: "#ffffff",
+        borderRadius: "8px",
+        overflow: "hidden",
+        boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
+      }}
+    >
       <thead style={{ backgroundColor: "#5ddec2", color: "white" }}>
         <tr>
           {headers.map((header, idx) => (
-            <th key={idx} style={{
-              border: "1px solid #ddd",
-              padding: "12px",
-              textAlign: "center",
-              fontSize: "16px",
-              fontWeight: "bold"
-            }}>{header}</th>
+            <th
+              key={idx}
+              style={{
+                border: "1px solid #ddd",
+                padding: "12px",
+                textAlign: "center",
+                fontSize: "16px",
+                fontWeight: "bold",
+              }}
+            >
+              {header}
+            </th>
           ))}
         </tr>
       </thead>
       <tbody>
         {data.map((row, index) => (
-          <tr key={index} style={{
-            backgroundColor: index % 2 === 0 ? "#f9f9f9" : "#ffffff",
-            transition: "background-color 0.3s"
-          }}
-            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#e3f2fd"}
-            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = index % 2 === 0 ? "#f9f9f9" : "#ffffff"}>
+          <tr
+            key={index}
+            style={{
+              backgroundColor: index % 2 === 0 ? "#f9f9f9" : "#ffffff",
+              transition: "background-color 0.3s",
+            }}
+            onMouseEnter={(e) =>
+              (e.currentTarget.style.backgroundColor = "#e3f2fd")
+            }
+            onMouseLeave={(e) =>
+              (e.currentTarget.style.backgroundColor =
+                index % 2 === 0 ? "#f9f9f9" : "#ffffff")
+            }
+          >
             {Object.values(row).map((value, idx) => (
-              <td key={idx} style={{
-                border: "1px solid #ddd",
-                padding: "12px",
-                fontSize: "14px",
-                color: "#333",
-                textAlign: "center"
-              }}>{value}</td>
+              <td
+                key={idx}
+                style={{
+                  border: "1px solid #ddd",
+                  padding: "12px",
+                  fontSize: "14px",
+                  color: "#333",
+                  textAlign: "center",
+                }}
+              >
+                {value}
+              </td>
             ))}
           </tr>
         ))}
@@ -167,12 +202,16 @@ const ActivitySalesReport = () => {
   }
 
   if (error) {
-    return <Alert variant="danger" className="mt-5">{error}</Alert>;
+    return (
+      <Alert variant="danger" className="mt-5">
+        {error}
+      </Alert>
+    );
   }
 
   return (
     <>
-      <CustomNavbar />
+      <AdvertiserNavbar />
       <div className="container-fluid">
         <div className="container d-flex flex-row w-100 justify-content-end align-items-center mt-3">
           <svg
@@ -196,7 +235,10 @@ const ActivitySalesReport = () => {
           {showFilters && (
             <div className="ms-3 justify-content-start">
               <form
-                onSubmit={(e) => { e.preventDefault(); applyFilters(); }}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  applyFilters();
+                }}
                 className="container"
                 style={{
                   position: "absolute",
@@ -236,15 +278,19 @@ const ActivitySalesReport = () => {
                           {filterName || "Select Activity"}
                         </Dropdown.Toggle>
                         <Dropdown.Menu>
-                          <Dropdown.Item onClick={() => setFilterName("")}>All Activities</Dropdown.Item>
+                          <Dropdown.Item onClick={() => setFilterName("")}>
+                            All Activities
+                          </Dropdown.Item>
                           {uniqueActivityNames.map((name, index) => (
-                            <Dropdown.Item key={index} onClick={() => setFilterName(name)}>
+                            <Dropdown.Item
+                              key={index}
+                              onClick={() => setFilterName(name)}
+                            >
                               {name}
                             </Dropdown.Item>
                           ))}
                         </Dropdown.Menu>
                       </Dropdown>
-
 
                       <label>Date:</label>
                       <DatePicker
@@ -293,24 +339,41 @@ const ActivitySalesReport = () => {
 
         <Container className="mt-5">
           <h1 className="text-center mb-4">Activity Sales Report</h1>
-          
+
           <h3>Total Revenue: ${totalRevenue.toFixed(2)}</h3>
 
           {filteredActivities.length > 0 ? (
-        renderTable(
-          filteredActivities.map((activity, index) => ({
-            '#': index + 1,
-            'Activity Name': activity.name,
-            'Price': `$${activity.price}`,
-            'Bookings': activity.bookings,
-            'Date': activity.date ? new Date(activity.date).toLocaleDateString('en-US', { year: 'numeric', month: '2-digit', day: '2-digit' }) : "Date not available",
-            'Total Revenue': `$${activity.totalRevenue ? parseFloat(activity.totalRevenue).toFixed(2) : '0.00'}`,
-          })),
-          ['#', 'Activity Name', 'Price', 'Bookings', 'Date', 'Total Revenue']
-        )
-      ) : (
-        <Alert variant="info">No activities found.</Alert>
-      )}
+            renderTable(
+              filteredActivities.map((activity, index) => ({
+                "#": index + 1,
+                "Activity Name": activity.name,
+                Price: `$${activity.price}`,
+                Bookings: activity.bookings,
+                Date: activity.date
+                  ? new Date(activity.date).toLocaleDateString("en-US", {
+                      year: "numeric",
+                      month: "2-digit",
+                      day: "2-digit",
+                    })
+                  : "Date not available",
+                "Total Revenue": `$${
+                  activity.totalRevenue
+                    ? parseFloat(activity.totalRevenue).toFixed(2)
+                    : "0.00"
+                }`,
+              })),
+              [
+                "#",
+                "Activity Name",
+                "Price",
+                "Bookings",
+                "Date",
+                "Total Revenue",
+              ]
+            )
+          ) : (
+            <Alert variant="info">No activities found.</Alert>
+          )}
         </Container>
       </div>
     </>
@@ -318,4 +381,3 @@ const ActivitySalesReport = () => {
 };
 
 export default ActivitySalesReport;
-

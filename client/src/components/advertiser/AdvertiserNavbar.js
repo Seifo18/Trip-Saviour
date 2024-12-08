@@ -121,7 +121,7 @@ function AdvertiserNavbar() {
 
   return (
     <>
-      <nav className="container-fluid navbar navbar-expand-lg navbar-light bg-white mb-5">
+      <nav className="container-fluid shadow-sm navbar navbar-expand-lg navbar-light bg-white">
         <a
           className="navbar-brand ms- fs-3"
           href="/"
@@ -141,36 +141,10 @@ function AdvertiserNavbar() {
           <span className="navbar-toggler-icon"></span>
         </button>
         <div
-          className="collapse navbar-collapse ms-1 mb-lg-0 mb-4 mt-lg-0 mt-4"
+          className="collapse navbar-collapse justify-content-end"
           id="navbarNav"
         >
-          <ul className="navbar-nav fs-5 ms-0">
-            <li className="nav-item">
-              <a
-                className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"
-                style={{ color: "#9095A1" }}
-              >
-                Home
-              </a>
-            </li>
-            <li className="nav-item">
-            <Link
-              to="/revA-report"
-              className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"
-              style={{ color: "#9095A1" }}
-            >
-              Sales Report
-            </Link>
-          </li>
-          <li className="nav-item">
-            <Link
-              to="/total-tourist-booked-act"
-              className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"
-              style={{ color: "#9095A1" }}
-            >
-              Total contributers
-            </Link>
-          </li>
+          <ul className="navbar-nav ms-0" style={{ fontSize: "18px" }}>
             <li className="nav-item dropdown">
               <a
                 className="nav-link dropdown-toggle me-lg-4"
@@ -206,6 +180,24 @@ function AdvertiserNavbar() {
                   </button>
                 </li>
               </ul>
+            </li>
+            <li className="nav-item">
+              <Link
+                to="/revA-report"
+                className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"
+                style={{ color: "#9095A1" }}
+              >
+                Sales Report
+              </Link>
+            </li>
+            <li className="nav-item">
+              <Link
+                to="/total-tourist-booked-act"
+                className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"
+                style={{ color: "#9095A1" }}
+              >
+                Total contributers
+              </Link>
             </li>
           </ul>
           <div className="d-flex ms-auto">
