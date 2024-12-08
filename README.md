@@ -20,7 +20,7 @@ Introducing our comprehensive travel platform, designed to simplify and enhance 
 7. [Tech Stack](#tech-stack)
 8. [Installation](#installation)
 9. [How to Use](#how-to-use)
-10. [API Documentation](#api-documentation)
+10. [ Documentation](#-documentation)
 10. [Testing](#testing)
 11. [Roadmap](#roadmap)
 12. [Contributing](#contributing)
@@ -36,7 +36,7 @@ Introducing our comprehensive travel platform, designed to simplify and enhance 
 The **Virtual Trip Planner** simplifies travel planning by offering:
 - Personalized recommendations based on user preferences (budget, interests, travel dates).
 - Interactive maps for visualizing destinations and routes.
-- Seamless integration with travel APIs for real-time data on flights, hotels, and activities.
+- Seamless integration with travel s for real-time data on flights, hotels, and activities.
 
 This project aims to make travel planning hassle-free and enjoyable.
 
@@ -152,7 +152,7 @@ Airbnb code style is what we attempted to stay consistent  with throughout the e
 - **Frontend**: React.js, Bootstrap
 - **Backend**: Node.js, Express.js
 - **Database**: MongoDB
-- **APIs**: Google Maps API, ExchangeRate API, NodeMailer API, Amadeus API, Stripe API
+- **s**: Google Maps , ExchangeRate , NodeMailer , Amadeus , Stripe 
 
 ---
 
@@ -217,31 +217,36 @@ Airbnb code style is what we attempted to stay consistent  with throughout the e
 
 ---
 
-# API Documentation
 
-The backend APIs power the Virtual Trip Planner. Here's an example of an endpoint:
+#  Documentation
 
-### Fetch Destinations
+The backend s power the Virtual Trip Planner. Here's an example of an endpoint:
+
+### Exchange Rate 
+Get real-time currency exchange rates from exchangerate-.com.
+
+**Endpoint:**
 ```http
-GET /api/destinations?query=paris
+GET https://.exchangerate-.com/v4/latest/{base-currency}
 ```
 #### Parameters:
-- `query` (string): The destination name.
+base-currency (string): The currency code to convert from (e.g. USD)
 
 #### Response:
 ```json
 {
-  "destinations": [
-    {
-      "name": "Eiffel Tower",
-      "type": "Landmark",
-      "description": "An iconic symbol of Paris."
-    }
-  ]
+  "base": "USD",
+  "date": "2024-03-20", 
+  "rates": {
+    "EUR": 0.9185,
+    "GBP": 0.7860,
+    "EGP": 30.90,
+    "JPY": 148.45
+  }
 }
 ```
 
-For detailed API documentation, visit [API Docs](https://example.com/docs).
+For detailed  documentation, visit [Exchange Rate  Docs](https://.exchangerate-.com).
 
 ---
 ## Testing
@@ -437,7 +442,7 @@ To test the backend routes for the following, you can use Postman. Below are som
 # Roadmap
 
 - [x] Basic itinerary generation
-- [x] Integration with travel APIs
+- [x] Integration with travel s
 - [ ] Social media sharing
 - [ ] Enhanced multi-language support
 
@@ -492,15 +497,15 @@ Team Members:
 
 # License
 
-This project utilizes several third-party tools and APIs, each with its own licensing terms:
+This project utilizes several third-party tools and s, each with its own licensing terms:
 
 - **Stripe CLI:** Licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Permits use, modification, and distribution under the license terms.
 
 - **Nodemailer:** Licensed under the [MIT License](https://nodemailer.com/about/license/).
 - **Google Maps Platform:** Usage is subject to [Google's Terms of Service](https://developers.google.com/maps/terms-20180207).
-- **Amadeus API:** Access requires signing the Amadeus API license agreement. For more information, visit the [Amadeus API Certification Procedure](https://api.dev.amadeus.net/api/Marketing/UserLab/CertificationProcedure.htm).
+- **Amadeus :** Access requires signing the Amadeus  license agreement. For more information, visit the [Amadeus  Certification Procedure](https://.dev.amadeus.net//Marketing/UserLab/CertificationProcedure.htm).
 
-Please ensure compliance with each license when using these tools and APIs.
+Please ensure compliance with each license when using these tools and s.
 
 ---
 
@@ -513,5 +518,5 @@ Please ensure compliance with each license when using these tools and APIs.
 
 # Acknowledgments
 
-- [Google Maps API](https://developers.google.com/maps)
-- [ExchangeRate API](https://www.exchangerate-api.com)
+- [Google Maps ](https://developers.google.com/maps)
+- [ExchangeRate ](https://www.exchangerate-.com)
