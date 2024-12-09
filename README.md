@@ -23,13 +23,12 @@ Introducing our comprehensive travel platform, designed to simplify and enhance 
 8. [Installation](#installation)
 9. [How to Use](#how-to-use)
 10. [API Refrences](#api-refrences)
-10. [Testing](#testing)
+10. [Tests](#tests)
 11. [Roadmap](#roadmap)
 12. [Contributing](#contributing)
 13. [Credits](#credits)
 14. [License](#license)
 15. [Contact](#contact)
-16. [Acknowledgments](#acknowledgments)
 
 ---
 
@@ -493,7 +492,8 @@ GET https://.exchangerate-.com/v4/latest/{base-currency}
 For detailed  documentation, visit [Exchange Rate  Docs](https://api.exchangerate-api.com).
 
 ---
-## Testing
+
+# Tests
 
 To test the backend routes for the following, you can use Postman. Below are some examples:
 
@@ -759,8 +759,3 @@ Please ensure compliance with each license when using these tools and s.
 - **Project Repository**: [GitHub Repo](https://github.com/Advanced-computer-lab-2024/Trip-Saviour-.git)
 
 ---
-
-# Acknowledgments
-
-- [Google Maps ](https://developers.google.com/maps)
-- [ExchangeRate ](https://www.exchangerate-.com)
