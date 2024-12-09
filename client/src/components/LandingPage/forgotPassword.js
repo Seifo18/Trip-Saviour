@@ -75,7 +75,6 @@ const ForgotPassword = () => {
 const styles = {
   container: {
     width: '35vw',
-    margin: '0 auto',
     padding: '20px',
     backgroundColor: '#f9f9f988',
     border: '1px solid #fff',
@@ -87,7 +86,6 @@ const styles = {
     marginBottom: '20px',
   },
   formContainer: {
-    display: 'flex',
     flexDirection: 'column',
   },
   label: {

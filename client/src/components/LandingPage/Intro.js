@@ -28,12 +28,15 @@ const Intro = () => {
     setShowForgotPassword(false);
   };
 
-  const closeLogin = () => setShowLogin(false);
+  const closeLogin = () => {setShowLogin(false);}
 
   const openForgotPassword = () => {
     setShowForgotPassword(true);
     setShowLogin(false);
   };
+
+  const closeForgotPassword = () => {setShowForgotPassword(false);}
+
 
   const handleActivities = () => {
     navigate("/view-upcoming-activities");
@@ -46,7 +49,7 @@ const Intro = () => {
   const handleHistoricalPlaces = () => {
     navigate("/view-historicalPlaces");
   };
-  const closeSignup = () => setShowSignup(false);
+  const closeSignup = () => {setShowSignup(false);}
 
   return (
     <div>
@@ -57,25 +60,49 @@ const Intro = () => {
         className="container-fluid img-bg-plane d-flex justify-content-center align-items-center"
         style={{ backgroundImage: `url(${backgroundImage})` }}
       >
-        {!showSignup && !showLogin && (
-          <div className="row text-center py-5">
-            <h1 className="fw-bold animate__animated animate__fadeInUpBig" style={{fontSize: '160px', color: '#000000BB'}}>
-              Trip Saviour
-            </h1>
+        {!showSignup && !showLogin && !showForgotPassword &&(
+          <div className="row mt-3 filter-div text-center py-5 animate__animated animate__fadeInUpBig">
+           
+            <h1 className="text-white fw-bold fs-1 mb-1 " style={{marginLeft:"40px"}}>
+          Plan Your Trip With Trip Saviour
+        </h1>
+        <p className="text-gray fs-6 mb-2" style={{marginLeft:"40px"}}>
+          Discover new destinations and adventures, all in one place.
+        </p>
+        <p className="text-gray fs-6 mb-2"style={{marginLeft:"40px"}}>
+          Seamless planning, booking, and unforgettable experiences await.
+        </p>
             
           </div>
         )}
+        {/* Login Modal */}
         {showLogin && (
           <div className="modal-overlay">
             <div className="modal-content">
-              <div class="close" onClick={closeLogin}>
-                <div class="line one"></div>
-                <div class="line two"></div>
+              <div className="close" onClick={closeLogin}>
+                <div className="line one"></div>
+                <div className="line two"></div>
               </div>
-              <LoginModal closeSignup={closeLogin} />
+              <LoginModal
+                closeLogin={closeLogin}
+                setShowForgotPassword={openForgotPassword}
+              />
             </div>
           </div>
         )}
+
+{showForgotPassword && (
+         <div className="model-overlay">
+         <div className="model content">
+              <div className="close" onClick={closeForgotPassword}>
+                <div className="line one"></div>
+                <div className="line two"></div>
+              </div>
+              <ForgotPassword />
+            </div>
+          </div>
+        )}
+
         {showSignup && (
           <div className="modal-overlay">
             <div className="modal-content">

@@ -134,6 +134,7 @@ import TouristBookedActivities from "./components/Profile/TouristBookedActivitie
 import TouristBookedFlights from "./components/Profile/TouristBookedFlights.js";
 import TouristBookedHotels from "./components/Profile/TouristBookedHotels.js";
 import TouristBookedTransport from "./components/Profile/TouristBookedTransport.js";
+import BookmarkItinerary from "./components/Profile/BookmarkItinerary.js";
 
 ////////////////tourguide////////////////////////////////////////
 import TourGuideItineraries from "./components/tourGuide/TourGuideItineraries.js";
@@ -447,6 +448,7 @@ const App = () => {
           path="/tourist-booked-transport"
           element={<TouristBookedTransport />}
         />
+        <Route path="/tourist-bookmark-itineraries" element={<BookmarkItinerary />} />
         <Route
           path="/share/historicalPlace/:id"
           element={<ViewHPGuestDetails />}

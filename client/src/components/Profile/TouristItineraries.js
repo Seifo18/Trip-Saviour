@@ -49,6 +49,66 @@ const TouristItinerary = () => {
   const [paymentMethod, setPaymentMethod] = useState("");
   const [cart, setCart] = useState([]); // Example cart state
 
+  const handleBookmark = async (itinerary) => {
+    const user = JSON.parse(localStorage.getItem("user")); // Ensure a user is logged in
+    const touristId = user ? user._id : null;
+
+    if (!touristId) {
+      alert("You must be logged in to bookmark an itinerary.");
+      return;
+    }
+
+    try {
+      await axios.post("http://localhost:3002/api/bookmark/add", {
+        touristId: touristId,
+        eventId: itinerary._id,
+        type: "itinerary",
+      });
+      alert("Itinerary bookmarked successfully!");
+    } catch (error) {
+      if (
+        error.response &&
+        error.response.status === 400 &&
+        error.response.data.message === "Event already bookmarked"
+      ) {
+        alert("This itinerary is already bookmarked.");
+      } else {
+        console.error("Error bookmarking itinerary:", error);
+        alert("Failed to bookmark itinerary. Please try again.");
+      }
+    }
+  };
+
+  const handleRemoveBookmark = async (itinerary) => {
+    const user = JSON.parse(localStorage.getItem("user")); // Ensure a user is logged in
+    const touristId = user ? user._id : null;
+  
+    if (!touristId) {
+      alert("You must be logged in to remove a bookmark.");
+      return;
+    }
+  
+    try {
+      await axios.post("http://localhost:3002/api/bookmark/remove", {
+        touristId: touristId,
+        eventId: itinerary._id,
+        type: "itinerary",
+      });
+      alert("Itinerary removed from bookmarks successfully!");
+    } catch (error) {
+      if (
+        error.response &&
+        error.response.status === 404 &&
+        error.response.data.message === "Bookmark not found"
+      ) {
+        alert("This itinerary is not bookmarked.");
+      } else {
+        console.error("Error removing bookmark:", error);
+        alert("Failed to remove bookmark. Please try again.");
+      }
+    }
+  };
+
   const handleAddAddress = () => {
     // Add address logic
   };
@@ -671,16 +731,30 @@ const TouristItinerary = () => {
                   >
                     <div className="itinerary-title d-flex justify-content-between align-items-end w-100">
                       <div className="d-flex flex-column justify-content-start px-2 pb-2">
-                        <h4
-                          className="mb-1" /* Ensures consistent spacing below the title */
-                          style={{
-                            color: "white",
-                            opacity: "0.9",
-                            textAlign: "left", // Ensures alignment is consistent
-                          }}
-                        >
-                          {itinerary.Itinerary_Name}
-                        </h4>
+                        <div className="d-flex flex-row align-items-center">
+                          <h4
+                            className="mb-1" /* Ensures consistent spacing below the title */
+                            style={{
+                              color: "white",
+                              opacity: "0.9",
+                              textAlign: "left", // Ensures alignment is consistent
+                            }}
+                          >
+                            {itinerary.Itinerary_Name}
+                          </h4>
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="16"
+                            height="16"
+                            fill="white"
+                            class="bi bi-bookmark mb-1 ms-2"
+                            viewBox="0 0 16 16"
+                            style={{ cursor: "pointer" }}
+                            onClick={() => handleBookmark(itinerary)}
+                          >
+                            <path d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v13.5a.5.5 0 0 1-.777.416L8 13.101l-5.223 2.815A.5.5 0 0 1 2 15.5zm2-1a1 1 0 0 0-1 1v12.566l4.723-2.482a.5.5 0 0 1 .554 0L13 14.566V2a1 1 0 0 0-1-1z" />
+                          </svg>
+                        </div>
                         <a
                           className="text-white ps-0"
                           style={{ opacity: "0.7", fontSize: "14px" }}

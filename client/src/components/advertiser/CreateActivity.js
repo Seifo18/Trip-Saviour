@@ -188,7 +188,7 @@ export default function CreateActivity() {
     <div>
       <AdvertiserNavbar></AdvertiserNavbar>
       <div style={styles.container}>
-        <h1 className="title text-start mb-4">Create Activity</h1>
+        <h1 className="title text-start mb-4 mt-2">Create Activity</h1>
         {successMessage && (
           <p style={{ ...styles.message, ...styles.success }}>
             {successMessage}

@@ -205,6 +205,7 @@ function SellerProductPage() {
 
   return (
     <>
+    <SellerNavigationBar />
       <div>
         <SellerNavigationBar/>
         <button
@@ -238,7 +239,6 @@ function SellerProductPage() {
           class="bi bi-sort-down"
           viewBox="0 0 16 16 "
           style={{
-            position: "absolute", // Same position as the search icon
             top: "20px", // Adjust vertical position (distance from top)
             right: "60px", // Adjust horizontal position (distance from right)
             fill: "#4ed4b7", // Same color as search icon
@@ -354,7 +354,6 @@ function SellerProductPage() {
           width="24"
           height="24"
           style={{
-            position: "absolute", // Position it absolutely within its container
             top: "20px", // Adjust vertical position (distance from top)
             right: "100px", // Adjust horizontal position (distance from right)
             fill: "#4ed4b7", // Set the icon color
@@ -365,30 +364,7 @@ function SellerProductPage() {
         >
           <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
         </svg>
-        <svg
-          className="personCircleIcon"
-          onClick={handleProfileClick}
-          xmlns="http://www.w3.org/2000/svg"
-          width="24"
-          height="24"
-          fill="currentColor"
-          style={{
-            position: "absolute", // Position it within the container
-            top: "20px", // Adjust vertical position
-            right: "20px", // Adjust horizontal position (distance from right)
-            fill: "#4ed4b7", // Set the icon color
-            cursor: "pointer", // Make it clickable if necessary
-            transition: "transform 0.3s ease", // Add smooth hover effect
-          }}
-          viewBox="0 0 16 16"
-        >
-          <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
-          <path
-            fillRule="evenodd"
-            d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1"
-          />
-        </svg>
-
+       
         <svg
           className="filterProductBar"
           onClick={() => setFilterVisible(!filterVisible)} // Toggle filter visibility
@@ -396,7 +372,6 @@ function SellerProductPage() {
           width="24"
           height="24"
           style={{
-            position: "absolute",
             top: "20px",
             right: "220px",
             fill: "#4ed4b7",
@@ -466,7 +441,6 @@ function SellerProductPage() {
           width="24"
           height="24"
           style={{
-            position: "absolute",
             top: "20px",
             right: "180px",
             fill: "#4ed4b7",
@@ -504,7 +478,6 @@ function SellerProductPage() {
           width="24"
           height="24"
           style={{
-            position: "absolute", // Position it absolutely within its container
             top: "20px", // Adjust vertical position (distance from top)
             right: "140px", // Adjust horizontal position (distance from right)
             fill: "#4ed4b7", // Set the icon color
@@ -521,7 +494,7 @@ function SellerProductPage() {
           />
         </svg>
 
-        <h1 className="productsh1"> Available Products</h1>
+        <h1 className="text-center fs-2 mt-3"> Available Products</h1>
 
         <div
           style={{

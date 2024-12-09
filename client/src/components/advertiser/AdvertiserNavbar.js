@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { Link } from "react-router-dom";
+import logo from "../../images/logos.jpg";
+
 
 function AdvertiserNavbar() {
   const navigate = useNavigate();
@@ -121,13 +123,22 @@ function AdvertiserNavbar() {
   return (
     <>
       <nav className="container-fluid shadow-sm navbar navbar-expand-lg navbar-light bg-white">
-        <a
-          className="navbar-brand ms- fs-3"
-          href="/"
-          style={{ color: "#9095A1" }}
-        >
-          <img alt="Logo" className="logo" />
-        </a>
+      <img 
+      className="me-2 mt-2"
+    alt="Logo" 
+    src={logo}
+    onClick={() => navigate("/")}
+
+    style={{
+        clipPath: 'inset(10% 10% 10% 10%)',
+        padding: '0',
+        margin: '0',
+      width: '60px', // Maintain aspect ratio
+      objectFit: 'contain', // Ensure it fills the navbar height
+      overflow: 'hidden',
+      cursor: 'pointer', // Show hand cursor on hover
+    }} 
+  />
         <button
           className="navbar-toggler me-3"
           type="button"

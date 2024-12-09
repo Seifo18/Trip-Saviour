@@ -329,6 +329,7 @@ function AdminNavigationbar() {
                 </a>
                 <ul
                   className="dropdown-menu"
+                  style={{zIndex: 1000}}
                   aria-labelledby="productsDropdown"
                 >
                   <li>

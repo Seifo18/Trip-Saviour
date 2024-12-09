@@ -2,6 +2,7 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
+const cron = require("node-cron");
 const multer = require("multer");
 const formidable = require("formidable");
 const path = require("path");
@@ -526,6 +527,17 @@ app.get(
   PromoCodeController.getPromoCodesForTourist
 );
 
+const { sendBirthdayPromoCodes } = require("./controllers/promoCodeController");
+
+cron.schedule("* * * * *", async () => {
+  console.log("Running daily task to send birthday promo codes...");
+  try {
+    // Call the function directly
+    await sendBirthdayPromoCodes();
+  } catch (error) {
+    console.error("Error in scheduled task:", error);
+  }
+});
 // ================== Ahmed Routes =========================//
 app.get("/filterHistoricalPlaces", async (req, res) => {
   //bta3t reem tourist/guest

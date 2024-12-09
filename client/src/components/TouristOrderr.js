@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useLocation } from 'react-router-dom';
+import TouristNavbar from "./Profile/TouristNavbar";
 const TouristOrderr = () => {
   const [currentOrders, setCurrentOrders] = useState([]);
   const [pastOrders, setPastOrders] = useState([]);
@@ -83,6 +84,7 @@ const id = location.state?.id; // Safely access the id, defaulting to undefined 
   };
 
   const OrderCard = ({ order, isCurrent }) => (
+    
     <div
       style={{
         backgroundColor: "#fefefe",
@@ -171,6 +173,8 @@ const id = location.state?.id; // Safely access the id, defaulting to undefined 
   );
 
   return (
+    <>
+    <TouristNavbar /> 
     <div
       style={{
         fontFamily: "Arial, sans-serif",
@@ -179,16 +183,6 @@ const id = location.state?.id; // Safely access the id, defaulting to undefined 
         minHeight: "100vh",
       }}
     >
-      <h1
-        style={{
-          textAlign: "center",
-          marginBottom: "30px",
-          fontSize: "28px",
-          color: "#333",
-        }}
-      >
-        Your Orders
-      </h1>
       {loading ? (
         <p style={{ textAlign: "center" }}>Loading...</p>
       ) : (
@@ -331,6 +325,7 @@ const id = location.state?.id; // Safely access the id, defaulting to undefined 
       )}
 
     </div>
+    </>
   );
 };
 
