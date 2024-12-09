@@ -770,6 +770,14 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
                 Preferences
               </a>
             </li>
+            <li className="nav-item">
+              <a
+                className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"
+                onClick={() => navigate("/step-by-step")} // Trigger modal on Preferences button click
+              >
+                Help 
+              </a>
+            </li>
           </ul>
           <div className="d-flex ms-auto">
             <div className="d-flex flex-row align-items-center ms-auto">

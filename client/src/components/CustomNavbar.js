@@ -39,6 +39,9 @@ return (
                             <li className="nav-item">
                                     <a className="nav-link navbar-link me-lg-3 ms-lg-0 ms-3"  onClick={() => navigate("/viewhistorical-guest")} >Historical Places</a>
                             </li>
+                            <li className="nav-item">
+                                    <a className="nav-link navbar-link me-lg-3 ms-lg-0 ms-3"  onClick={() => navigate("/step-by-step")} >Help</a>
+                            </li>
                     </ul>
                     <div className="d-flex ms-auto">
                             <button className="btn-navbar btn-more rounded-2 me-3 px-4 py-2 mt-2 mt-lg-0" onClick={handleLogin}>Login</button>

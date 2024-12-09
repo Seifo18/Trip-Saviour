@@ -134,12 +134,7 @@ const StepByStep = () => {
               >
                 Previous
               </button>
-              <button 
-                onClick={handleFlipCard}
-                className="btn btn-flip"
-              >
-                Flip Card
-              </button>
+              
               <button 
                 onClick={handleNextStep} 
                 disabled={activeStep === vacationSteps.length - 1}

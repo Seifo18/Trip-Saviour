@@ -39,9 +39,12 @@ exports.createPromoCode = async (req, res) => {
 };
 
 // New Function: Send Birthday Promo Codes
-exports.sendBirthdayPromoCodes = async (req, res = null) => {
+exports.sendBirthdayPromoCodes = async (req, res) => {
   try {
+    // Step 1: Find tourists whose birthday is today
     const today = new Date();
+    console.log("Today's Date:", today);
+
     const touristsWithBirthday = await Tourist.find({
       $expr: {
         $and: [
@@ -51,43 +54,43 @@ exports.sendBirthdayPromoCodes = async (req, res = null) => {
       },
     });
 
-    if (touristsWithBirthday.length === 0) {
-      if (res) {
-        return res.status(200).json({ message: "No tourists with birthdays today." });
-      }
-      console.log("No tourists with birthdays today.");
-      return;
-    }
-
+    // Step 2: Loop through tourists and create promo codes
     const createdPromoCodes = [];
     let alreadyHasPromoCode;
     for (const tourist of touristsWithBirthday) {
       const promoCode = new PromoCode({
         code: `BDAY-${Math.random().toString(36).substr(2, 8).toUpperCase()}`,
-        discount: 20,
-        expiryDate: new Date(today.getFullYear(), today.getMonth() + 1, today.getDate()),
-        touristId: tourist._id,
+        discount: 20, // Example discount
+        expiryDate: new Date(
+          today.getFullYear(),
+          today.getMonth() + 1,
+          today.getDate()
+        ), // 1 month validity
+        touristId: tourist._id, // Link to the tourist
       });
 
       await promoCode.save();
       createdPromoCodes.push(promoCode);
 
-      await sendPromoCodeEmail(tourist.email, promoCode.code, promoCode.discount);
+      // Step 3: Send the promo code via email
+      await sendPromoCodeEmail(
+        tourist.email,
+        promoCode.code,
+        promoCode.discount
+      );
     }
 
-    if (res) {
-      return res.status(200).json({
-        message: "Birthday promo codes sent successfully.",
-        promoCodes: createdPromoCodes,
-      });
-    }
-    console.log("Birthday promo codes sent successfully.");
+    res.status(200).json({
+      message: "Birthday promo codes sent successfully.",
+      promoCodes: createdPromoCodes,
+    });
   } catch (error) {
     console.error("Error sending birthday promo codes:", error);
-    if (res) {
-      return res.status(500).json({ message: "Failed to send birthday promo codes.", error: error.message });
-    }
-  }
+    res.status(500).json({
+      message: "Failed to send birthday promo codes.",
+      error: error.message || "Unknown error occurred",
+    });
+  }
 };
 
 // Helper Function: Send Email with Promo Code
