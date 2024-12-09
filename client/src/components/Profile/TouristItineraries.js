@@ -43,10 +43,10 @@ const TouristItinerary = () => {
   const [selectedPreference, setSelectedPreference] = useState("");
 
   const [modalShow, setModalShow] = useState(false);
-  const [modalType, setModalType] = useState(''); 
+  const [modalType, setModalType] = useState("");
 
   const [addresses, setAddresses] = useState([]);
-  const [paymentMethod, setPaymentMethod] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState("");
   const [cart, setCart] = useState([]); // Example cart state
 
   const handleAddAddress = () => {
@@ -66,8 +66,8 @@ const TouristItinerary = () => {
   };
 
   const handleOpenModal = () => {
-    setModalShow(true) ;
-  }
+    setModalShow(true);
+  };
 
   const handlePreferenceChange = (e) => {
     const selected = e.target.value;
@@ -866,8 +866,10 @@ const TouristItinerary = () => {
                   >
                     {/* Book Button */}
                     <div className="d-flex flex-column text-start w-50">
-                      <button className="btn btn-lg btn-more px-4 mt-2 flex-grow-1 me-2 mb-1"
-                      onClick={handleOpenModal}>
+                      <button
+                        className="btn btn-lg btn-more px-4 mt-2 flex-grow-1 me-2 mb-1"
+                        onClick={handleOpenModal}
+                      >
                         Book
                       </button>
                       {/* <ShareLink type="itinerary" id={itinerary._id} /> */}
@@ -888,137 +890,161 @@ const TouristItinerary = () => {
           </div>
         </div>
         {modalShow && (
-  <div
-    className="modal fade show d-flex align-items-center justify-content-center"
-    tabIndex="-1"
-    style={{
-      display: 'block',
-      backgroundColor: 'rgba(0, 0, 0, 0.5)',
-      zIndex: 1050,
-    }}
-  >
-    <div
-      className="modal-dialog modal-dialog-centered"
-      style={{
-        maxWidth: '800px',
-        width: '90%',
-        margin: '0 auto',
-      }}
-    >
-      <div
-        className="modal-content"
-        style={{
-          maxHeight: '90vh',
-          overflowY: 'auto',
-          display: 'flex',
-          flexDirection: 'column',
-        }}
-      >
-        <div className="modal-header">
-          <h5 className="modal-title">Checkout My Order</h5>
-          <button
-            type="button"
-            className="btn-close"
-            onClick={() => setModalShow(false)}
-            aria-label="Close"
-          ></button>
-        </div>
-        <div className="modal-body">
-          {/* Payment Options */}
-          <div className="payment-method-section" style={{ marginTop: "20px", width: "100%" }}>
-            <div className="container" style={{ width: "100%", padding: "0" }}>
-              <div className="payment-method-options" style={{ width: "100%" }}>
-                <div className="payment-option-container" style={{ width: "100%" }}>
-                  <div className="payment-method-box" style={{ width: "100%" }}>
-                    <label htmlFor="wallet" className="payment-method-label">
-                      Wallet
-                    </label>
-                    <input
-                      type="radio"
-                      name="payment-method"
-                      value="wallet"
-                      checked={paymentMethod === "wallet"}
-                      onChange={handlePaymentMethodChange}
-                      className="payment-radio-button"
-                      style={{ marginLeft: "auto" }}
-                    />
-                  </div>
-                </div>
-                <div className="payment-option-container" style={{ width: "100%" }}>
-                  <div className="payment-method-box" style={{ width: "100%" }}>
-                    <label htmlFor="card" className="payment-method-label">
-                      Credit Card
-                    </label>
-                    <input
-                      type="radio"
-                      name="payment-method"
-                      value="card"
-                      checked={paymentMethod === "card"}
-                      onChange={handlePaymentMethodChange}
-                      className="payment-radio-button"
-                      style={{ marginLeft: "auto" }}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Summary Section */}
-          <div className="summary-container">
-            <div>
-              <h5>Summary</h5>
-            </div>
-            <hr />
-            {/* Display only the first itinerary (or your selected item) */}
-            {filteredItineraries.length > 0 && (
-              <div className="row">
-                <div className="col">{filteredItineraries[0].itineraryName}</div>
-                <div className="col text-right">
-                  &euro;{filteredItineraries[0].price}
-                </div>
-              </div>
-            )}
-
-            {/* Promo Code Field (Leftmost) */}
-            <div style={{ marginTop: '10px' }}>
-              <h5>Promo Code</h5>
-              <input
-                type="text"
-                placeholder="Enter your promo code"
-                className="form-control"
-                style={{ width: '100%', marginBottom: '10px' }}
-              />
-            </div>
-
-            <div className="row">
-              <div className="col">TOTAL PRICE</div>
-              <div className="col text-right">
-                &euro;
-                {filteredItineraries.length > 0 ? filteredItineraries[0].price : 0 + 5}
-              </div>
-            </div>
-
-            {/* Full Width Button */}
-            <button
-              className="btn btn-lg btn-buy px-4 mt-2 me-2 flex-grow-1 mb-1 w-100"
-              onClick={handlePlaceOrder}
+          <div
+            className="modal fade show d-flex align-items-center justify-content-center"
+            tabIndex="-1"
+            style={{
+              display: "block",
+              backgroundColor: "rgba(0, 0, 0, 0.5)",
+              zIndex: 1050,
+            }}
+          >
+            <div
+              className="modal-dialog modal-dialog-centered"
+              style={{
+                maxWidth: "800px",
+                width: "90%",
+                margin: "0 auto",
+              }}
             >
-              Place Order
-            </button>
+              <div
+                className="modal-content"
+                style={{
+                  maxHeight: "90vh",
+                  overflowY: "auto",
+                  display: "flex",
+                  flexDirection: "column",
+                }}
+              >
+                <div className="modal-header">
+                  <h5 className="modal-title">Checkout My Order</h5>
+                  <button
+                    type="button"
+                    className="btn-close"
+                    onClick={() => setModalShow(false)}
+                    aria-label="Close"
+                  ></button>
+                </div>
+                <div className="modal-body">
+                  {/* Payment Options */}
+                  <div
+                    className="payment-method-section"
+                    style={{ marginTop: "20px", width: "100%" }}
+                  >
+                    <div
+                      className="container"
+                      style={{ width: "100%", padding: "0" }}
+                    >
+                      <div
+                        className="payment-method-options"
+                        style={{ width: "100%" }}
+                      >
+                        <div
+                          className="payment-option-container"
+                          style={{ width: "100%" }}
+                        >
+                          <div
+                            className="payment-method-box"
+                            style={{ width: "100%" }}
+                          >
+                            <label
+                              htmlFor="wallet"
+                              className="payment-method-label"
+                            >
+                              Wallet
+                            </label>
+                            <input
+                              type="radio"
+                              name="payment-method"
+                              value="wallet"
+                              checked={paymentMethod === "wallet"}
+                              onChange={handlePaymentMethodChange}
+                              className="payment-radio-button"
+                              style={{ marginLeft: "auto" }}
+                            />
+                          </div>
+                        </div>
+                        <div
+                          className="payment-option-container"
+                          style={{ width: "100%" }}
+                        >
+                          <div
+                            className="payment-method-box"
+                            style={{ width: "100%" }}
+                          >
+                            <label
+                              htmlFor="card"
+                              className="payment-method-label"
+                            >
+                              Credit Card
+                            </label>
+                            <input
+                              type="radio"
+                              name="payment-method"
+                              value="card"
+                              checked={paymentMethod === "card"}
+                              onChange={handlePaymentMethodChange}
+                              className="payment-radio-button"
+                              style={{ marginLeft: "auto" }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Summary Section */}
+                  <div className="summary-container">
+                    <div>
+                      <h5>Summary</h5>
+                    </div>
+                    <hr />
+                    {/* Display only the first itinerary (or your selected item) */}
+                    {filteredItineraries.length > 0 && (
+                      <div className="row">
+                        <div className="col">
+                          {filteredItineraries[0].itineraryName}
+                        </div>
+                        <div className="col text-right">
+                          &euro;{filteredItineraries[0].price}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Promo Code Field (Leftmost) */}
+                    <div style={{ marginTop: "10px" }}>
+                      <h5>Promo Code</h5>
+                      <input
+                        type="text"
+                        placeholder="Enter your promo code"
+                        className="form-control"
+                        style={{ width: "100%", marginBottom: "10px" }}
+                      />
+                    </div>
+
+                    <div className="row">
+                      <div className="col">TOTAL PRICE</div>
+                      <div className="col text-right">
+                        &euro;
+                        {filteredItineraries.length > 0
+                          ? filteredItineraries[0].price
+                          : 0 + 5}
+                      </div>
+                    </div>
+
+                    {/* Full Width Button */}
+                    <button
+                      className="btn btn-lg btn-buy px-4 mt-2 me-2 flex-grow-1 mb-1 w-100"
+                      onClick={handlePlaceOrder}
+                    >
+                      Place Order
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
-    </div>
-  </div>
-)}
-
-
-
-
-
-
-        
+        )}
       </div>
     </>
   );

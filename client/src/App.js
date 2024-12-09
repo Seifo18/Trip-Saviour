@@ -157,8 +157,8 @@ import TouristActivity from "./components/TouristActivity.js";
 import SellerFinalProfile from "./components/SellerFinalProfile.js";
 import SellerProductPage from "./components/SellerProductPage.js";
 import AdvertiserFinalProfile from "./components/advertiser/AdvertiserFInalProfile.js";
-import ForgotPassword from './components/LandingPage/forgotPassword.js';
-import OtpVerification from './components/otpVerification.js';
+import ForgotPassword from "./components/LandingPage/forgotPassword.js";
+import OtpVerification from "./components/otpVerification.js";
 import ResetPassword from "./components/Profile/ResetPassword.js";
 import RevReportT from "./components/RevenueReport.js";
 import RevReportA from "./components/RevenueReportAd.js";
@@ -177,9 +177,10 @@ import Orders from "./components/TouristOrderr.js";
 import ItineraryFlagedDetails from "./components/ItineraryFlagedDetails"; // Import the new component
 import AdvertiserActivityDetails from "./components/advertiser/AdvertiserActivityDetails.js";
 import ProductTouristRate from "./components/Profile/ProductTouristRate.js";
-import AdminSellerProductDetails from './components/AdminSellerproductsdetails';
-import StepByStep from './components/tourist-guest/StepByStep.js' ;
-import SelectPreferences from './components/TouristPrefrences' ;
+import AdminSellerProductDetails from "./components/AdminSellerproductsdetails";
+import StepByStep from "./components/tourist-guest/StepByStep.js";
+import SelectPreferences from "./components/TouristPrefrences";
+import UpdateHistoricalPlace from "./components/tourismGovernor/updateHistoricalPlace.js";
 
 
 const Navigation = () => {
@@ -351,9 +352,6 @@ const App = () => {
           element={<TouristChangePassword />}
         />
         <Route path="/reset-password" element={<ResetPassword />} />
-
-        
-
         <Route path="/tourist-itinerary" element={<TouristItinerary />} />
         <Route path="/guest-itinerary" element={<ViewItinerariesGuest />} />
         <Route path="/tourist-profile2" element={<TouristProfile2 />} />
@@ -429,11 +427,26 @@ const App = () => {
         <Route path="/tourist-purchases" element={<TouristPurchases />} />
         <Route path="/share/activity/:id" element={<ActivityGuestDetails />} />
         <Route path="/activity/:id" element={<ActivityDetails />} />
-        <Route path="/tourist-booked-itineraries" element={<TouristBookedItineraries />} />
-        <Route path="/tourist-booked-activities" element={<TouristBookedActivities />} />
-        <Route path="/tourist-booked-flights" element={<TouristBookedFlights />} />
-        <Route path="/tourist-booked-hotels" element={<TouristBookedHotels />} />
-        <Route path="/tourist-booked-transport" element={<TouristBookedTransport />} />
+        <Route
+          path="/tourist-booked-itineraries"
+          element={<TouristBookedItineraries />}
+        />
+        <Route
+          path="/tourist-booked-activities"
+          element={<TouristBookedActivities />}
+        />
+        <Route
+          path="/tourist-booked-flights"
+          element={<TouristBookedFlights />}
+        />
+        <Route
+          path="/tourist-booked-hotels"
+          element={<TouristBookedHotels />}
+        />
+        <Route
+          path="/tourist-booked-transport"
+          element={<TouristBookedTransport />}
+        />
         <Route
           path="/share/historicalPlace/:id"
           element={<ViewHPGuestDetails />}
@@ -454,7 +467,10 @@ const App = () => {
         <Route path="/hp-guest-details/:id" element={<ViewHPGuestDetails />} />
         <Route path="/tourist-hp" element={<TouristHistoricalPlaces2 />} />
         <Route path="/tourist-hp-details/:id" element={<TouristHPDetails />} />
-        <Route path="/tourism-hp-details/:id" element={< ViewHPTourismDetails/>} />
+        <Route
+          path="/tourism-hp-details/:id"
+          element={<ViewHPTourismDetails />}
+        />
         <Route
           path="/rate-comment-itineraries-tourguide"
           element={<RateCommentItinerary />}
@@ -501,8 +517,11 @@ const App = () => {
         <Route
           path="/tour-guide-profile-final"
           element={<TourGuideFinalProfile />}
-        />       
-
+        />{" "}
+        <Route
+          path="/tour-guide-profile-final"
+          element={<TourGuideProfileFinal />}
+        />
         <Route
           path="/activity-flagged/:id"
           element={<ActivityFlaggedDetails />}
@@ -522,14 +541,11 @@ const App = () => {
           path="/admin-seller-product-details/:id"
           element={<AdminSellerProductDetails />}
         />
-         <Route
-          path="/step-by-step"
-          element={<StepByStep />}
-        />
-
+        <Route path="/step-by-step" element={<StepByStep />} />
+        <Route path="/tourist-prefrences" element={<SelectPreferences />} />
         <Route
-          path="/tourist-prefrences"
-          element={<SelectPreferences />}
+          path="/edit-historical-place/:name"
+          element={<UpdateHistoricalPlace />}
         />
 
 
