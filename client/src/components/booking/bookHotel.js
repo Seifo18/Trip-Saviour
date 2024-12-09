@@ -57,7 +57,72 @@ export default function HotelSearch() {
   const [hotels, setHotels] = useState([]);
   const [loading, setLoading] = useState(false);
   const [bookingMessages, setBookingMessages] = useState({});
+  const [modalShow, setModalShow] = useState(false);
+  const [modalType, setModalType] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("");
+  const [bookingHotel, setBookingHotel] = useState({ price: 1 });
+  const [bookingOffer, setBookingOffer] = useState({ price: 1 });
+  const [promoCode, setPromoCode] = useState("");
+  const [discount, setDiscount] = useState(0);
+  const user = JSON.parse(localStorage.getItem("user"));
+  const username = user ? user.username : null;
+  const [totalPrice, setTotalPrice] = useState(
+    bookingOffer.price.total * (1 - discount / 100)
+  );
 
+  const handlePaymentMethodChange = (e) => {
+    setPaymentMethod(e.target.value);
+  };
+
+  const handlePlaceOrder = () => {
+    if (paymentMethod === "card") {
+      handleBookWithCard();
+    } else {
+      handleBookWithWallet();
+    }
+  };
+
+  const handleOpenModal = (hotel, offer) => {
+    setBookingHotel(hotel);
+    setBookingOffer(offer);
+    setTotalPrice(offer.price.total * (1 - discount / 100));
+    setModalShow(true);
+  };
+  const handlePromoCode = async (promoCode) => {
+    try {
+      const response = await axios.post(
+        "http://localhost:3002/validatePromoCode",
+        {
+          promoCode,
+          username,
+        }
+      );
+      console.log(response);
+      if (response.status !== 200) {
+        alert("invalid Promo Code");
+        return;
+      }
+      setDiscount(response.data.discount);
+      setTotalPrice(
+        bookingOffer.price.total * (1 - response.data.discount / 100)
+      );
+      alert("PromoCode Discount Added!");
+    } catch (error) {
+      console.error("Error adding promoCode:", error.message);
+      alert("Invalid Promo Code");
+    }
+  };
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault(); // Prevent the default form submission
+      handlePromoCode(promoCode);
+    }
+  };
+  const closeModal = () => {
+    setBookingHotel({});
+    setBookingOffer({});
+    setModalShow(false);
+  };
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
@@ -119,7 +184,7 @@ export default function HotelSearch() {
       const bookingID = generateBookingID();
       // const totalPrice = `${offer.price.total} ${offer.price.currency}`;
       const hotelDetails = {
-        totalPrice: `${offer.price.total} ${offer.price.currency}`,
+        totalPrice: `${totalPrice} ${offer.price.currency}`,
         hotelName: hotel.name,
         location: hotel.cityCode, //e3ml hna
         checkInDate: formData.checkInDate,
@@ -145,6 +210,103 @@ export default function HotelSearch() {
             [offer.id]: `IMPORTANT: Save your booking ID: ${bookingID}`,
           }));
           console.log("Flight booked successfully:", result);
+        } else {
+          console.error("Error booking hotel");
+        }
+      } catch (error) {
+        console.error("Error:", error);
+      }
+    }
+  };
+  const handleBookWithCard = async () => {
+    const user = JSON.parse(localStorage.getItem("user"));
+    const username = user ? user.username : null;
+    if (!username) {
+      alert("You Must Be Signed In To Book Transportation");
+      return;
+    }
+    if (!bookingMessages[bookingOffer.id]) {
+      const bookingID = generateBookingID();
+      // const totalPrice = `${offer.price.total} ${offer.price.currency}`;
+      const hotelDetails = {
+        totalPrice: totalPrice,
+        currency: bookingOffer.price.currency,
+        hotelName: bookingHotel.name,
+        location: bookingHotel.cityCode, //e3ml hna
+        checkInDate: formData.checkInDate,
+        checkOutDate: formData.checkOutDate,
+        bookingId: bookingID,
+      };
+      try {
+        const toBePayedFor = hotelDetails;
+        const category = "hotel";
+        const currency = bookingOffer.price.currency;
+        const stripe = await loadStripe(
+          "pk_test_51QP32KJw0GnOmOhiEcjFRPOQuAaeMvLFua47d32A2oZRpH6RjplhiKrp98clFipprosXFawCqzGEGAYK2OpulYI400jvrMVbHU"
+        );
+        const body = {
+          //need to get as input to the CardPayment component
+          category: category,
+          products: toBePayedFor,
+          currency: currency,
+        };
+        const headers = {
+          "content-Type": "application/json",
+        };
+        const response = await fetch(
+          "http://localhost:3002/create-checkout-session",
+          {
+            method: "post",
+            headers: headers,
+            body: JSON.stringify(body),
+          }
+        );
+        const session = await response.json();
+        const result = stripe.redirectToCheckout({ sessionId: session.id });
+      } catch (error) {
+        console.error("Error:", error);
+      }
+    }
+  };
+  const handleBookWithWallet = async () => {
+    const user = JSON.parse(localStorage.getItem("user"));
+    const username = user ? user.username : null;
+    if (!username) {
+      alert("You Must Be Signed In To Book Transportation");
+      return;
+    }
+    if (!bookingMessages[bookingOffer.id]) {
+      const bookingID = generateBookingID();
+      // const totalPrice = `${offer.price.total} ${offer.price.currency}`;
+      console.log(bookingOffer.price.total * 2);
+      const hotelDetails = {
+        totalPrice: totalPrice,
+        currency: bookingOffer.price.currency,
+        hotelName: bookingHotel.name,
+        location: bookingHotel.cityCode, //e3ml hna
+        checkInDate: formData.checkInDate,
+        checkOutDate: formData.checkOutDate,
+        bookingId: bookingID,
+      };
+
+      try {
+        console.log(hotelDetails);
+        const response = await axios.put(
+          "http://localhost:3002/addHotelWithWallet",
+          {
+            username,
+            hotelDetails: hotelDetails,
+          }
+        );
+
+        if (response.status === 200) {
+          const result = response.data;
+          setBookingMessages((prevMessages) => ({
+            ...prevMessages,
+            [bookingHotel.id]: `IMPORTANT: Save your booking ID: ${bookingID}`,
+          }));
+          console.log("Hotel booked successfully:", result);
+          alert("Succesfully Booked Hotel");
         } else {
           console.error("Error booking hotel");
         }
@@ -241,7 +403,8 @@ export default function HotelSearch() {
                     </div>
                     <button
                       style={styles.bookButton}
-                      onClick={() => handleBookWithWallet(hotel, offer)}
+                      //onClick={() => handleBookWithWallet(hotel, offer)
+                      onClick={() => handleOpenModal(hotel, offer)}
                     >
                       Reserve Now
                     </button>
@@ -260,6 +423,160 @@ export default function HotelSearch() {
             </div>
           </div>
         ))
+      )}
+      {modalShow && (
+        <div
+          className="modal fade show d-flex align-items-center justify-content-center"
+          tabIndex="-1"
+          style={{
+            display: "block",
+            backgroundColor: "rgba(0, 0, 0, 0.5)",
+            zIndex: 1050,
+          }}
+        >
+          <div
+            className="modal-dialog modal-dialog-centered"
+            style={{
+              maxWidth: "800px",
+              width: "90%",
+              margin: "0 auto",
+            }}
+          >
+            <div
+              className="modal-content"
+              style={{
+                maxHeight: "90vh",
+                overflowY: "auto",
+                display: "flex",
+                flexDirection: "column",
+              }}
+            >
+              <div className="modal-header">
+                <h5 className="modal-title">Checkout My Order</h5>
+                <button
+                  type="button"
+                  className="btn-close"
+                  onClick={() => closeModal()}
+                  aria-label="Close"
+                ></button>
+              </div>
+              <div className="modal-body">
+                {/* Payment Options */}
+                <div
+                  className="payment-method-section"
+                  style={{ marginTop: "20px", width: "100%" }}
+                >
+                  <div
+                    className="container"
+                    style={{ width: "100%", padding: "0" }}
+                  >
+                    <div
+                      className="payment-method-options"
+                      style={{ width: "100%" }}
+                    >
+                      <div
+                        className="payment-option-container"
+                        style={{ width: "100%" }}
+                      >
+                        <div
+                          className="payment-method-box"
+                          style={{ width: "100%" }}
+                        >
+                          <label
+                            htmlFor="wallet"
+                            className="payment-method-label"
+                          >
+                            Wallet
+                          </label>
+                          <input
+                            type="radio"
+                            name="payment-method"
+                            value="wallet"
+                            checked={paymentMethod === "wallet"}
+                            onChange={handlePaymentMethodChange}
+                            className="payment-radio-button"
+                            style={{ marginLeft: "auto" }}
+                          />
+                        </div>
+                      </div>
+                      <div
+                        className="payment-option-container"
+                        style={{ width: "100%" }}
+                      >
+                        <div
+                          className="payment-method-box"
+                          style={{ width: "100%" }}
+                        >
+                          <label
+                            htmlFor="card"
+                            className="payment-method-label"
+                          >
+                            Credit Card
+                          </label>
+                          <input
+                            type="radio"
+                            name="payment-method"
+                            value="card"
+                            checked={paymentMethod === "card"}
+                            onChange={handlePaymentMethodChange}
+                            className="payment-radio-button"
+                            style={{ marginLeft: "auto" }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Summary Section */}
+                <div className="summary-container">
+                  <div>
+                    <h5>Summary</h5>
+                  </div>
+                  <hr />
+                  {/* Display only the first  (or your selected item) */}
+                  {hotels.length > 0 && (
+                    <div className="row">
+                      <div className="col">{bookingHotel.name}</div>
+                      <div className="col text-right">
+                        &euro;{bookingHotel.price}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Promo Code Field (Leftmost) */}
+                  <div style={{ marginTop: "10px" }}>
+                    <h5>Promo Code</h5>
+                    <input
+                      type="text"
+                      placeholder="Enter your promo code"
+                      className="form-control"
+                      style={{ width: "100%", marginBottom: "10px" }}
+                      onChange={(e) => setPromoCode(e.target.value)}
+                      onKeyDown={handleKeyDown}
+                    />
+                  </div>
+
+                  <div className="row">
+                    <div className="col">TOTAL PRICE</div>
+                    <div className="col text-right">
+                      &euro;
+                      {totalPrice}
+                    </div>
+                  </div>
+
+                  {/* Full Width Button */}
+                  <button
+                    className="btn btn-lg btn-buy px-4 mt-2 me-2 flex-grow-1 mb-1 w-100"
+                    onClick={handlePlaceOrder}
+                  >
+                    Place Order
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

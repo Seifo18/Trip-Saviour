@@ -30,6 +30,9 @@ exports.createPromoCode = async (req, res) => {
     res
       .status(201)
       .json({ message: "Promo code created successfully.", promoCode });
+    res
+      .status(201)
+      .json({ message: "Promo code created successfully.", promoCode });
   } catch (error) {
     res.status(500).json({ message: "Error creating promo code.", error });
   }
@@ -53,6 +56,7 @@ exports.sendBirthdayPromoCodes = async (req, res) => {
 
     // Step 2: Loop through tourists and create promo codes
     const createdPromoCodes = [];
+    let alreadyHasPromoCode;
     for (const tourist of touristsWithBirthday) {
       const promoCode = new PromoCode({
         code: `BDAY-${Math.random().toString(36).substr(2, 8).toUpperCase()}`,
@@ -96,11 +100,13 @@ const sendPromoCodeEmail = async (email, promoCode, discount) => {
       service: "gmail",
       auth: {
         user: process.env.EMAIL_USER, // Replace with your email
+        user: process.env.EMAIL_USER, // Replace with your email
         pass: process.env.EMAIL_PASS, // Replace with your email password or app-specific password
       },
     });
 
     const mailOptions = {
+      from: process.env.EMAIL_USER,
       from: process.env.EMAIL_USER,
       to: email,
       subject: "Happy Birthday! Here's Your Promo Code 🎉",
@@ -134,5 +140,13 @@ exports.getPromoCodesForTourist = async (req, res) => {
   } catch (error) {
     console.error("Error fetching promo codes for tourist:", error);
     res.status(500).json({ message: "Failed to fetch promo codes.", error });
+  }
+};
+const checkIfTouristHasPromoCode = async (touristId) => {
+  const promoCode = await PromoCode.findOne({ touristId });
+  if (promoCode) {
+    return true;
+  } else {
+    return false;
   }
 };

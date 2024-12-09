@@ -5353,7 +5353,7 @@ app.post("/api/promo-code", promoCodeController.createPromoCode);
 app.post("/checkout-cart-with-card", async (req, res) => {
   console.log(req.body);
   try {
-    const { username, lineItems, category, totalPrice } = req.body;
+    const { username, lineItems, category, totalPrice, address } = req.body;
 
     if (!lineItems || lineItems.length === 0) {
       return res.status(400).json({ message: "Cart is empty." });
@@ -5457,12 +5457,12 @@ app.post("/checkout-cart-with-card", async (req, res) => {
         };
       })
     );
-
     // Create the order object
     const newOrder = {
       order: order,
       totalPrice: totalPrice,
       date: new Date().toISOString(),
+      address: address,
     };
 
     // Push the new order into the tourist's orders array
@@ -5512,10 +5512,8 @@ app.post("/checkout-cart-with-wallet", async (req, res) => {
   let product;
   let admins;
   let adminIds;
-
-  const { username, cart } = req.body;
-
   try {
+    const { username, cart, discount, address } = req.body;
     // Validate input
     if (!cart || cart.length === 0) {
       return res.status(400).json({ message: "Cart is empty." });
@@ -5525,15 +5523,13 @@ app.post("/checkout-cart-with-wallet", async (req, res) => {
     if (!tourist) {
       return res.status(404).json({ message: "Tourist not found" });
     }
+    for (let i = 0; i < cart.length; i++) {
+      product = cart[i].product;
+      totalPrice = product.Price * cart[i].quantity + totalPrice;
+    }
+    totalPrice = totalPrice * (1 - discount / 100);
+    totalPrice += 5;
 
-    // 2. Calculate total correctly including shipping
-    const totalPrice =
-      cart.reduce(
-        (total, item) => total + item.product.Price * item.quantity,
-        0
-      ) + 5; // Add shipping fee
-
-    // 3. Check wallet balance BEFORE processing
     if (tourist.wallet < totalPrice) {
       return res.status(400).json({ message: "Insufficient wallet balance" });
     }
@@ -5633,6 +5629,7 @@ app.post("/checkout-cart-with-wallet", async (req, res) => {
       totalPrice: totalPrice,
       date: new Date().toISOString(),
       ETA: ETA.toISOString(),
+      address: address,
     };
 
     // Push the new order into the tourist's orders array
@@ -5774,7 +5771,7 @@ app.delete("/seller/delete-notification", async (req, res) => {
 
 app.post("/create-checkout-session", async (req, res) => {
   console.log("fl checkout");
-  const { products, category, currency } = req.body;
+  const { products, category, currency, discount, address } = req.body;
   let lineItems;
   let totalPrice = 0;
   if (category === "cart") {
@@ -5790,7 +5787,9 @@ app.post("/create-checkout-session", async (req, res) => {
           name: product.product.Name,
           images: [product.product.image],
         },
-        unit_amount: Math.round(product.product.Price * 100),
+        unit_amount: Math.round(
+          product.product.Price * 100 * (1 - discount / 100)
+        ),
       },
       quantity: product.quantity,
     }));
@@ -5801,7 +5800,9 @@ app.post("/create-checkout-session", async (req, res) => {
           price_data: {
             currency: currency, //7ot el currency el s7
             product_data: { name: products.name, images: [products.image] },
-            unit_amount: Math.round(products.price * 100),
+            unit_amount: Math.round(
+              products.price * 100 * (1 - discount / 100)
+            ),
           },
           quantity: 1,
         },
@@ -5817,7 +5818,9 @@ app.post("/create-checkout-session", async (req, res) => {
               name: products.Itinerary_Name,
               images: [products.image],
             },
-            unit_amount: Math.round(products.price * 100),
+            unit_amount: Math.round(
+              products.price * 100 * (1 - discount / 100)
+            ),
           },
           quantity: 1,
         },
@@ -5831,13 +5834,19 @@ app.post("/create-checkout-session", async (req, res) => {
           price_data: {
             currency: currency, //7ot el currency el s7
             product_data: { name: products.name, images: [products.image] },
-            unit_amount: Math.round(products.price * 100),
+            unit_amount: Math.round(
+              products.price * 100 * (1 - discount / 100)
+            ),
           },
           quantity: 1,
         },
       ];
       console.log(lineItems);
     }
+  }
+  totalPrice = totalPrice * (1 - discount / 100);
+  if (totalPrice !== 0) {
+    totalPrice += 5;
   }
   if (category === "transportation") {
     const session = await stripe.checkout.sessions.create({
@@ -5848,6 +5857,24 @@ app.post("/create-checkout-session", async (req, res) => {
       cancel_url: "http://localhost:3000/tourist-profile", //nfs lklam bs for cancel
       metadata: {
         data: JSON.stringify({ lineItems, category, totalPrice, products }), // Convert to string to store as metadata
+      },
+    });
+    res.json({ id: session.id });
+  }
+  if (category === "cart") {
+    const session = await stripe.checkout.sessions.create({
+      payment_method_types: ["card"],
+      line_items: lineItems,
+      mode: "payment",
+      success_url: `http://localhost:3000/successPage?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: "http://localhost:3000/tourist-profile", //nfs lklam bs for cancel
+      metadata: {
+        data: JSON.stringify({
+          lineItems,
+          category,
+          totalPrice,
+          address,
+        }), // Convert to string to store as metadata
       },
     });
     res.json({ id: session.id });
@@ -6089,6 +6116,7 @@ app.put("/tourist/cancel-order", async (req, res) => {
 
 app.put("/tourist/add-delivery-address", async (req, res) => {
   try {
+    console.log(req.body);
     const { address, username } = req.body;
 
     if (!address || !username) {
@@ -6131,6 +6159,35 @@ app.put("/tourist/add-delivery-address", async (req, res) => {
     res
       .status(500)
       .json({ message: "An error occurred while adding the address." });
+  }
+});
+app.put("/tourist/get-delivery-addresses", async (req, res) => {
+  try {
+    const { username } = req.body;
+
+    // Validate input
+    if (!username) {
+      return res.status(400).json({ message: "Username is required." });
+    }
+
+    // Find the tourist by username
+    const tourist = await TouristModel.findOne({ username });
+
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found." });
+    }
+
+    // Get delivery addresses (last 3 or empty array)
+    const deliveryAddresses = tourist.deliveryAddresses || [];
+    const lastThreeAddresses = deliveryAddresses.slice(-3);
+
+    // Return the response
+    return res.status(200).json({ deliveryAddresses: lastThreeAddresses });
+  } catch (error) {
+    console.error("Error fetching delivery addresses:", error);
+    return res
+      .status(500)
+      .json({ message: "Internal server error.", error: error.message });
   }
 });
 // Route to accept terms and conditions
