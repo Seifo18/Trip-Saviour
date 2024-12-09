@@ -272,6 +272,145 @@ app.post(
 
 app.use("/activities", express.static(path.join(__dirname, "activities")));
 
+
+const ItStorage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    const dir = "itenraries/";
+    fs.mkdir(dir, { recursive: true }, (err) => {
+      if (err) {
+        return cb(err);
+      }
+      cb(null, dir);
+    });
+  },
+  filename: (req, file, cb) => {
+    cb(null, Date.now() + path.extname(file.originalname));
+  },
+});
+
+const uploadItImage = multer({ storage: ItStorage });
+
+// Route to upload an image for a specific product
+app.put("/itenraries", uploadItImage.single("image"), async (req, res) => {
+  try {
+    // Prepare update object
+    const updateData = { ...req.body };
+
+    // Handle image upload if a file is present
+    if (req.file) {
+      updateData.pictures = req.file.path;
+    }
+
+    // Find and update the activity
+    const updatedItinerary = await ItineraryModel.findOneAndUpdate(
+      { name: req.params.name },
+      updateData,
+      { new: true }
+    );
+
+    // Check if activity was found and updated
+    if (!updatedItinerary) {
+      return res.status(404).json({ message: "Itenrary not found" });
+    }
+
+    // Respond with success message and updated activity
+    res.json({
+      message: "It updated successfully",
+      activity: updatedItinerary,
+      ...(req.file && { imagePath: req.file.path })
+    });
+
+  } catch (error) {
+    console.error("Error updating activity:", error);
+    res.status(500).json({ 
+      message: "Error updating activity", 
+      error: error.message 
+    });
+  }
+});
+
+app.post("/itinerary", uploadActImage.single("image"), async (req, res) => {
+  try {
+    // Destructure required fields from request body
+    const {
+      Itinerary_Name,
+      tourGuideName,
+      activities,
+      preferences,
+      locationToBeVisited,
+      timeline,
+      durationOfActivity,
+      languageOfTour,
+      price,
+      date_time,
+      accessibility,
+      pickupLocation,
+      dropoffLocation,
+      booked,
+      rating,
+      isFlagged
+    } = req.body;
+
+    // Handle image upload
+    const imagePath = req.file ? req.file.path : null;
+
+    // Optional: Validate image upload if required
+    // if (!imagePath) {
+    //   return res.status(400).json({ message: "Image upload failed" });
+    // }
+
+    // Create a new itinerary with all body fields and optional image
+    const createdItinerary = new ItineraryModel({
+      Itinerary_Name,
+      tourGuideName,
+      activities,
+      preferences,
+      locationToBeVisited,
+      timeline,
+      durationOfActivity,
+      languageOfTour,
+      price,
+      date_time,
+      accessibility,
+      pickupLocation,
+      dropoffLocation,
+      booked,
+      rating,
+      isFlagged,
+      // Add pictures only if an image was uploaded
+      ...(imagePath && { pictures: imagePath })
+    });
+
+    // Save the new itinerary
+    const savedItinerary = await createdItinerary.save();
+
+    console.log("Itinerary created successfully:", savedItinerary);
+    res.status(201).json({
+      message: "Itinerary created successfully",
+      itinerary: savedItinerary
+    });
+
+  } catch (error) {
+    // Handle validation errors
+    if (error.name === "ValidationError") {
+      console.error("Validation error:", error.errors);
+      return res.status(400).json({ 
+        message: "Validation error", 
+        errors: error.errors 
+      });
+    }
+
+    // Handle other errors
+    console.error("Error creating itinerary:", error);
+    res.status(500).json({
+      message: "Server error while creating itinerary",
+      error: error.message
+    });
+  }
+});
+
+app.use("/itineraries", express.static(path.join(__dirname, "itineraries")));
+
 // MongoDB Connection
 mongoose
   .connect(
@@ -821,7 +960,7 @@ app.delete("/activities/:id", async (req, res) => {
 // ================== Itinerary Routes ================== //
 
 // Create Itinerary Route
-app.post("/itinerary", async (req, res) => {
+app.post("/itineraryy", async (req, res) => {
   try {
     const {
       Itinerary_Name,
@@ -5473,7 +5612,6 @@ app.get("/tour-guide-report/:username", async (req, res) => {
   }
 });
 
-const promoCodeController = require("./controllers/promoCodeController");
 app.use("/api", otpRoutes);
 
 // Route to create a promo code

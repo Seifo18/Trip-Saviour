@@ -519,10 +519,6 @@ const App = () => {
           element={<TourGuideFinalProfile />}
         />{" "}
         <Route
-          path="/tour-guide-profile-final"
-          element={<TourGuideProfileFinal />}
-        />
-        <Route
           path="/activity-flagged/:id"
           element={<ActivityFlaggedDetails />}
         />

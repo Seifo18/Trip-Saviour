@@ -18,7 +18,11 @@ function TGCreateItinerary() {
   const [pickupLocation, setPickupLocation] = useState("");
   const [dropoffLocation, setDropoffLocation] = useState("");
   const [newActivity, setNewActivity] = useState({ time: "", name: "" });
-
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [successMessage, setSuccessMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [timeline, setTimeline] = useState("");
+  const [durationOfActivity, setDurationOfActivity] = useState("");
   const user = JSON.parse(localStorage.getItem("user"));
 
   const fetchPreferences = async () => {
@@ -72,28 +76,84 @@ function TGCreateItinerary() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSuccessMessage("");
+    setErrorMessage("");
+  
+    const formData = new FormData();
+  
+    // Prepare itinerary data
     const itineraryData = {
       Itinerary_Name: itineraryName,
       tourGuideName: user.username,
-      activity: activities,
+      activities: activities,
       preferences: selectedPreferences,
       locationToBeVisited: locations,
+      timeline: timeline,
+      durationOfActivity: durationOfActivity,
       languageOfTour: language,
       price: Number(price),
       date_time: dateTime,
-      accessibility: accessibility,
+      accessibility: Array.isArray(accessibility) 
+        ? accessibility 
+        : (accessibility ? [accessibility] : []),
       pickupLocation: pickupLocation,
       dropoffLocation: dropoffLocation,
+      booked: false,
+      isFlagged: false
     };
-
-    console.log(itineraryData);
+  
+    // Append all itinerary details to FormData
+    Object.keys(itineraryData).forEach(key => {
+      if (['preferences', 'locationToBeVisited', 'activities', 'accessibility'].includes(key)) {
+        // Special handling for array fields
+        formData.append(key, JSON.stringify(itineraryData[key]));
+      } else {
+        formData.append(key, itineraryData[key]);
+      }
+    });
+  
+    // Append image if selected
+    if (selectedImage) {
+      formData.append("image", selectedImage);
+    }
+  
     try {
-      await axios.post("http://localhost:3002/itinerary", itineraryData);
-      alert("Itinerary created successfully!");
+      const response = await axios.post(
+        "http://localhost:3002/itinerary",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+  
+      if (response.status === 200 || response.status === 201) {
+        setSuccessMessage("Itinerary created successfully!");
+  
+        // Reset form
+        setItineraryName("");
+        setActivities([]);
+        setSelectedPreferences([]);
+        setLocations([]);
+        setLanguage("");
+        setPrice("");
+        setDateTime(null);
+        setAccessibility([]); // Reset to empty array
+        setPickupLocation("");
+        setDropoffLocation("");
+        setTimeline("");
+        setDurationOfActivity("");
+        setSelectedImage(null);
+      }
     } catch (error) {
-      console.error("Error creating itinerary", error);
+      console.error("Error creating itinerary:", error);
+      setErrorMessage(
+        error.response?.data?.message || "Error creating itinerary. Please try again."
+      );
     }
   };
+
 
   return (
     <>
@@ -385,6 +445,18 @@ function TGCreateItinerary() {
               />
             </div>
           </div>
+
+          <div style={styles.formGroup}>
+          <label htmlFor="images" style={styles.label}>
+            Upload Image
+          </label>
+          <input
+            type="file"
+            onChange={(e) => setSelectedImage(e.target.files[0])}
+            accept="image/*"
+            className="form-control mb-2"
+          />
+        </div>
 
           <button type="submit" className="btn-login" style={styles.button}>
             Create Itinerary
