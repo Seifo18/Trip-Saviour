@@ -8,7 +8,6 @@
 
 Introducing our comprehensive travel platform, designed to simplify and enhance your vacation planning experience. Whether you're envisioning a journey through historic landmarks, a relaxing retreat on serene beaches, or fun-filled family adventures, our app brings all the essential tools together to help you create the perfect trip.
 
-![License](https://img.shields.io/badge/license-MIT-blue)
 
 ---
 
@@ -58,9 +57,9 @@ This project was developed as part of the Advanced Computer Lab course (CSEN 704
 - **Sprint Development:** Completed over 3 sprints.
 - **Functioning Features:** Most planned features have been implemented and tested successfully.
 - **Known Issues:**  Minimal issues identified in:
-- issue 1
-- issue 2
-- issue 3
+- Exchange currency API has only 3 currencies so far.
+- Promo codes are sent every second, instead of once at 12AM.
+- Notifications that remind the tourists of upcoming events they paid for are still under development.
 
 - **Test Coverage:** Key functionalities have been tested manually to ensure reliability.
 
@@ -73,7 +72,7 @@ This project was developed as part of the Advanced Computer Lab course (CSEN 704
 ![Code Style](https://img.shields.io/badge/code%20style-Airbnb-yellow)
 
 
-Airbnb code style is what we attempted to stay consistent  with throughout the entire development of the project with some very minor inconsistencies (e.g., mixed quotes and variable naming). In future developments, we plan to resolve these inconsistincies.
+Airbnb code style is what we attempted to stay consistent with throughout the entire development of the project with some very minor inconsistencies (e.g., mixed quotes and variable naming). In future developments, we plan to resolve these inconsistencies.
 
 ---
 # Screenshots
