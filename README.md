@@ -20,9 +20,10 @@ Introducing our comprehensive travel platform, designed to simplify and enhance 
 5. [Screenshots](#screenshots)
 6. [Features](#features)
 7. [Tech Stack](#tech-stack)
-8. [Installation](#installation)
-9. [How to Use](#how-to-use)
-10. [API Refrences](#api-refrences)
+8. [Code Examples](#code-examples)
+9. [Installation](#installation)
+10. [How to Use](#how-to-use)
+11. [API Refrences](#api-refrences)
 10. [Tests](#tests)
 11. [Roadmap](#roadmap)
 12. [Contributing](#contributing)
@@ -145,7 +146,6 @@ Airbnb code style is what we attempted to stay consistent  with throughout the e
 
 ### **Miscellaneous Features**
 - **Help and Support**: File and track complaints for any issues encountered.
-
 ---
 ---
 
@@ -155,6 +155,256 @@ Airbnb code style is what we attempted to stay consistent  with throughout the e
 - **Backend**: Node.js, Express.js
 - **Database**: MongoDB
 - **s**: Google Maps , ExchangeRate , NodeMailer , Amadeus , Stripe 
+
+---
+
+# Code Examples
+
+
+### 1. Send OTP
+
+**Description:** Sends a 4-digit OTP to the user's email.  
+**Endpoint:** `POST /api/send-otp`  
+**Request Body:**
+```json
+{
+  "email": "user@example.com"
+}
+```
+
+**Code Snippet (FrontEnd):**
+``` js
+const handleVerifyOtp = async () => {
+    const enteredOtp = otp.join('');
+    try {
+      // Make an actual API call to verify OTP
+      const response = await axios.post('http://localhost:3002/api/verify-otp', {
+        email,
+        otp: enteredOtp,
+      });
+
+      if (response.data.success) {
+        setSuccess('OTP verified successfully!');
+        setError('');
+
+        // Navigate to the Reset Password page
+        navigate('/reset-password', { state: { email } });
+      } else {
+        setError(response.data.message || 'Invalid OTP. Please try again.');
+        setSuccess('');
+      }
+    } catch (err) {
+      setError('Error verifying OTP. Please try again.');
+      setSuccess('');
+    }
+  };
+```
+**BackEnd:**
+``` js
+/ Send OTP endpoint
+router.post('/send-otp', async (req, res) => {
+  const { email } = req.body;
+
+  // Validate email format
+  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  if (!email || !emailRegex.test(email)) {
+    return res.status(400).json({ success: false, message: 'Invalid email format.' });
+  }
+
+  // Generate a random 4-digit OTP
+  const otp = crypto.randomInt(1000, 9999);
+
+  // Store the OTP with a short expiration time (e.g., 5 minutes)
+  otpStore[email] = {
+    otp,
+    expiresAt: Date.now() + 5 * 60 * 1000, // 5 minutes
+  };
+
+  try {
+    // Send the OTP via email
+    await transporter.sendMail({
+      from: `"Trip Saviour" <${process.env.EMAIL_USER}>`, // Sender address
+      to: email, // Recipient's email
+      subject: 'Your OTP Code', // Subject line
+      text: `Your OTP is ${otp}. It is valid for 5 minutes.`, // Plain text body
+    });
+
+    res.status(200).json({ success: true, message: 'OTP sent to email.' });
+  } catch (error) {
+    console.error('Error sending email:', error);
+    if (error.code === 'EAUTH') {
+      return res.status(500).json({ success: false, message: 'Authentication error with email provider.' });
+    }
+    res.status(500).json({ success: false, message: 'Failed to send OTP.' });
+  }
+});
+
+// Verify OTP endpoint
+router.post('/verify-otp', (req, res) => {
+  const { email, otp } = req.body;
+
+  if (!email || !otp) {
+    return res.status(400).json({ success: false, message: 'Both email and OTP are required.' });
+  }
+
+  // Check if the OTP exists and has not expired
+  const record = otpStore[email];
+  if (!record) {
+    return res.status(404).json({ success: false, message: 'OTP not found or expired.' });
+  }
+
+  if (Date.now() > record.expiresAt) {
+    delete otpStore[email]; // Remove expired OTP
+    return res.status(400).json({ success: false, message: 'OTP has expired.' });
+  }
+
+  if (parseInt(otp, 10) !== record.otp) {
+    return res.status(400).json({ success: false, message: 'Invalid OTP.' });
+  }
+
+  // OTP is valid
+  delete otpStore[email]; // Clean up after successful verification
+  res.status(200).json({ success: true, message: 'OTP verified successfully.' });
+});
+
+// Set up a cleanup interval to remove expired OTPs every minute
+setInterval(() => {
+  for (const email in otpStore) {
+    if (otpStore[email].expiresAt < Date.now()) {
+      delete otpStore[email]; // Remove expired OTP
+    }
+  }
+}, 60 * 1000); // Run every minute
+```
+### 2. File a Complaint
+
+**Description:** Allows tourists to file a complaint by providing a title, body, and date. The complaint is associated with the tourist's username.  
+**Endpoint:** `POST /complaints`  
+**Request Body:**
+```json
+{
+  "Title": "Complaint Title",
+  "Body": "Details about the complaint.",
+  "Date": "2024-12-08",
+  "TouristUsername": "tourist123"
+}
+```
+
+
+**Code Snippet (FrontEnd):**
+``` js
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setIsSubmitting(true);
+  try {
+    const response = await axios.post('http://localhost:3002/complaints', {
+      Title,
+      Body,
+      Date,
+      TouristUsername: Username, // Retrieve from localStorage or session
+    });
+    alert(response.data.message);
+    setTitle('');
+    setBody('');
+    setDate('');
+    setModalShow(false); // Close modal on successful submission
+  } catch (error) {
+    console.error('Error filing complaint:', error);
+    alert('Error filing complaint');
+  } finally {
+    setIsSubmitting(false);
+  }
+};
+
+```
+**BackEnd:**
+``` js
+app.post('/complaints', async (req, res) => {
+  try {
+    const { TouristUsername, Title, Body, Date } = req.body; // Destructure from request body
+    const newComplaint = new ComplaintModel({
+      TouristUsername, // Store username in the complaint
+      Title,
+      Body,
+      Date,
+    });
+    await newComplaint.save();
+    console.log(newComplaint);
+    res.status(201).json({
+      message: 'Complaint filed successfully',
+      complaint: newComplaint,
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+```
+### 3. Create a Product
+
+**Description:** Allows sellers to create a new product by providing details such as name, description, ratings, reviews, price, and quantity.  
+**Endpoint:** `POST /createProduct`  
+**Request Body:**
+```json
+{
+  "Name": "Product Name",
+  "Description": "Product Description",
+  "sellerUsername": "seller123",
+  "Ratings": 5,
+  "Reviews": "This product is amazing!",
+  "Price": 100,
+  "Quantity": 10
+}
+```
+
+
+
+
+**Code Snippet (FrontEnd):**
+``` js
+const handleCreateProduct = async () => {
+  try {
+    const response = await axios.post(
+      'http://localhost:3002/createProduct',
+      newProduct
+    );
+    console.log('Product created successfully:', response.data);
+    setProducts([...products, response.data]);
+    setNewProduct({
+      Name: '',
+      Description: '',
+      sellerUsername: '',
+      Ratings: '',
+      Reviews: '',
+      Price: '',
+      Quantity: '',
+    });
+    setSuccessMessage('Product created successfully!'); // Display success message
+
+    // Clear the success message after 3 seconds
+    setTimeout(() => setSuccessMessage(''), 3000);
+  } catch (error) {
+    console.error('Error creating product:', error);
+    alert('Failed to create product. Please try again.');
+  }
+};
+
+
+```
+**BackEnd:**
+``` js
+const createProduct = async (req, res) => {
+  try {
+    const newProduct = new productModel({ ...req.body });
+    await newProduct.save();
+    res.status(201).json(newProduct);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+```
+
 
 ---
 
