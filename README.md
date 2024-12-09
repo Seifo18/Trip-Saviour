@@ -3,7 +3,7 @@
   <h1>Trip Saviour ⛱️⛵🌊</h1>
 </div>
 
- ![WhatsApp Image 2024-12-09 at 00 22 53_0f113704](https://github.com/user-attachments/assets/7f82cabb-2617-42b9-87ad-c23bf625505f)
+ 
 
 
 Introducing our comprehensive travel platform, designed to simplify and enhance your vacation planning experience. Whether you're envisioning a journey through historic landmarks, a relaxing retreat on serene beaches, or fun-filled family adventures, our app brings all the essential tools together to help you create the perfect trip.
@@ -223,20 +223,12 @@ Airbnb code style is what we attempted to stay consistent  with throughout the e
 9. Book flights, hotels and transportation.
 10. Book tickets for activities or itineraries.
 11. Pay using credit or debit cards, wallet balance, or cash on delivery.
-12. Search for activities, itineraries, museums, or products by name, category, or tags.
-13. Filter based on budget, date, preferences, or ratings.
-14. Earn loyalty points on purchases and redeem them for wallet credit.
-15. Rate and comment on activities, itineraries, and products.
-16. File complaints and track their resolution status.
-17. View and purchase products with options to rate and review them.
-18. Manage cart, wishlist, and delivery addresses.
-19. Admins can accept or reject user registrations, manage activities and itineraries, and handle flagged content.
-20. Add new admins or tourism governors.
-21. View the documents uploaded by tour guides, advertisers oe sellers
-22. Request Account deletion
-23. View sales report containing all your revenue.
-24. View the total number of tourists that used my itinerary or came to my activity 
-25. Save and share your trip plan.
+15. View and purchase products with options to rate and review them.
+16. Manage cart, wishlist, and delivery addresses.
+17. Admins can accept or reject user registrations, manage activities and itineraries, and handle flagged content.
+18. Add new admins or tourism governors.
+19. View the documents uploaded by tour guides, advertisers oe sellers 
+20. Save and share your trip plan.
 
 ---
 
