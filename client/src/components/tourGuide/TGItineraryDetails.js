@@ -90,7 +90,14 @@ const TGItineraryDetails = () => {
         </button>
       </div>
       <div className="container-fluid p-0 w-75 mx-auto">
-        <div className="itinerary-details-img mb-2 d-flex align-items-end">
+      <div
+                  className="activity-img mb-2 d-flex align-items-end"
+                   style={{
+                  backgroundImage: itinerary.pictures[0]
+                  ? `url(http://localhost:3002/${itinerary.pictures[0].replace(/\\/g, "/")})`
+                    : "none", // Fallback if there's no image path
+                   }}
+                  >
           <div className="itinerary-title d-flex justify-content-between align-items-end w-100">
             <div className="d-flex flex-column justify-content-start px-2 pb-2">
               <h1

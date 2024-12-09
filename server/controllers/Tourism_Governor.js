@@ -57,7 +57,7 @@ const updateHistoricalPlace = async (req, res) => {
       { ...req.body },
       { new: true } //return el updated document bs
     );
-    res.status(200).json(`updated: ${updated}`);
+    res.status(200).json(updated);
   } catch (err) {
     res.status(500).json(err);
   }
@@ -89,7 +89,7 @@ const getAllHistoricalPlaces = async (req, res) => {
 const getHistoricalPlacesByName = async (req, res) => {
   try {
     const { name: searchName } = req.query; // Get the name to search from request body
-    const places = await HistoricalPlaceSchema.find({
+    const places = await HistoricalPlaceSchema.findOne({
       name: { $regex: searchName, $options: "i" },
     });
     res.status(200).json(places);

@@ -10,6 +10,7 @@ const ViewSavedActivities = () => {
   const fetchSavedActivities = async () => {
     const user = JSON.parse(localStorage.getItem("user")); // Get logged-in user info
     const touristId = user ? user._id : null;
+    console.log("touristId", touristId);
 
     if (!touristId) {
       setError("You must be logged in to view your saved activities.");

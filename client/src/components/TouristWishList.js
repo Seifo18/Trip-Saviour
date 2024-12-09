@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useLocation } from "react-router-dom";
+import TouristNavbar from "./Profile/TouristNavbar";
 
 const Wishlist = () => {
   const location = useLocation();
@@ -94,8 +95,10 @@ const Wishlist = () => {
   if (error) return <div>{error}</div>;
 
   return (
+    <>
+    <TouristNavbar /> 
     <div>
-      <h1 className="productsh1">My Wishlist</h1>
+      <h1 className="text-center fs-2 mt-4" style={{color: '#5ddec2'}}>My Wishlist</h1>
       <div 
         style={{
           display: "grid", 
@@ -192,6 +195,8 @@ const Wishlist = () => {
         </div>
       )}
     </div>
+    
+    </>
   );
 };
 

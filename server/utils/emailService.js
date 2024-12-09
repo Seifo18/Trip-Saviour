@@ -2,10 +2,10 @@ const nodemailer = require("nodemailer");
 
 const sendEmail = async (to, subject, text) => {
   const transporter = nodemailer.createTransport({
-    service: "Gmail", // Use your preferred email service
+    service: 'gmail',
     auth: {
-      user: "bopw2003@gmail.com", // Replace with your email
-      pass: "leaving for now", // Replace with your email password or app-specific password
+      user: process.env.EMAIL_USER,  // Email from environment variable
+      pass: process.env.EMAIL_PASS,  // App-specific password from environment variable
     },
   });
 

@@ -1,6 +1,8 @@
 import { useNavigate } from "react-router-dom";
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import logo from "../../images/logos.jpg";
+
 
 function TouristCustomNavbar({ handleSignup, handleLogin }) {
   const [errorMessage, setErrorMessage] = useState("");
@@ -32,6 +34,35 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
   const [filteredPreferences, setFilteredPreferences] = useState(preferences);
   const [promocodes, setPromocodes] = useState([]);
   const [showPromocodes, setShowPromocodes] = useState(false);
+
+  const [notifications, setNotifications] = useState([]);
+  const [showNotifications, setShowNotifications] = useState(false);
+
+  useEffect(() => {
+    const fetchNotifications = async () => {
+      try {
+        const user = JSON.parse(localStorage.getItem("user"));
+        if (user) {
+          const response = await fetch(
+            `http://localhost:3002/tourist/get-notifications/${user.username}`
+          );
+          // Assuming the backend sends an array of notification messages
+          const data = await response.json(); // Parse JSON response
+
+          // Check if notifications are present and set the state
+          if (data.notifications) {
+            setNotifications(data.notifications); // Assuming it's an array of messages
+          } else {
+            console.error("No notifications found.");
+          }
+        }
+      } catch (err) {
+        console.error("Error fetching notifications:", err);
+      }
+    };
+
+    fetchNotifications();
+  }, []);
 
   useEffect(() => {
     const fetchPromocodes = async () => {
@@ -463,7 +494,21 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
           </div>
         )}
         <a className="navbar-brand fs-3" href="/" style={{ color: "#9095A1" }}>
-          <img alt="Logo" className="logo" />
+        <img 
+    alt="Logo" 
+    src={logo}
+    onClick={() => navigate("/")}
+
+    style={{
+        clipPath: 'inset(10% 10% 10% 10%)',
+        padding: '0',
+        margin: '0',
+      width: '60px', // Maintain aspect ratio
+      objectFit: 'contain', // Ensure it fills the navbar height
+      overflow: 'hidden',
+      cursor: 'pointer', // Show hand cursor on hover
+    }} 
+  />
         </a>
         <button
           className="navbar-toggler me-3"
@@ -596,25 +641,42 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
                 aria-labelledby="navbarDropdownMenuLink"
               >
                 <li>
-                  <a className="dropdown-item">Itineraries</a>
+                  <a
+                    className="dropdown-item"
+                    onClick={() => navigate("/tourist-booked-itineraries")}
+                  >
+                    Itineraries
+                  </a>
                 </li>
                 <li>
-                  <a className="dropdown-item" href="#">
+                  <a
+                    className="dropdown-item"
+                    onClick={() => navigate("/tourist-booked-activities")}
+                  >
                     Activities
                   </a>
                 </li>
                 <li>
-                  <a className="dropdown-item" href="#">
+                  <a
+                    className="dropdown-item"
+                    onClick={() => navigate("/tourist-booked-flights")}
+                  >
                     Flights
                   </a>
                 </li>
                 <li>
-                  <a className="dropdown-item" href="#">
+                  <a
+                    className="dropdown-item"
+                    onClick={() => navigate("/tourist-booked-hotels")}
+                  >
                     Hotels
                   </a>
                 </li>
                 <li>
-                  <a className="dropdown-item" href="#">
+                  <a
+                    className="dropdown-item"
+                    onClick={() => navigate("/tourist-booked-transport")}
+                  >
                     Transportation
                   </a>
                 </li>
@@ -665,6 +727,41 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
                 </li>
               </ul>
             </li>
+            <li className="nav-item dropdown">
+              <a
+                className="nav-link navbar-link dropdown-toggle me-lg-4"
+                href="#"
+                id="navbarDropdownMenuLink"
+                role="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                Bookmarks
+              </a>
+              <ul
+                className="dropdown-menu"
+                aria-labelledby="navbarDropdownMenuLink"
+              >
+                <li>
+                  <a
+                    className="dropdown-item"
+                    style={{ cursor: "pointer" }}
+                    onClick={() => navigate("/tourist-bookmark-itineraries")}
+                  >
+                    Itineraries
+                  </a>
+                </li>
+                <li>
+                  <a
+                    className="dropdown-item"
+                    style={{ cursor: "pointer" }}
+                    onClick={() => navigate("/attended-activites")}
+                  >
+                    Activities
+                  </a>
+                </li>
+              </ul>
+            </li>
             <li className="nav-item">
               <a
                 className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"
@@ -680,10 +777,10 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
               <svg
                 onClick={() => setShowPromocodes(!showPromocodes)}
                 xmlns="http://www.w3.org/2000/svg"
-                width="16"
-                height="16"
+                width="25"
+                height="25"
                 fill="#5ddec2"
-                class="bi bi-ticket"
+                class="bi bi-ticket me-2"
                 viewBox="0 0 16 16"
                 style={{ cursor: "pointer" }}
               >
@@ -692,11 +789,12 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
               {/* notification icon */}
               <svg
                 id="Notification"
+                onClick={() => setShowNotifications(!showNotifications)}
                 xmlns="http://www.w3.org/2000/svg"
                 width="25"
                 height="25"
                 fill="#5ddec2"
-                className="bi bi-bell"
+                className="bi bi-bell me-2"
                 viewBox="0 0 16 16"
                 style={{ cursor: "pointer" }}
               >
@@ -710,10 +808,10 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
-                    width="16"
-                    height="16"
+                    width="25"
+                    height="25"
                     fill="currentColor"
-                    class="bi bi-bag-heart"
+                    class="bi bi-bag-heart "
                     viewBox="0 0 16 16"
                     style={{ color: "#5ddec2" }}
                   >
@@ -725,24 +823,39 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
                 </a>
               </li>
               <li className="nav-item">
-                <a
-                  className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="25"
+                  height="25"
+                  fill="#5ddec2"
+                  class="bi bi-basket me-2"
+                  viewBox="0 0 16 16"
                   onClick={() => navigate("/cart")}
-                  style={{ color: "#9095A1" }}
+                  style={{ cursor: "pointer" }}
                 >
-                  My Cart
-                </a>
+                  <path d="M5.757 1.071a.5.5 0 0 1 .172.686L3.383 6h9.234L10.07 1.757a.5.5 0 1 1 .858-.514L13.783 6H15a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1v4.5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 1 13.5V9a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h1.217L5.07 1.243a.5.5 0 0 1 .686-.172zM2 9v4.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V9zM1 7v1h14V7zm3 3a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-1 0v-3A.5.5 0 0 1 4 10m2 0a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-1 0v-3A.5.5 0 0 1 6 10m2 0a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-1 0v-3A.5.5 0 0 1 8 10m2 0a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-1 0v-3a.5.5 0 0 1 .5-.5m2 0a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-1 0v-3a.5.5 0 0 1 .5-.5" />
+                </svg>
               </li>
               <li className="nav-item dropdown">
-                <img
-                  src="https://via.placeholder.com/40"
+                <svg
                   alt="Profile"
-                  className="rounded-circle dropdown-toggle me-lg-3"
                   style={{ cursor: "pointer" }}
                   id="profileDropdown"
                   data-bs-toggle="dropdown"
                   aria-expanded="false"
-                />
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="25"
+                  height="25"
+                  fill="#5ddec2"
+                  class="bi bi-person-circle"
+                  viewBox="0 0 16 16"
+                >
+                  <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
+                  <path
+                    fill-rule="evenodd"
+                    d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1"
+                  />
+                </svg>
                 <ul
                   className="dropdown-menu dropdown-menu-end me-2"
                   aria-labelledby="navbarDropdownMenuLink"
@@ -1049,6 +1162,48 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
                 )}
               </div>
             </div>
+          </div>
+        )}
+
+        {showNotifications && (
+          <div
+            className="notification-dropdown"
+            style={{
+              position: "absolute",
+              top: "40px", // Adjust as needed
+              right: "0",
+              backgroundColor: "#fff",
+              border: "1px solid #ccc",
+              borderRadius: "5px",
+              boxShadow: "0 4px 8px rgba(0,0,0,0.1)",
+              zIndex: 1050,
+              width: "300px", // Adjust width as needed
+              maxHeight: "400px",
+              overflowY: "auto",
+            }}
+          >
+            {notifications.length > 0 ? (
+              notifications.map((notification, index) => (
+                <div
+                  key={index}
+                  style={{
+                    padding: "10px",
+                    borderBottom: "1px solid #eee",
+                  }}
+                >
+                  {" "}
+                  <p style={{ color: "#000000", margin: 0 }}>
+                    {notification.message}
+                  </p>
+                </div>
+              ))
+            ) : (
+              <p
+                style={{ padding: "10px", textAlign: "center", color: "#666" }}
+              >
+                No Notifications
+              </p>
+            )}
           </div>
         )}
 

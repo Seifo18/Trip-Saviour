@@ -2,6 +2,7 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
+const cron = require("node-cron");
 const multer = require("multer");
 const formidable = require("formidable");
 const path = require("path");
@@ -11,6 +12,7 @@ const otpRoutes = require("./routes/otpRoutes");
 const stripe = require("stripe")(
   "STRIPE_SECRET_REMOVED"
 );
+const promoCodeController = require("./controllers/promoCodeController");
 
 require("dotenv").config();
 const fs = require("fs");
@@ -91,6 +93,319 @@ app.put(
   }
 );
 app.use("/products", express.static(path.join(__dirname, "products")));
+
+const HistStorage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    const dir = "historicalPlaces/";
+    fs.mkdir(dir, { recursive: true }, (err) => {
+      if (err) {
+        return cb(err);
+      }
+      cb(null, dir);
+    });
+  },
+  filename: (req, file, cb) => {
+    cb(null, Date.now() + path.extname(file.originalname));
+  },
+});
+
+const uploadHistImage = multer({ storage: HistStorage });
+
+// Route to upload an image for a specific product
+app.put(
+  "/uploadHistImage/:id",
+  uploadHistImage.single("image"),
+  async (req, res) => {
+    try {
+      const HistId = req.params.id;
+      const imagePath = req.file ? req.file.path : null;
+
+      if (imagePath) {
+        await HistoricalPlaceModel.findByIdAndUpdate(HistId, {
+          pictures: imagePath,
+        });
+        res.json({ message: "Image uploaded successfully", imagePath });
+      } else {
+        res.status(400).json({ message: "Image upload failed" });
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Error uploading image", error });
+    }
+  }
+);
+
+app.post(
+  "/createHistoricalPlaces",
+  uploadHistImage.single("image"), // Handle image upload
+  async (req, res) => {
+    try {
+      const imagePath = req.file ? req.file.path : null;
+
+      if (!imagePath) {
+        return res.status(400).json({ message: "Image upload failed" });
+      }
+
+      // Create a new historical place using the request body and add the image path
+      const newHistoricalPlace = new HistoricalPlaceModel({
+        ...req.body, // Spread the other fields from the request body (e.g., name, description, etc.)
+        pictures: imagePath, // Add the image path to the pictures field
+      });
+
+      // Save the new historical place
+      const savedPlace = await newHistoricalPlace.save();
+
+      // Respond with the saved historical place
+      res.status(200).json({
+        message: "New historical place created with image",
+        savedPlace,
+      });
+    } catch (error) {
+      console.error("Error creating historical place:", error);
+      res
+        .status(500)
+        .json({ message: "Error creating historical place", error });
+    }
+  }
+);
+
+app.use(
+  "/historicalPlaces",
+  express.static(path.join(__dirname, "historicalPlaces"))
+);
+
+const ActStorage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    const dir = "activities/";
+    fs.mkdir(dir, { recursive: true }, (err) => {
+      if (err) {
+        return cb(err);
+      }
+      cb(null, dir);
+    });
+  },
+  filename: (req, file, cb) => {
+    cb(null, Date.now() + path.extname(file.originalname));
+  },
+});
+
+const uploadActImage = multer({ storage: ActStorage });
+
+// Route to upload an image for a specific product
+app.put(
+  "/wael/activities/:name",
+  uploadHistImage.single("image"),
+  async (req, res) => {
+    try {
+      // Prepare update object
+      const updateData = { ...req.body };
+
+      // Handle image upload if a file is present
+      if (req.file) {
+        updateData.pictures = req.file.path;
+      }
+
+      // Find and update the activity
+      const updatedActivity = await ActivityModel.findOneAndUpdate(
+        { name: req.params.name },
+        updateData,
+        { new: true }
+      );
+
+      // Check if activity was found and updated
+      if (!updatedActivity) {
+        return res.status(404).json({ message: "Activity not found" });
+      }
+
+      // Respond with success message and updated activity
+      res.json({
+        message: "Activity updated successfully",
+        activity: updatedActivity,
+        ...(req.file && { imagePath: req.file.path }),
+      });
+    } catch (error) {
+      console.error("Error updating activity:", error);
+      res.status(500).json({
+        message: "Error updating activity",
+        error: error.message,
+      });
+    }
+  }
+);
+
+app.post(
+  "/wael/activities",
+  uploadActImage.single("image"),
+  async (req, res) => {
+    try {
+      // Check if image upload is required and handled
+      const imagePath = req.file ? req.file.path : null;
+
+      // If image is required but not uploaded, return an error
+      if (!imagePath) {
+        return res.status(400).json({ message: "Image upload failed" });
+      }
+
+      // Create a new activity with all body fields and the image path
+      const newActivity = new ActivityModel({
+        ...req.body,
+        pictures: imagePath,
+      });
+
+      // Save the new activity
+      const savedActivity = await newActivity.save();
+
+      // Respond with success message and saved activity
+      res.status(201).json({
+        message: "Activity created successfully",
+        activity: savedActivity,
+      });
+    } catch (error) {
+      console.error("Error creating activity:", error);
+      res.status(500).json({
+        message: "Error creating activity",
+        error: error.message,
+      });
+    }
+  }
+);
+
+app.use("/activities", express.static(path.join(__dirname, "activities")));
+
+const ItStorage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    const dir = "itenraries/";
+    fs.mkdir(dir, { recursive: true }, (err) => {
+      if (err) {
+        return cb(err);
+      }
+      cb(null, dir);
+    });
+  },
+  filename: (req, file, cb) => {
+    cb(null, Date.now() + path.extname(file.originalname));
+  },
+});
+
+const uploadItImage = multer({ storage: ItStorage });
+
+// Route to upload an image for a specific product
+app.put("/itenraries", uploadItImage.single("image"), async (req, res) => {
+  try {
+    // Prepare update object
+    const updateData = { ...req.body };
+
+    // Handle image upload if a file is present
+    if (req.file) {
+      updateData.pictures = req.file.path;
+    }
+
+    // Find and update the activity
+    const updatedItinerary = await ItineraryModel.findOneAndUpdate(
+      { name: req.params.name },
+      updateData,
+      { new: true }
+    );
+
+    // Check if activity was found and updated
+    if (!updatedItinerary) {
+      return res.status(404).json({ message: "Itenrary not found" });
+    }
+
+    // Respond with success message and updated activity
+    res.json({
+      message: "It updated successfully",
+      activity: updatedItinerary,
+      ...(req.file && { imagePath: req.file.path }),
+    });
+  } catch (error) {
+    console.error("Error updating activity:", error);
+    res.status(500).json({
+      message: "Error updating activity",
+      error: error.message,
+    });
+  }
+});
+
+app.post("/itinerary", uploadActImage.single("image"), async (req, res) => {
+  try {
+    // Destructure required fields from request body
+    const {
+      Itinerary_Name,
+      tourGuideName,
+      activities,
+      preferences,
+      locationToBeVisited,
+      timeline,
+      durationOfActivity,
+      languageOfTour,
+      price,
+      date_time,
+      accessibility,
+      pickupLocation,
+      dropoffLocation,
+      booked,
+      rating,
+      isFlagged,
+    } = req.body;
+
+    // Handle image upload
+    const imagePath = req.file ? req.file.path : null;
+
+    // Optional: Validate image upload if required
+    // if (!imagePath) {
+    //   return res.status(400).json({ message: "Image upload failed" });
+    // }
+
+    // Create a new itinerary with all body fields and optional image
+    const createdItinerary = new ItineraryModel({
+      Itinerary_Name,
+      tourGuideName,
+      activities,
+      preferences,
+      locationToBeVisited,
+      timeline,
+      durationOfActivity,
+      languageOfTour,
+      price,
+      date_time,
+      accessibility,
+      pickupLocation,
+      dropoffLocation,
+      booked,
+      rating,
+      isFlagged,
+      // Add pictures only if an image was uploaded
+      ...(imagePath && { pictures: imagePath }),
+    });
+
+    // Save the new itinerary
+    const savedItinerary = await createdItinerary.save();
+
+    console.log("Itinerary created successfully:", savedItinerary);
+    res.status(201).json({
+      message: "Itinerary created successfully",
+      itinerary: savedItinerary,
+    });
+  } catch (error) {
+    // Handle validation errors
+    if (error.name === "ValidationError") {
+      console.error("Validation error:", error.errors);
+      return res.status(400).json({
+        message: "Validation error",
+        errors: error.errors,
+      });
+    }
+
+    // Handle other errors
+    console.error("Error creating itinerary:", error);
+    res.status(500).json({
+      message: "Server error while creating itinerary",
+      error: error.message,
+    });
+  }
+});
+
+app.use("/itineraries", express.static(path.join(__dirname, "itineraries")));
 
 // MongoDB Connection
 mongoose
@@ -207,6 +522,17 @@ app.get(
   PromoCodeController.getPromoCodesForTourist
 );
 
+const { sendBirthdayPromoCodes } = require("./controllers/promoCodeController");
+
+cron.schedule("* * * * *", async () => {
+  console.log("Running daily task to send birthday promo codes...");
+  try {
+    // Call the function directly
+    await sendBirthdayPromoCodes();
+  } catch (error) {
+    console.error("Error in scheduled task:", error);
+  }
+});
 // ================== Ahmed Routes =========================//
 const PromoCode = require("./models/PromoCode.js");
 app.get("/filterHistoricalPlaces", async (req, res) => {
@@ -310,7 +636,7 @@ app.get("/wael/activities/:name", async (req, res) => {
 });
 
 // PUT route to update an activity by name
-app.put("/wael/activities/:name", async (req, res) => {
+app.put("/wael/activitiess/:name", async (req, res) => {
   try {
     const updatedActivity = await ActivityModel.findOneAndUpdate(
       { name: req.params.name },
@@ -642,7 +968,7 @@ app.delete("/activities/:id", async (req, res) => {
 // ================== Itinerary Routes ================== //
 
 // Create Itinerary Route
-app.post("/itinerary", async (req, res) => {
+app.post("/itineraryy", async (req, res) => {
   try {
     const {
       Itinerary_Name,
@@ -688,6 +1014,12 @@ app.post("/itinerary", async (req, res) => {
     console.log("Itinerary created successfully:", addItinerary);
     res.status(201).json(addItinerary);
   } catch (err) {
+    if (err.name === "ValidationError") {
+      console.error("Validation error:", err.errors);
+      return res
+        .status(400)
+        .json({ message: "Validation error", errors: err.errors });
+    }
     console.error(err);
     res.status(500).json({ message: "Server error while creating itinerary" });
   }
@@ -774,11 +1106,10 @@ app.put("/itinerary/:id", async (req, res) => {
     const {
       Itinerary_Name,
       tourGuideName,
-      activities,
+      activity,
+      active,
       preferences,
       locationToBeVisited,
-      timeline,
-      durationOfActivity,
       languageOfTour,
       price,
       date_time,
@@ -797,11 +1128,10 @@ app.put("/itinerary/:id", async (req, res) => {
       {
         Itinerary_Name,
         tourGuideName,
-        activities,
+        activity,
+        active,
         preferences,
         locationToBeVisited,
-        timeline,
-        durationOfActivity,
         languageOfTour,
         price,
         date_time,
@@ -4912,9 +5242,15 @@ app.post("/reset-password", async (req, res) => {
     for (const model of userModels) {
       const user = await model.findOne({ email });
       if (user) {
-        // Hash the new password
-        const hashedPassword = await bcrypt.hash(newPassword, 10);
-        user.password = hashedPassword;
+        // Handle different casing for the password field
+        if (
+          model.modelName === "Admin" ||
+          model.modelName === "TourismGoverner"
+        ) {
+          user.Password = newPassword; // Capital 'P' for Admin and TourismGoverner
+        } else {
+          user.password = newPassword; // Lowercase 'p' for other models
+        }
 
         // Save the updated user
         await user.save();
@@ -5344,8 +5680,10 @@ app.get("/tour-guide-report/:username", async (req, res) => {
   }
 });
 
-const promoCodeController = require("./controllers/promoCodeController");
 app.use("/api", otpRoutes);
+
+// Route to create a promo code
+app.post("/api/promo-code", promoCodeController.createPromoCode);
 
 // Route to create a promo code
 app.post("/api/promo-code", promoCodeController.createPromoCode);
@@ -5769,6 +6107,25 @@ app.delete("/seller/delete-notification", async (req, res) => {
   }
 });
 
+app.get("/tourist/get-notifications/:username", async (req, res) => {
+  try {
+    const { username } = req.params;
+
+    // Find the admin by username
+    const tourist = await TouristModel.findOne({ username });
+
+    if (!seller) {
+      return res.status(404).json({ message: "Seller not found." });
+    }
+
+    // Send the notifications array as a response
+    return res.status(200).json({ notifications: tourist.notifications });
+  } catch (err) {
+    console.error("Error fetching notifications:", err);
+    return res.status(500).json({ message: "Internal server error." });
+  }
+});
+
 app.post("/create-checkout-session", async (req, res) => {
   console.log("fl checkout");
   const { products, category, currency, discount, address } = req.body;
@@ -5843,12 +6200,44 @@ app.post("/create-checkout-session", async (req, res) => {
       ];
       console.log(lineItems);
     }
+    if (category === "flight") {
+      lineItems = [
+        {
+          price_data: {
+            currency: currency, //7ot el currency el s7
+            product_data: {
+              name: `${products.origin}==>${products.destination} flight ticket`,
+              images: [products.image],
+            },
+            unit_amount: Math.round(products.totalPrice * 100),
+          },
+          quantity: 1,
+        },
+      ];
+      console.log(lineItems);
+    }
+    if (category === "hotel") {
+      lineItems = [
+        {
+          price_data: {
+            currency: currency, //7ot el currency el s7
+            product_data: {
+              name: `booking in ${products.hotelName} from ${products.checkInDate} to ${products.checkOutDate}`,
+              images: [products.image],
+            },
+            unit_amount: Math.round(products.totalPrice * 100),
+          },
+          quantity: 1,
+        },
+      ];
+      console.log(lineItems);
+    }
   }
-  totalPrice = totalPrice * (1 - discount / 100);
-  if (totalPrice !== 0) {
-    totalPrice += 5;
-  }
-  if (category === "transportation") {
+  if (
+    category === "transportation" ||
+    category === "flight" ||
+    category === "hotel"
+  ) {
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],
       line_items: lineItems,

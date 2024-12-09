@@ -536,7 +536,14 @@ const ActivityGuest = () => {
               >
                 <div className="card rounded-3 p-2 mt-lg-0 mt-4 flex-grow-1">
                   {/* Title */}
-                  <div className="activity-img mb-2 d-flex align-items-end" style={{backgroundImage: `url(${activity.pictures[0]})`}}>
+                   <div
+                  className="activity-img mb-2 d-flex align-items-end"
+                   style={{
+                  backgroundImage: activity.pictures[0]
+                  ? `url(http://localhost:3002/${activity.pictures[0].replace(/\\/g, "/")})`
+                    : "none", // Fallback if there's no image path
+                   }}
+                  >
                     <div className="itinerary-title d-flex justify-content-between align-items-end w-100">
                       <div className="d-flex flex-column justify-content-start px-2 pb-2">
                         <h4

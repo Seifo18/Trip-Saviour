@@ -185,12 +185,11 @@ const SellerNavigationBar = () => {
       <nav
         className="navbar navbar-expand-lg"
         style={{
-          position: "fixed",
           top: 0,
           left: 0,
           width: "100%",
           backgroundColor: "#ffffff",
-          zIndex: 1000,
+          zIndex: 1,
           padding: "10px 20px",
           boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
         }}

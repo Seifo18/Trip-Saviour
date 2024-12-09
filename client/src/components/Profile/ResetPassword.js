@@ -44,7 +44,7 @@ const ResetPassword = () => {
       if (response.data.success) {
         setMessage("Password reset successfully!");
         setTimeout(() => {
-          navigate("/tourist-login"); // Redirect to login page
+          navigate("/"); // Redirect to login page
         }, 2000); // Redirect after 2 seconds
       } else {
         setMessage(response.data.message || "Failed to reset password.");

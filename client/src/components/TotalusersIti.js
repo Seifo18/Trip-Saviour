@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { Container, Row, Col, Card, Alert, Form, Button, Dropdown } from 'react-bootstrap';
-import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import CustomNavbar from "./CustomNavbar";
 import { Bar } from 'react-chartjs-2';

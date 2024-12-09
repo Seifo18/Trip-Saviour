@@ -1,110 +1,117 @@
 // src/components/LandingPage.js
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import backgroundImage from '../../images/airplane.jpg'; // Ensure this path is correct
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import backgroundImage from "../../images/airplane.jpg"; // Ensure this path is correct
 import "./LandingPage.css";
+import 'animate.css';
 
 import CustomNavbar from "../CustomNavbar";
 import Registration from '../Registration'; // Import the Registration component
 import LoginModal from './loginModal';
+import ForgotPassword from "./forgotPassword";
 
 const Intro = () => {
   const navigate = useNavigate();
 
- 
   const [showSignup, setShowSignup] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
 
   const handleSignup = () => {
     setShowSignup(true);
-  };
-
-  const closeSignup = () => {
-    setShowSignup(false);
+    setShowForgotPassword(false);
   };
 
   const handleLogin = () => {
     setShowLogin(true);
-    //navigate('/select-role');
+    setShowSignup(false);
+    setShowForgotPassword(false);
   };
 
-  const closeLogin = () => {
+  const closeLogin = () => {setShowLogin(false);}
+
+  const openForgotPassword = () => {
+    setShowForgotPassword(true);
     setShowLogin(false);
-  }
+  };
+
+  const closeForgotPassword = () => {setShowForgotPassword(false);}
+
 
   const handleActivities = () => {
-    navigate('/view-upcoming-activities');
+    navigate("/view-upcoming-activities");
   };
 
   const handleItineraries = () => {
-    navigate('/view-upcoming-itenraries');
+    navigate("/view-upcoming-itenraries");
   };
 
   const handleHistoricalPlaces = () => {
-    navigate('/view-historicalPlaces');
+    navigate("/view-historicalPlaces");
   };
+  const closeSignup = () => {setShowSignup(false);}
 
   return (
     <div>
-      {/* Pass handleSignup to CustomNavbar */}
+      {/* Pass handleSignup and handleLogin to CustomNavbar */}
       <CustomNavbar handleSignup={handleSignup} handleLogin={handleLogin} />
       <div
         id="intro-section"
         className="container-fluid img-bg-plane d-flex justify-content-center align-items-center"
         style={{ backgroundImage: `url(${backgroundImage})` }}
       >
-       { !showSignup && !showLogin && ( <div className="row filter-div text-center mt-5 py-5">
-          <h1 className="text-white fw-bold fs-2">Discover Our Itineraries</h1>
-          <form>
-            <div className="d-flex justify-content-center">
-              <select
-                className="select-zone rounded-2 p-2"
-                name="zone1"
-                id=""
-              >
-                <option value="" disabled selected>
-                  Select Preference
-                </option>
-                <option value=""></option>
-              </select>
-              <select
-                className="select-zone rounded-2 p-2 mx-2  mt-md-0 mt-2"
-                name="zone1"
-                id=""
-              >
-                <option value="" disabled selected>
-                  Select Date
-                </option>
-                <option value=""></option>
-              </select>
-            </div>
-            <button
-              className="btn-login btn-view rounded-2 py-1 px-3 mt-md-3 mt-2"
-              type="submit"
-            >
-              View Selection
-            </button>
-          </form>
-        </div>
+        {!showSignup && !showLogin && !showForgotPassword &&(
+          <div className="row mt-3 filter-div text-center py-5 animate__animated animate__fadeInUpBig">
+           
+            <h1 className="text-white fw-bold fs-1 mb-1 " style={{marginLeft:"40px"}}>
+          Plan Your Trip With Trip Saviour
+        </h1>
+        <p className="text-gray fs-6 mb-2" style={{marginLeft:"40px"}}>
+          Discover new destinations and adventures, all in one place.
+        </p>
+        <p className="text-gray fs-6 mb-2"style={{marginLeft:"40px"}}>
+          Seamless planning, booking, and unforgettable experiences await.
+        </p>
+            
+          </div>
         )}
-       {showLogin && (
-        <div className="modal-overlay">
+        {/* Login Modal */}
+        {showLogin && (
+          <div className="modal-overlay">
             <div className="modal-content">
-            <div class="close" onClick={closeLogin}>
-         	<div class="line one"></div>
-         	<div class="line two"></div>
-        </div>
-              <LoginModal closeSignup={closeLogin} />
+              <div className="close" onClick={closeLogin}>
+                <div className="line one"></div>
+                <div className="line two"></div>
+              </div>
+              <LoginModal
+                closeLogin={closeLogin}
+                setShowForgotPassword={openForgotPassword}
+              />
             </div>
-          </div>        )}
+          </div>
+        )}
+
+{showForgotPassword && (
+         <div className="model-overlay">
+         <div className="model content">
+              <div className="close" onClick={closeForgotPassword}>
+                <div className="line one"></div>
+                <div className="line two"></div>
+              </div>
+              <ForgotPassword />
+            </div>
+          </div>
+        )}
+
         {showSignup && (
           <div className="modal-overlay">
             <div className="modal-content">
-            <div class="close" onClick={closeSignup}>
-         	<div class="line one"></div>
-         	<div class="line two"></div>
-        </div>
-              <Registration closeSignup={closeSignup} /> {/* Embed Registration form */}
+              <div class="close" onClick={closeSignup}>
+                <div class="line one"></div>
+                <div class="line two"></div>
+              </div>
+              <Registration closeSignup={closeSignup} />{" "}
+              {/* Embed Registration form */}
             </div>
           </div>
         )}
@@ -114,52 +121,52 @@ const Intro = () => {
 };
 const styles = {
   container: {
-    position: 'relative',
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'flex-end',
-    alignItems: 'flex-end',
-    height: '100vh',
-    overflow: 'hidden',
+    position: "relative",
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "flex-end",
+    alignItems: "flex-end",
+    height: "100vh",
+    overflow: "hidden",
   },
   video: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     left: 0,
-    width: '100%',
-    height: '100%',
-    objectFit: 'cover',
+    width: "100%",
+    height: "100%",
+    objectFit: "cover",
     //zIndex: -1, // Places video behind the content
   },
   navbar: {
-    position: 'absolute',
-    top: '20px',
-    left: '20px',
+    position: "absolute",
+    top: "20px",
+    left: "20px",
     zIndex: 1, // Ensures navbar is above the video
-    display: 'flex',
-    gap: '15px',
+    display: "flex",
+    gap: "15px",
   },
   buttonContainer: {
-    display: 'flex',
-    gap: '20px',
-    marginBottom: '30px',
-    marginRight: '540px',
-    position: 'relative',
+    display: "flex",
+    gap: "20px",
+    marginBottom: "30px",
+    marginRight: "540px",
+    position: "relative",
     zIndex: 1, // Ensures buttons are above the video
   },
   button: {
-    padding: '15px 30px',
-    fontSize: '1em',
-    border: 'none',
-    borderRadius: '5px',
-    cursor: 'pointer',
-    backgroundColor: '#808080',
-    color: '#fff',
-    transition: 'background-color 0.3s, transform 0.3s',
+    padding: "15px 30px",
+    fontSize: "1em",
+    border: "none",
+    borderRadius: "5px",
+    cursor: "pointer",
+    backgroundColor: "#808080",
+    color: "#fff",
+    transition: "background-color 0.3s, transform 0.3s",
   },
   buttonHover: {
-    transform: 'scale(1.1)',
-    backgroundColor: '#6c757d',
+    transform: "scale(1.1)",
+    backgroundColor: "#6c757d",
   },
 };
 

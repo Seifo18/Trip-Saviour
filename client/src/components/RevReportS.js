@@ -2,11 +2,17 @@ import React, { useState, useEffect } from "react";
 import { Container, Spinner, Alert, Form, Button, Dropdown } from "react-bootstrap";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-import CustomNavbar from "./CustomNavbar";
+import SellerNavigationBar from "./SellerNavBar";
 import Slider from "rc-slider";
 import "rc-slider/assets/index.css";
+import { useNavigate } from "react-router-dom";
+import backButtonImage from "../images/backbutton.png";
+
+
 
 const SalesReportS = () => {
+  const navigate = useNavigate();
+
   const [products, setProducts] = useState([]);
   const [filteredProducts, setFilteredProducts] = useState([]);
   const [totalRevenue, setTotalRevenue] = useState(0);
@@ -188,8 +194,31 @@ const SalesReportS = () => {
 
   return (
     <>
-      <CustomNavbar />
+      <SellerNavigationBar />
+      
       <div className="container-fluid">
+      <button
+              onClick={() => navigate("/adminsellerproduct2")}
+              className=""
+              style={{
+                background: "none",
+                border: "none",
+                cursor: "pointer",
+                position: "absolute",
+                top: "10%",
+                left: "0",
+                padding: 0,
+              }}
+            >
+              <img
+                src={backButtonImage}
+                alt="Back to previous page"
+                style={{
+                  width: "85px",
+                  height: "85px",
+                }}
+              />
+            </button>
         <div className="container d-flex flex-row w-100 justify-content-end align-items-center mt-3">
           <svg
             className="filterProductBar"

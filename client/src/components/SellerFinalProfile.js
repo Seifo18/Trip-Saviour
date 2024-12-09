@@ -7,6 +7,7 @@ import { FaFacebook, FaInstagram } from "react-icons/fa";
 import { BsPersonSquare } from "react-icons/bs"; // Add this import
 import { Link } from "react-router-dom";
 import SellerNavigationBar from "./SellerNavBar";
+import backButtonImage from "../images/backbutton.png";
 
 import axios from "axios";
 const SellerFinalProfile = () => {
@@ -168,7 +169,28 @@ const SellerFinalProfile = () => {
     <div>
        
        <SellerNavigationBar />
-      
+       <button
+              onClick={() => navigate("/adminsellerproduct2")}
+              className=""
+              style={{
+                background: "none",
+                border: "none",
+                cursor: "pointer",
+                position: "absolute",
+                top: "10%",
+                left: "0",
+                padding: 0,
+              }}
+            >
+              <img
+                src={backButtonImage}
+                alt="Back to previous page"
+                style={{
+                  width: "85px",
+                  height: "85px",
+                }}
+              />
+            </button>
       
       {showTable && (
   <table

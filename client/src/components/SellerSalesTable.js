@@ -1,8 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import SellerNavigationBar from "./SellerNavBar";
+import backButtonImage from "../images/backbutton.png";
+import { useNavigate } from "react-router-dom";
+
 const SellerQuantitySales = () => {
   const [products, setProducts] = useState([]);
+  const navigate = useNavigate();
+
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -33,6 +38,29 @@ const SellerQuantitySales = () => {
         color: "#000",
         marginBottom: "20px"
       }}>
+
+<button
+              onClick={() => navigate("/adminsellerproduct2")}
+              className=""
+              style={{
+                background: "none",
+                border: "none",
+                cursor: "pointer",
+                position: "absolute",
+                top: "10%",
+                left: "0",
+                padding: 0,
+              }}
+            >
+              <img
+                src={backButtonImage}
+                alt="Back to previous page"
+                style={{
+                  width: "85px",
+                  height: "85px",
+                }}
+              />
+            </button>
        
       </h1>
       <table style={{

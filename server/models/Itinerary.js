@@ -71,6 +71,7 @@ const ItinerarySchema = new mongoose.Schema(
     },
 
     interestedUsers: { type: [String], default: [] },
+    pictures: [{ type: String }],  
  // Array of usernames
 
   },

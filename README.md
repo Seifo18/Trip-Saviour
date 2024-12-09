@@ -2,11 +2,12 @@
  <div align="center">
   <h1>Trip Saviour ⛱️⛵🌊</h1>
 </div>
+
  
+
 
 Introducing our comprehensive travel platform, designed to simplify and enhance your vacation planning experience. Whether you're envisioning a journey through historic landmarks, a relaxing retreat on serene beaches, or fun-filled family adventures, our app brings all the essential tools together to help you create the perfect trip.
 
-![License](https://img.shields.io/badge/license-MIT-blue)
 
 ---
 
@@ -18,16 +19,16 @@ Introducing our comprehensive travel platform, designed to simplify and enhance 
 5. [Screenshots](#screenshots)
 6. [Features](#features)
 7. [Tech Stack](#tech-stack)
-8. [Installation](#installation)
-9. [How to Use](#how-to-use)
-10. [ Documentation](#-documentation)
-10. [Testing](#testing)
+8. [Code Examples](#code-examples)
+9. [Installation](#installation)
+10. [How to Use](#how-to-use)
+11. [API Refrences](#api-refrences)
+10. [Tests](#tests)
 11. [Roadmap](#roadmap)
 12. [Contributing](#contributing)
 13. [Credits](#credits)
 14. [License](#license)
 15. [Contact](#contact)
-16. [Acknowledgments](#acknowledgments)
 
 ---
 
@@ -56,9 +57,9 @@ This project was developed as part of the Advanced Computer Lab course (CSEN 704
 - **Sprint Development:** Completed over 3 sprints.
 - **Functioning Features:** Most planned features have been implemented and tested successfully.
 - **Known Issues:**  Minimal issues identified in:
-- issue 1
-- issue 2
-- issue 3
+- Exchange currency API has only 3 currencies so far.
+- Promo codes are sent every second, instead of once at 12AM.
+- Notifications that remind the tourists of upcoming events they paid for are still under development.
 
 - **Test Coverage:** Key functionalities have been tested manually to ensure reliability.
 
@@ -71,15 +72,24 @@ This project was developed as part of the Advanced Computer Lab course (CSEN 704
 ![Code Style](https://img.shields.io/badge/code%20style-Airbnb-yellow)
 
 
-Airbnb code style is what we attempted to stay consistent  with throughout the entire development of the project with some very minor inconsistencies (e.g., mixed quotes and variable naming). In future developments, we plan to resolve these inconsistincies.
+Airbnb code style is what we attempted to stay consistent with throughout the entire development of the project with some very minor inconsistencies (e.g., mixed quotes and variable naming). In future developments, we plan to resolve these inconsistencies.
 
 ---
 # Screenshots
 
-1. **Home Page**  
-   ![Home Page](example_home_page.png)
-2. **Itinerary View**  
-   ![Itinerary](example_itinerary_view.png)
+1. **Home Page**
+   
+   ![WhatsApp Image 2024-12-09 at 05 35 07_ed66b580](https://github.com/user-attachments/assets/9a66fe60-f1d2-4fb9-8bee-94cd5217ff1e)
+
+2. **Admin Dashboard**
+   
+   ![WhatsApp Image 2024-12-09 at 05 17 27_094d1deb](https://github.com/user-attachments/assets/7c46c7e7-1459-4e1a-9e5d-e6bc6649cd4f)
+   
+3. **Users awaiting approval**
+   
+   ![WhatsApp Image 2024-12-09 at 05 17 37_92edca34](https://github.com/user-attachments/assets/4a408ce6-4d65-4f8a-bb95-115210577878)
+
+
 
 ---
 ---
@@ -143,7 +153,6 @@ Airbnb code style is what we attempted to stay consistent  with throughout the e
 
 ### **Miscellaneous Features**
 - **Help and Support**: File and track complaints for any issues encountered.
-
 ---
 ---
 
@@ -153,6 +162,256 @@ Airbnb code style is what we attempted to stay consistent  with throughout the e
 - **Backend**: Node.js, Express.js
 - **Database**: MongoDB
 - **s**: Google Maps , ExchangeRate , NodeMailer , Amadeus , Stripe 
+
+---
+
+# Code Examples
+
+
+### 1. Send OTP
+
+**Description:** Sends a 4-digit OTP to the user's email.  
+**Endpoint:** `POST /api/send-otp`  
+**Request Body:**
+```json
+{
+  "email": "user@example.com"
+}
+```
+
+**Code Snippet (FrontEnd):**
+``` js
+const handleVerifyOtp = async () => {
+    const enteredOtp = otp.join('');
+    try {
+      // Make an actual API call to verify OTP
+      const response = await axios.post('http://localhost:3002/api/verify-otp', {
+        email,
+        otp: enteredOtp,
+      });
+
+      if (response.data.success) {
+        setSuccess('OTP verified successfully!');
+        setError('');
+
+        // Navigate to the Reset Password page
+        navigate('/reset-password', { state: { email } });
+      } else {
+        setError(response.data.message || 'Invalid OTP. Please try again.');
+        setSuccess('');
+      }
+    } catch (err) {
+      setError('Error verifying OTP. Please try again.');
+      setSuccess('');
+    }
+  };
+```
+**BackEnd:**
+``` js
+/ Send OTP endpoint
+router.post('/send-otp', async (req, res) => {
+  const { email } = req.body;
+
+  // Validate email format
+  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  if (!email || !emailRegex.test(email)) {
+    return res.status(400).json({ success: false, message: 'Invalid email format.' });
+  }
+
+  // Generate a random 4-digit OTP
+  const otp = crypto.randomInt(1000, 9999);
+
+  // Store the OTP with a short expiration time (e.g., 5 minutes)
+  otpStore[email] = {
+    otp,
+    expiresAt: Date.now() + 5 * 60 * 1000, // 5 minutes
+  };
+
+  try {
+    // Send the OTP via email
+    await transporter.sendMail({
+      from: `"Trip Saviour" <${process.env.EMAIL_USER}>`, // Sender address
+      to: email, // Recipient's email
+      subject: 'Your OTP Code', // Subject line
+      text: `Your OTP is ${otp}. It is valid for 5 minutes.`, // Plain text body
+    });
+
+    res.status(200).json({ success: true, message: 'OTP sent to email.' });
+  } catch (error) {
+    console.error('Error sending email:', error);
+    if (error.code === 'EAUTH') {
+      return res.status(500).json({ success: false, message: 'Authentication error with email provider.' });
+    }
+    res.status(500).json({ success: false, message: 'Failed to send OTP.' });
+  }
+});
+
+// Verify OTP endpoint
+router.post('/verify-otp', (req, res) => {
+  const { email, otp } = req.body;
+
+  if (!email || !otp) {
+    return res.status(400).json({ success: false, message: 'Both email and OTP are required.' });
+  }
+
+  // Check if the OTP exists and has not expired
+  const record = otpStore[email];
+  if (!record) {
+    return res.status(404).json({ success: false, message: 'OTP not found or expired.' });
+  }
+
+  if (Date.now() > record.expiresAt) {
+    delete otpStore[email]; // Remove expired OTP
+    return res.status(400).json({ success: false, message: 'OTP has expired.' });
+  }
+
+  if (parseInt(otp, 10) !== record.otp) {
+    return res.status(400).json({ success: false, message: 'Invalid OTP.' });
+  }
+
+  // OTP is valid
+  delete otpStore[email]; // Clean up after successful verification
+  res.status(200).json({ success: true, message: 'OTP verified successfully.' });
+});
+
+// Set up a cleanup interval to remove expired OTPs every minute
+setInterval(() => {
+  for (const email in otpStore) {
+    if (otpStore[email].expiresAt < Date.now()) {
+      delete otpStore[email]; // Remove expired OTP
+    }
+  }
+}, 60 * 1000); // Run every minute
+```
+### 2. File a Complaint
+
+**Description:** Allows tourists to file a complaint by providing a title, body, and date. The complaint is associated with the tourist's username.  
+**Endpoint:** `POST /complaints`  
+**Request Body:**
+```json
+{
+  "Title": "Complaint Title",
+  "Body": "Details about the complaint.",
+  "Date": "2024-12-08",
+  "TouristUsername": "tourist123"
+}
+```
+
+
+**Code Snippet (FrontEnd):**
+``` js
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setIsSubmitting(true);
+  try {
+    const response = await axios.post('http://localhost:3002/complaints', {
+      Title,
+      Body,
+      Date,
+      TouristUsername: Username, // Retrieve from localStorage or session
+    });
+    alert(response.data.message);
+    setTitle('');
+    setBody('');
+    setDate('');
+    setModalShow(false); // Close modal on successful submission
+  } catch (error) {
+    console.error('Error filing complaint:', error);
+    alert('Error filing complaint');
+  } finally {
+    setIsSubmitting(false);
+  }
+};
+
+```
+**BackEnd:**
+``` js
+app.post('/complaints', async (req, res) => {
+  try {
+    const { TouristUsername, Title, Body, Date } = req.body; // Destructure from request body
+    const newComplaint = new ComplaintModel({
+      TouristUsername, // Store username in the complaint
+      Title,
+      Body,
+      Date,
+    });
+    await newComplaint.save();
+    console.log(newComplaint);
+    res.status(201).json({
+      message: 'Complaint filed successfully',
+      complaint: newComplaint,
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+```
+### 3. Create a Product
+
+**Description:** Allows sellers to create a new product by providing details such as name, description, ratings, reviews, price, and quantity.  
+**Endpoint:** `POST /createProduct`  
+**Request Body:**
+```json
+{
+  "Name": "Product Name",
+  "Description": "Product Description",
+  "sellerUsername": "seller123",
+  "Ratings": 5,
+  "Reviews": "This product is amazing!",
+  "Price": 100,
+  "Quantity": 10
+}
+```
+
+
+
+
+**Code Snippet (FrontEnd):**
+``` js
+const handleCreateProduct = async () => {
+  try {
+    const response = await axios.post(
+      'http://localhost:3002/createProduct',
+      newProduct
+    );
+    console.log('Product created successfully:', response.data);
+    setProducts([...products, response.data]);
+    setNewProduct({
+      Name: '',
+      Description: '',
+      sellerUsername: '',
+      Ratings: '',
+      Reviews: '',
+      Price: '',
+      Quantity: '',
+    });
+    setSuccessMessage('Product created successfully!'); // Display success message
+
+    // Clear the success message after 3 seconds
+    setTimeout(() => setSuccessMessage(''), 3000);
+  } catch (error) {
+    console.error('Error creating product:', error);
+    alert('Failed to create product. Please try again.');
+  }
+};
+
+
+```
+**BackEnd:**
+``` js
+const createProduct = async (req, res) => {
+  try {
+    const newProduct = new productModel({ ...req.body });
+    await newProduct.save();
+    res.status(201).json(newProduct);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+```
+
 
 ---
 
@@ -209,18 +468,259 @@ Airbnb code style is what we attempted to stay consistent  with throughout the e
 
 # How To Use
 
-1. Open the app in your browser at `http://localhost:3000`.
-2. Sign up or log in to access features.
-3. Enter your travel details (destination, dates, preferences).
-4. Review and customize the suggested itinerary.
-5. Save and share your trip plan.
+### Step 1:Getting Started  
+Follow these steps to begin your journey with our app:  
+1. **Launch App**  
+   - Open the app in your browser at http://localhost:3000.
+
+2. **Register Your Account**  
+   - **Tourists**: Sign up using your email, username, password, mobile number, nationality, date of birth, and occupation.  
+     > Note: Users under 18 cannot make bookings.  
+   - **Tour Guides, Advertisers, Sellers**: Register using your username, email, and password.  
+     - Upload necessary documents (e.g., ID, certificates, etc) for verification.  
+
+3. **Log In**  
+   - Log in using your registered username and password.  
+   - Forgot your password? Recover it using an OTP sent to your registered email.  
 
 ---
 
+### Step 2: Setting Up Your Profile  
+1. **Tourists**: Update your profile with details like name and contact information. Your wallet and username are not editable.  
+2. **Tour Guides**: Add professional details like experience, previous work, and contact information.  
+3. **Advertisers and Sellers**: Create profiles with company details, including website links and logos.  
 
-#  Documentation
+---
 
-The backend s power the Virtual Trip Planner. Here's an example of an endpoint:
+### Step 3: Explore and Plan  
+1. **Search Activities and Places**  
+   - Use the search bar to find museums, historical places, activities, or itineraries by name, category, or tags.  
+
+2. **Filter and Sort Options**  
+   - Narrow your search by budget, preferences (e.g., beaches, historic areas), dates, or ratings.  
+   - Sort results by price, ratings, or relevance.  
+
+3. **View Recommendations**  
+   - Check out curated itineraries, events, and activities tailored to your preferences.  
+
+---
+
+### Step 4: Booking and Payments  
+1. **Book Activities or Itineraries**  
+   - Browse through available options and book directly in the app.  
+   - Pay securely using your wallet, credit/debit card (via Stripe) for eligible purchases.  
+
+2. **Flight and Hotel Reservations**  
+   - Use integrated third-party services to book flights and hotels effortlessly without redirection.  
+
+3. **Manage Your Bookings**  
+   - View all upcoming and past bookings in the **My Bookings** section.  
+
+---
+
+### Step 5: Notifications and Support  
+1. **Stay Notified**  
+   - Receive alerts for flagged events, upcoming bookings, or saved activities opening for bookings.  
+   - Choose to receive notifications via email or directly in the app.  
+
+2. **File Complaints**  
+   - Navigate to the **Help & Support** section to report issues or seek assistance.  
+
+3. **Track Your Wallet**  
+   - Monitor your wallet for refunds, loyalty points, and redeemed rewards.  
+
+Enjoy a seamless travel planning experience with our app!
+---
+---
+
+
+#  API Refrences
+
+The backend power the Virtual Trip Planner. Here's an example of an endpoint:
+
+### Flight Booking
+Get flight offers from Amadeus API.
+
+**Endpoint:**
+```http
+GET https://test.api.amadeus.com/v2/shopping/flight-offers?originLocationCode=${origin}&destinationLocationCode=${destination}&departureDate=${departureDate}&returnDate=${returnDate}&adults=${adults}&max=${maxResults}```
+```
+#### Parameters:
+<li>origin (string): The IATA code of the origin airport (e.g., "JFK").
+<li>destination (string): The IATA code of the destination airport (e.g., "LAX").
+<li>departureDate (string): The departure date in YYYY-MM-DD format (e.g., "2024-12-15").
+<li>returnDate (string): The return date in YYYY-MM-DD format (e.g., "2024-12-25").
+<li>adults (integer): The number of adult passengers (e.g., 1).
+<li>maxResults (integer): The maximum number of flight offers to return (e.g., 10).
+
+#### Response:
+```json
+{
+  "meta": {
+    ...
+  },
+  "data": [
+    {
+      "type": "flight-offer",
+      "id": "1",
+      "source": "GDS",
+      "instantTicketingRequired": false,
+      "nonHomogeneous": false,
+      "oneWay": false,
+      "lastTicketingDate": "2024-12-12",
+      "numberOfBookableSeats": 9,
+      "itineraries": [
+        {
+          "duration": "PT6H10M",
+          "segments": [
+            {
+              "departure": {
+                "iataCode": "JFK",
+                "terminal": "4",
+                "at": "2024-12-15T07:30:00"
+              },
+              "arrival": {
+                "iataCode": "LAX",
+                "terminal": "7",
+                "at": "2024-12-15T10:40:00"
+              },
+              "carrierCode": "AA",
+              "number": "100",
+              "aircraft": {
+                "code": "321"
+              },
+              "operating": {
+                "carrierCode": "AA"
+              },
+              "duration": "PT6H10M",
+              "id": "1",
+              "numberOfStops": 0,
+              "blacklistedInEU": false
+            }
+          ]
+        }
+      ],
+      "price": {
+        "currency": "USD",
+        "total": "500.00",
+        "base": "450.00",
+        "fees": [
+          {
+            "amount": "50.00",
+            "type": "SUPPLIER"
+          }
+        ],
+        "grandTotal": "500.00"
+      },
+      "pricingOptions": {
+        "fareType": [
+          "PUBLISHED"
+        ],
+        "includedCheckedBagsOnly": true
+      },
+      "validatingAirlineCodes": [
+        "AA"
+      ],
+      "travelerPricings": [
+        {
+          "travelerId": "1",
+          "fareOption": "STANDARD",
+          "travelerType": "ADULT",
+          "price": {
+            "currency": "USD",
+            "total": "500.00",
+            "base": "450.00"
+          },
+          "fareDetailsBySegment": [
+            {
+              "segmentId": "1",
+              "cabin": "ECONOMY",
+              "fareBasis": "Y",
+              "brandedFare": "MAIN",
+              "class": "Y",
+              "includedCheckedBags": {
+                "quantity": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dictionaries": {
+    ...
+  }
+}
+```
+
+For detailed  documentation, visit [ Amadeus API Docs](https://developers.amadeus.com/self-service/category/flights/api-doc/flight-offers-search).
+
+### Hotel Booking
+Find hotels by city from Amadeus API.
+
+**Endpoint:**
+```http
+GET https://test.api.amadeus.com/v1/reference-data/locations/hotels/by-city?cityCode=${cityCode}
+```
+#### Parameters:
+<li>cityCode (string): The IATA code of the city (e.g., "NYC").
+
+#### Response:
+```json
+{
+  "meta": {
+    ...
+  },
+  "data": [
+    {
+      "type": "hotel",
+      "hotelId": "XKPARC12",
+      "chainCode": "RT",
+      "name": "Hotel Ritz",
+      "cityCode": "PAR",
+      "latitude": 48.869926,
+      "longitude": 2.320025,
+      "address": {
+        "lines": [
+          "15 Place Vendôme"
+        ],
+        "postalCode": "75001",
+        "cityName": "Paris",
+        "countryCode": "FR"
+      },
+      "contact": {
+        "phone": "+33123456789",
+        "fax": "+33123456780"
+      },
+      "rating": "5"
+    }
+  ]
+}
+```
+
+For detailed  documentation, visit [Amadeus API Docs](https://developers.amadeus.com/self-service/category/hotels/api-doc/hotel-booking).
+
+
+### Stripe Payment Integration
+Integrate payments using Stripe.
+
+**Endpoint:**
+```http
+POST http://localhost:3002/create-checkout-session
+```
+#### Parameters:
+<li>publickey (string): The public key from your Stripe account.
+<li>category (string): The payment category.
+<li>toBePayedFor (array): List of products to be paid for.
+<li>currency (string): The currency for the transaction.
+
+#### Response:
+```json
+{
+  sessionId (string): The ID of the created checkout session.
+}
+```
+For detailed  documentation, visit [Stripe API Docs](https://docs.stripe.com/api)
 
 ### Exchange Rate 
 Get real-time currency exchange rates from exchangerate-.com.
@@ -230,7 +730,7 @@ Get real-time currency exchange rates from exchangerate-.com.
 GET https://.exchangerate-.com/v4/latest/{base-currency}
 ```
 #### Parameters:
-base-currency (string): The currency code to convert from (e.g. USD)
+<li>base-currency (string): The currency code to convert from (e.g. USD)
 
 #### Response:
 ```json
@@ -249,7 +749,8 @@ base-currency (string): The currency code to convert from (e.g. USD)
 For detailed  documentation, visit [Exchange Rate  Docs](https://api.exchangerate-api.com).
 
 ---
-## Testing
+
+# Tests
 
 To test the backend routes for the following, you can use Postman. Below are some examples:
 
@@ -515,8 +1016,3 @@ Please ensure compliance with each license when using these tools and s.
 - **Project Repository**: [GitHub Repo](https://github.com/Advanced-computer-lab-2024/Trip-Saviour-.git)
 
 ---
-
-# Acknowledgments
-
-- [Google Maps ](https://developers.google.com/maps)
-- [ExchangeRate ](https://www.exchangerate-.com)

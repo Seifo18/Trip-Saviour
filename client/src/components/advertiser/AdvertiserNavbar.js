@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { Link } from "react-router-dom";
+import logo from "../../images/logos.jpg";
+
 
 function AdvertiserNavbar() {
   const navigate = useNavigate();
@@ -87,7 +89,7 @@ function AdvertiserNavbar() {
     const user = JSON.parse(localStorage.getItem("user")); // Get user info
 
     if (user) {
-      const { username, email } = user;
+      const { username } = user;
       try {
         const response = await fetch(
           "http://localhost:3002/advertisers/change-password",
@@ -98,7 +100,6 @@ function AdvertiserNavbar() {
             },
             body: JSON.stringify({
               username,
-              email,
               currentPassword,
               newPassword,
             }),
@@ -121,14 +122,23 @@ function AdvertiserNavbar() {
 
   return (
     <>
-      <nav className="container-fluid navbar navbar-expand-lg navbar-light bg-white mb-5">
-        <a
-          className="navbar-brand ms- fs-3"
-          href="/"
-          style={{ color: "#9095A1" }}
-        >
-          <img alt="Logo" className="logo" />
-        </a>
+      <nav className="container-fluid shadow-sm navbar navbar-expand-lg navbar-light bg-white">
+      <img 
+      className="me-2 mt-2"
+    alt="Logo" 
+    src={logo}
+    onClick={() => navigate("/")}
+
+    style={{
+        clipPath: 'inset(10% 10% 10% 10%)',
+        padding: '0',
+        margin: '0',
+      width: '60px', // Maintain aspect ratio
+      objectFit: 'contain', // Ensure it fills the navbar height
+      overflow: 'hidden',
+      cursor: 'pointer', // Show hand cursor on hover
+    }} 
+  />
         <button
           className="navbar-toggler me-3"
           type="button"
@@ -141,36 +151,10 @@ function AdvertiserNavbar() {
           <span className="navbar-toggler-icon"></span>
         </button>
         <div
-          className="collapse navbar-collapse ms-1 mb-lg-0 mb-4 mt-lg-0 mt-4"
+          className="collapse navbar-collapse justify-content-end"
           id="navbarNav"
         >
-          <ul className="navbar-nav fs-5 ms-0">
-            <li className="nav-item">
-              <a
-                className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"
-                style={{ color: "#9095A1" }}
-              >
-                Home
-              </a>
-            </li>
-            <li className="nav-item">
-            <Link
-              to="/revA-report"
-              className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"
-              style={{ color: "#9095A1" }}
-            >
-              Sales Report
-            </Link>
-          </li>
-          <li className="nav-item">
-            <Link
-              to="/total-tourist-booked-act"
-              className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"
-              style={{ color: "#9095A1" }}
-            >
-              Total contributers
-            </Link>
-          </li>
+          <ul className="navbar-nav ms-0" style={{ fontSize: "18px" }}>
             <li className="nav-item dropdown">
               <a
                 className="nav-link dropdown-toggle me-lg-4"
@@ -206,6 +190,24 @@ function AdvertiserNavbar() {
                   </button>
                 </li>
               </ul>
+            </li>
+            <li className="nav-item">
+              <Link
+                to="/revA-report"
+                className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"
+                style={{ color: "#9095A1" }}
+              >
+                Sales Report
+              </Link>
+            </li>
+            <li className="nav-item">
+              <Link
+                to="/total-tourist-booked-act"
+                className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"
+                style={{ color: "#9095A1" }}
+              >
+                Total contributers
+              </Link>
             </li>
           </ul>
           <div className="d-flex ms-auto">

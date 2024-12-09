@@ -222,11 +222,7 @@ const TourGuideNavigationBar = () => {
           id="navbarNav"
         >
           <ul className="navbar-nav ms-0" style={{ fontSize: "18px" }}>
-            <li className="nav-item">
-              <a className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3">
-                TourGuide Dashboard
-              </a>
-            </li>
+            
             <li className="nav-item">
               <a
                 className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"
@@ -323,6 +319,7 @@ const TourGuideNavigationBar = () => {
           )}
         </div>
       )}
+      
 
       {showDeleteModal && (
         <div
