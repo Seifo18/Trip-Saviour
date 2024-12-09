@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import { Link } from "react-router-dom";
 
 function AdvertiserNavbar() {
   const navigate = useNavigate();
@@ -152,6 +153,24 @@ function AdvertiserNavbar() {
                 Home
               </a>
             </li>
+            <li className="nav-item">
+            <Link
+              to="/revA-report"
+              className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"
+              style={{ color: "#9095A1" }}
+            >
+              Sales Report
+            </Link>
+          </li>
+          <li className="nav-item">
+            <Link
+              to="/total-tourist-booked-act"
+              className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"
+              style={{ color: "#9095A1" }}
+            >
+              Total contributers
+            </Link>
+          </li>
             <li className="nav-item dropdown">
               <a
                 className="nav-link dropdown-toggle me-lg-4"

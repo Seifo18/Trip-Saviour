@@ -13,8 +13,32 @@ const CheckOutCart = () => {
   const user = JSON.parse(localStorage.getItem("user"));
   const username = user ? user.username : null;
   const id = user._id;
-  const [addresses, setAddresses] = useState([{ id: 1, value: "" }]);
+  const [chosenAddress, setChosenAddress] = useState("");
+  const [address, setAddress] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("wallet");
+  const discount = location.state?.discount || 0;
+  const [databaseAddresses, setDatabaseAddresses] = useState([]);
+
+  const fetchAddresses = async () => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user"));
+      const username = user ? user.username : null;
+      setLoading(true);
+      const response = await axios.put(
+        "http://localhost:3002/tourist/get-delivery-addresses",
+        { username }
+      );
+      if (response.status === 200) {
+        setDatabaseAddresses(response.data.deliveryAddresses);
+      }
+      setError("");
+    } catch (err) {
+      console.error("Cart fetch error:", err);
+      setError("Failed to load cart. Please try again later.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     if (!username) {
@@ -40,6 +64,7 @@ const CheckOutCart = () => {
     };
 
     fetchCart();
+    fetchAddresses();
   }, [id]);
 
   const handleQuantityChange = async (productId, newQuantity) => {
@@ -81,7 +106,7 @@ const CheckOutCart = () => {
     try {
       const response = await axios.post(
         "http://localhost:3002/checkout-cart-with-wallet",
-        { cart, username } // Send cart items and username to the backend
+        { cart, username, discount, address: chosenAddress } // Send cart items and username to the backend
       );
 
       if (response.status === 200) {
@@ -110,6 +135,8 @@ const CheckOutCart = () => {
       category: category,
       products: toBePayedFor,
       currency: currency,
+      discount: discount,
+      address: chosenAddress,
     };
     const headers = {
       "content-Type": "application/json",
@@ -125,7 +152,6 @@ const CheckOutCart = () => {
     const session = await response.json();
     const result = stripe.redirectToCheckout({ sessionId: session.id });
   };
-
 
   const removeFromCart = async (productId) => {
     const confirmDelete = window.confirm(
@@ -147,16 +173,34 @@ const CheckOutCart = () => {
     }
   };
 
-  const handleAddAddress = () => {
-    const newAddress = { id: addresses.length + 1, value: "" };
-    setAddresses([...addresses, newAddress]);
+  // const handleAddAddress = () => {
+  //   const newAddress = { id: addresses.length + 1, value: "" };
+  //   setAddresses([...addresses, newAddress]);
+  // };
+  const handleAddAddress = async () => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user"));
+      const username = user ? user.username : null;
+      setLoading(true);
+      console.log(address);
+      console.log(username);
+      console.log(chosenAddress);
+      const response = await axios.put(
+        "http://localhost:3002/tourist/add-delivery-address",
+        { username, address }
+      );
+      if (response.status === 200) {
+        await fetchAddresses();
+      }
+      setError("");
+    } catch (err) {
+      console.error("Address fetch error:", err);
+      setError("Failed to load cart. Please try again later.");
+    }
   };
 
-  const handleAddressChange = (e, id) => {
-    const updatedAddresses = addresses.map((address) =>
-      address.id === id ? { ...address, value: e.target.value } : address
-    );
-    setAddresses(updatedAddresses);
+  const handleAddressChange = (e) => {
+    setAddress(e.target.value);
   };
 
   const handlePlaceOrder = () => {
@@ -202,44 +246,44 @@ const CheckOutCart = () => {
                 <h5 style={{ marginTop: "-20px", marginLeft: "-390px" }}>
                   Delivery Addresses:
                 </h5>
-                {addresses.map((address, index) => (
-                  <div key={address.id} className="address-input-container">
-                    <label
-                      htmlFor={`address${address.id}`}
-                      className="form-label"
-                      style={{ color: "#5ddec2" }}
-                    >
-                      Address {address.id}
-                    </label>
-                    <input
-                      type="text"
-                      id={`address${address.id}`}
-                      value={address.value}
-                      onChange={(e) => handleAddressChange(e, address.id)}
-                      placeholder={`Enter Your Address ${address.id}`}
-                      className="form-control custom-input"
-                      style={inputStyle}
-                    />
-                  </div>
-                ))}
-                <button
-                  className="btn btn-secondary mt-2"
-                  style={{ marginLeft: "200px" }}
-                  onClick={handleAddAddress}
-                >
-                  Add Another Address
-                </button>
+
+                <div className="address-input-container">
+                  <label className="form-label" style={{ color: "#5ddec2" }}>
+                    Address
+                  </label>
+                  <input
+                    type="text"
+                    onChange={(e) => handleAddressChange(e)}
+                    placeholder={`Enter Your Address`}
+                    className="form-control custom-input"
+                    style={inputStyle}
+                  />
+
+                  <button
+                    className="btn btn-secondary mt-2"
+                    style={{ marginLeft: "200px" }}
+                    onClick={handleAddAddress}
+                  >
+                    Add Another Address
+                  </button>
+                </div>
 
                 {/* Payment Options */}
                 <h5 style={{ marginTop: "20px", marginLeft: "-450px" }}>
                   Pay With:
                 </h5>
-                <div className="payment-method-section" style={{ marginTop: "20px" }}>
+                <div
+                  className="payment-method-section"
+                  style={{ marginTop: "20px" }}
+                >
                   <div className="container">
                     <div className="payment-method-options">
                       <div className="payment-option-container">
                         <div className="payment-method-box">
-                          <label htmlFor="wallet" className="payment-method-label">
+                          <label
+                            htmlFor="wallet"
+                            className="payment-method-label"
+                          >
                             Wallet
                           </label>
                           <input
@@ -254,7 +298,10 @@ const CheckOutCart = () => {
                       </div>
                       <div className="payment-option-container">
                         <div className="payment-method-box">
-                          <label htmlFor="card" className="payment-method-label">
+                          <label
+                            htmlFor="card"
+                            className="payment-method-label"
+                          >
                             Credit Card
                           </label>
                           <input
@@ -269,7 +316,10 @@ const CheckOutCart = () => {
                       </div>
                       <div className="payment-option-container">
                         <div className="payment-method-box">
-                          <label htmlFor="cash" className="payment-method-label">
+                          <label
+                            htmlFor="cash"
+                            className="payment-method-label"
+                          >
                             Cash On Delivery
                           </label>
                           <input
@@ -310,19 +360,68 @@ const CheckOutCart = () => {
               <form className="cart-form">
                 <p>SHIPPING</p>
                 <select className="select-input">
-                  <option className="text-muted">Standard-Delivery- &euro;5.00</option>
+                  <option className="text-muted">
+                    Standard-Delivery- &euro;5.00
+                  </option>
                 </select>
               </form>
-              <div className="row" style={{ borderTop: "1px solid rgba(0,0,0,.1)", padding: "2vh 0" }}>
+              <div
+                className="row"
+                style={{
+                  borderTop: "1px solid rgba(0,0,0,.1)",
+                  padding: "2vh 0",
+                }}
+              >
                 <div className="col">TOTAL PRICE</div>
                 <div className="col text-right">
                   &euro;
                   {cart.reduce(
                     (total, item) => total + item.product.Price * item.quantity,
                     0
-                  ) + 5}
+                  ) *
+                    (1 - discount / 100) +
+                    5}
                 </div>
               </div>
+              {/* Map through databaseAddresses below the total price */}
+              <h6>Delivery Addresses:</h6>
+              <div className="row gap-3">
+                {databaseAddresses.map((address, index) => (
+                  <div className="payment-method-box">
+                    <label
+                      htmlFor="wallet"
+                      className="payment-method-label mx-10"
+                    >
+                      {address}
+                    </label>
+                    <input
+                      key={index}
+                      type="radio"
+                      name="delivery-address"
+                      value={address}
+                      checked={chosenAddress === `${address}`}
+                      onChange={() => setChosenAddress(address)}
+                      className="payment-radio-button"
+                    />
+                  </div>
+                ))}
+              </div>
+
+              {/* <div className="row  p-2" style={{ marginTop: "10px" }}>
+                <div className="col">
+                  <ul style={{ marginLeft: "-35px", paddingLeft: "20px" }}>
+                    {databaseAddresses.map((address, index) => (
+                      <li
+                        key={index}
+                        className="card"
+                        style={{ marginBottom: "5px", paddingLeft: "5px" }}
+                      >
+                        {address}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div> */}
 
               <button
                 style={{ fontSize: "16px", marginTop: "190px" }}

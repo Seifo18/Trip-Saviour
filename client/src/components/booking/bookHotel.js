@@ -65,7 +65,6 @@ export default function HotelSearch() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setHotels([]);
     setLoading(true);
     const token = await fetchToken();
     const fetchedHotels = await fetchHotelList(token, formData.cityCode);
@@ -146,103 +145,6 @@ export default function HotelSearch() {
             [offer.id]: `IMPORTANT: Save your booking ID: ${bookingID}`,
           }));
           console.log("Flight booked successfully:", result);
-        } else {
-          console.error("Error booking hotel");
-        }
-      } catch (error) {
-        console.error("Error:", error);
-      }
-    }
-  };
-  const handleBookWithCard = async (hotel, offer) => {
-    const user = JSON.parse(localStorage.getItem("user"));
-    const username = user ? user.username : null;
-    if (!username) {
-      alert("You Must Be Signed In To Book Transportation");
-      return;
-    }
-    if (!bookingMessages[offer.id]) {
-      const bookingID = generateBookingID();
-      // const totalPrice = `${offer.price.total} ${offer.price.currency}`;
-      const hotelDetails = {
-        totalPrice: offer.price.total,
-        currency: offer.price.currency,
-        hotelName: hotel.name,
-        location: hotel.cityCode, //e3ml hna
-        checkInDate: formData.checkInDate,
-        checkOutDate: formData.checkOutDate,
-        bookingId: bookingID,
-      };
-      try {
-        const toBePayedFor = hotelDetails;
-        const category = "hotel";
-        const currency = offer.price.currency;
-        const stripe = await loadStripe(
-          "pk_test_51QP32KJw0GnOmOhiEcjFRPOQuAaeMvLFua47d32A2oZRpH6RjplhiKrp98clFipprosXFawCqzGEGAYK2OpulYI400jvrMVbHU"
-        );
-        const body = {
-          //need to get as input to the CardPayment component
-          category: category,
-          products: toBePayedFor,
-          currency: currency,
-        };
-        const headers = {
-          "content-Type": "application/json",
-        };
-        const response = await fetch(
-          "http://localhost:3002/create-checkout-session",
-          {
-            method: "post",
-            headers: headers,
-            body: JSON.stringify(body),
-          }
-        );
-        const session = await response.json();
-        const result = stripe.redirectToCheckout({ sessionId: session.id });
-      } catch (error) {
-        console.error("Error:", error);
-      }
-    }
-  };
-  const handleBookWithWallet = async (hotel, offer) => {
-    const user = JSON.parse(localStorage.getItem("user"));
-    const username = user ? user.username : null;
-    if (!username) {
-      alert("You Must Be Signed In To Book Transportation");
-      return;
-    }
-    if (!bookingMessages[offer.id]) {
-      const bookingID = generateBookingID();
-      // const totalPrice = `${offer.price.total} ${offer.price.currency}`;
-      console.log(offer.price.total * 2);
-      const hotelDetails = {
-        totalPrice: offer.price.total,
-        currency: offer.price.currency,
-        hotelName: hotel.name,
-        location: hotel.cityCode, //e3ml hna
-        checkInDate: formData.checkInDate,
-        checkOutDate: formData.checkOutDate,
-        bookingId: bookingID,
-      };
-
-      try {
-        console.log(hotelDetails);
-        const response = await axios.put(
-          "http://localhost:3002/addHotelWithWallet",
-          {
-            username,
-            hotelDetails: hotelDetails,
-          }
-        );
-
-        if (response.status === 200) {
-          const result = response.data;
-          setBookingMessages((prevMessages) => ({
-            ...prevMessages,
-            [offer.id]: `IMPORTANT: Save your booking ID: ${bookingID}`,
-          }));
-          console.log("Flight booked successfully:", result);
-          alert("Succesfully Booked Hotel");
         } else {
           console.error("Error booking hotel");
         }
@@ -339,7 +241,7 @@ export default function HotelSearch() {
                     </div>
                     <button
                       style={styles.bookButton}
-                      onClick={() => handleBook(hotel, offer)}
+                      onClick={() => handleBookWithWallet(hotel, offer)}
                     >
                       Reserve Now
                     </button>

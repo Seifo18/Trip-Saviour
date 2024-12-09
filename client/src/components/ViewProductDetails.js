@@ -64,6 +64,33 @@ function ProductDetailsPage() {
     }
   };
 
+  const handleAddToCart = async (productId) => {
+    const userData = localStorage.getItem("user");
+    let touristId;
+    if (userData) {
+      const parsedUserData = JSON.parse(userData);
+      touristId = parsedUserData._id;
+    } else {
+      alert("User not found. Please log in again.");
+      return;
+    }
+
+    try {
+      await axios.put(
+        `http://localhost:3002/tourists/addToCart/${touristId}`,
+        { productId  ,
+          quantity : 1
+        }
+      );
+      alert("Product added to Cart successfully!");
+    } catch (err) {
+      console.error("Error adding product to Cart:", err);
+      const errorMessage =
+        err.response?.data?.message || "An unexpected error occurred";
+      alert(errorMessage);
+    }
+  };
+
   // Handle editing the product details
   const handleEdit = (id) => {
     setEditingProductId(id);
@@ -287,7 +314,8 @@ function ProductDetailsPage() {
                 </p>
                 <div className="d-flex flex-row w-50">
                   <button className="btn btn-lg btn-buy px-4 mt-2 me-2 flex-grow-1  mb-1"
-                  style={{maxHeight: '49px'}}>
+                  style={{maxHeight: '49px'}}
+                  onClick={() => handleAddToCart(productDetails._id)}>
                     Add to Cart
                   </button>
                   <button

@@ -208,7 +208,6 @@ app.get(
 );
 
 // ================== Ahmed Routes =========================//
-const PromoCode = require("./models/PromoCode.js");
 app.get("/filterHistoricalPlaces", async (req, res) => {
   //bta3t reem tourist/guest
   const { sortBy, budget, date, language, tags } = req.query;
@@ -1836,10 +1835,10 @@ app.get("/sortRating", sortRating);
 const editProductDetailsPrice = async (req, res) => {
   try {
     const { productId } = req.params;
-    const { Details, Price } = req.body;
+    const { Description, Name, Quantity, Price } = req.body;
     const product = await productModel.findByIdAndUpdate(
       productId,
-      { Details, Price },
+      { Description, Name, Quantity, Price },
       { new: true, runValidators: true }
     );
     res.status(200).json(product);
@@ -3516,29 +3515,7 @@ app.post("/activities/book-activity", async (req, res) => {
 
     // Save changes to both activity and tourist
     await Promise.all([activity.save(), tourist.save()]);
-    try {
-      const transporter2 = nodemailer.createTransport({
-        service: "gmail", // or your email provider
-        auth: {
-          user: process.env.EMAIL_USER,
-          pass: process.env.EMAIL_PASS,
-        },
-      });
 
-      const mailOptions2 = {
-        from: process.env.EMAIL_USER,
-        to: tourist.email, // Assuming `tourist.email` is valid
-        subject: `Checkout Receipt`,
-        text: `Dear ${tourist.username}, \n\nThank you for booking activity: ${activity.name} from trip saviour :). Total: ${activity.price} USD.\n\nRegards,\nYour Store Team`,
-      };
-
-      await transporter2.sendMail(mailOptions2);
-      console.log("Receipt alert email sent to tourist.");
-    } catch (emailError) {
-      console.error(
-        `Failed to send receipt email to ${tourist.email}: ${emailError.message}`
-      );
-    }
     res.status(200).json({
       message: "Activity booked successfully and loyalty points awarded!",
       updatedActivity: activity,
@@ -3552,6 +3529,8 @@ app.post("/activities/book-activity", async (req, res) => {
   }
 });
 app.post("/activities/book-activity-with-card", async (req, res) => {
+  //di lw wallet payment
+
   try {
     // Find the activity by name and ensure it's open for booking
     const { name, username } = req.body;
@@ -3603,44 +3582,13 @@ app.post("/activities/book-activity-with-card", async (req, res) => {
       tourist.level = 3;
     }
 
-    // Check if the activity already exists in bookedActivities
-    const activityExists = tourist.bookedActivities.some((bookedActivity) =>
-      bookedActivity.equals(activity._id)
-    );
-
-    if (activityExists) {
-      return res.status(500).json({ message: "Activity already booked ." });
-    }
     // Update the activity as booked and associate it with the user
     tourist.bookedActivities.push(activity);
     activity.bookedBy.push(username);
 
     // Save changes to both activity and tourist
     await Promise.all([activity.save(), tourist.save()]);
-    const totalPrice = activity.price + 5;
-    try {
-      const transporter2 = nodemailer.createTransport({
-        service: "gmail", // or your email provider
-        auth: {
-          user: process.env.EMAIL_USER,
-          pass: process.env.EMAIL_PASS,
-        },
-      });
 
-      const mailOptions2 = {
-        from: process.env.EMAIL_USER,
-        to: tourist.email, // Assuming `tourist.email` is valid
-        subject: `Checkout Receipt`,
-        text: `Dear ${tourist.username}, \n\nThank you for booking activity: ${activity.name} from trip saviour :). Total: ${totalPrice} USD.\n\nRegards,\nYour Store Team`,
-      };
-
-      await transporter2.sendMail(mailOptions2);
-      console.log("Receipt alert email sent to tourist.");
-    } catch (emailError) {
-      console.error(
-        `Failed to send receipt email to ${tourist.email}: ${emailError.message}`
-      );
-    }
     res.status(200).json({
       message: "Activity booked successfully and loyalty points awarded!",
       updatedActivity: activity,
@@ -4874,63 +4822,6 @@ app.post("/addTransportWithCard", async (req, res) => {
     return res.status(500).json({ message: "Server error. Please try again." });
   }
 });
-app.post("/validatePromoCode", async (req, res) => {
-  try {
-    const { promoCode, username } = req.body;
-
-    // Ensure both promoCode and username are provided
-    if (!promoCode || !username) {
-      return res
-        .status(400)
-        .json({ message: "Promo code and username are required." });
-    }
-
-    // Find the tourist by username
-    const tourist = await TouristModel.findOne({ username });
-    if (!tourist) {
-      return res.status(404).json({ message: "Tourist not found." });
-    }
-
-    // Find the promo code
-    const promo = await PromoCode.findOne({ code: promoCode });
-    if (!promo) {
-      return res.status(404).json({ message: "Promo code not found." });
-    }
-
-    // Check if promo code is active
-    if (!promo.isActive) {
-      return res.status(400).json({ message: "Promo code is inactive." });
-    }
-
-    // Check if promo code has expired
-    if (new Date() > promo.expiryDate) {
-      return res.status(400).json({ message: "Promo code has expired." });
-    }
-
-    // Check if timesUsed exceeds usageLimit
-    if (promo.timesUsed >= promo.usageLimit) {
-      return res
-        .status(400)
-        .json({ message: "Promo code usage limit reached." });
-    }
-
-    // Check if the promo code is tied to the tourist (only if touristId exists)
-    if (
-      promo.touristId &&
-      promo.touristId.toString() !== tourist._id.toString()
-    ) {
-      return res
-        .status(400)
-        .json({ message: "Promo code is not valid for this user." });
-    }
-
-    // All checks passed, return the discount
-    return res.status(200).json({ discount: promo.discount });
-  } catch (error) {
-    console.error("Error validating promo code:", error);
-    return res.status(500).json({ message: "Internal server error." });
-  }
-});
 app.post("/reset-password", async (req, res) => {
   try {
     const { email, newPassword } = req.body;
@@ -4999,7 +4890,7 @@ app.get("/admin/sales-report", async (req, res) => {
         name: item.product?.Name || "Unknown Product",
         price: item.product?.Price || 0,
         quantity: item.quantity || 0,
-        total: ((item.product?.Price || 0) * 0.1).toFixed(2),
+        date: item.product?.date || 0, // Convert to ISO string        total: ((item.product?.Price || 0) * 0.1).toFixed(2),
         appCommission: ((item.product?.Price || 0) * 0.1).toFixed(2), // 10% commission
       }))
     );
@@ -5016,6 +4907,7 @@ app.get("/admin/sales-report", async (req, res) => {
     const itineraryDetails = bookedItineraries.map((itinerary) => ({
       name: itinerary.Itinerary_Name,
       price: itinerary.price,
+      date: itinerary.date_time || "Unknown Date", // Assuming a `date_time` field exists
       appCommission: (itinerary.price * 0.1).toFixed(2),
     }));
 
@@ -5033,6 +4925,7 @@ app.get("/admin/sales-report", async (req, res) => {
     const activityDetails = bookedActivities.map((activity) => ({
       name: activity.name,
       price: activity.price,
+      date: activity.date || "Unknown Date", // Assuming a `date` field exists
       appCommission: (activity.price * 0.1).toFixed(2),
     }));
 
@@ -5164,32 +5057,40 @@ app.get("/sales-report/:username", async (req, res) => {
     // Fetch itineraries for the tour guide
     const itineraries = await ItineraryModel.find({ tourGuideName: username });
 
-    // Fetch activity details for each itinerary (using activity names from the itinerary)
+    // Process itinerary details
     const itineraryDetails = await Promise.all(
       itineraries.map(async (itinerary) => {
-        // Fetch activity details from the Activity model
-        const activities = await ActivityModel.find({
-          name: { $in: itinerary.activities },
-        });
-
-        const activityDetails = activities.map((activity) => ({
-          name: activity.name,
-          price: activity.price,
-          bookings: activity.bookedBy.length,
-          date: activity.date, // Assuming your Activity model has a 'date' field
-          month: new Date(activity.date).toLocaleString("default", {
-            month: "long",
-          }),
-          totalRevenue: (activity.price * 0.1).toFixed(2), // 10% commission
-        }));
+        // Use the activity array from the itinerary
+        const activityDetails = await Promise.all(
+          itinerary.activity.map(async (activityItem) => {
+            const activity = await ActivityModel.findOne({
+              name: activityItem.name,
+            });
+            return {
+              name: activityItem.name,
+              time: activityItem.time,
+              price: activity ? activity.price : 0,
+              bookings: activity ? activity.bookedBy.length : 0,
+              date: activity ? activity.date : itinerary.date_time,
+              month: new Date(
+                activity ? activity.date : itinerary.date_time
+              ).toLocaleString("default", {
+                month: "long",
+              }),
+              totalRevenue: activity
+                ? (activity.price * activity.bookedBy.length * 0.1).toFixed(2)
+                : "0.00", // 10% commission
+            };
+          })
+        );
 
         return {
-          Itinerary_Name: itinerary.Itinerary_Name, // Match the field name with the frontend
-          tourGuideName: itinerary.tourGuideName, // Ensure this matches the frontend
-          date: itinerary.date_time, // Add itinerary date
+          Itinerary_Name: itinerary.Itinerary_Name,
+          tourGuideName: itinerary.tourGuideName,
+          date: itinerary.date_time,
           month: new Date(itinerary.date_time).toLocaleString("default", {
             month: "long",
-          }), // Extract month
+          }),
           price: itinerary.price,
           commission: (itinerary.price * 0.1).toFixed(2), // 10% commission for the itinerary
           activities: activityDetails,
@@ -5521,7 +5422,7 @@ app.post("/checkout-cart-with-card", async (req, res) => {
         from: process.env.EMAIL_USER,
         to: tourist.email, // Assuming `tourist.email` is valid
         subject: `Checkout Receipt`,
-        text: `Dear ${tourist.username}, \n\nThank you for purchasing from trip saviour :). Total: ${totalPrice} USD.\n\nRegards,\nYour Store Team`,
+        text: `Dear ${tourist.name}, \n\nThank you for purchasing from trip saviour :). Total: ${totalPrice} USD.\n\nRegards,\nYour Store Team`,
       };
 
       await transporter2.sendMail(mailOptions2);
@@ -5550,26 +5451,38 @@ app.post("/checkout-cart-with-wallet", async (req, res) => {
   let product;
   let admins;
   let adminIds;
-  try {
-    const { username, cart } = req.body;
 
+  const { username, cart } = req.body;
+
+  try {
     // Validate input
     if (!cart || cart.length === 0) {
       return res.status(400).json({ message: "Cart is empty." });
     }
-    // Find the tourist by username
+    // 1. Find tourist
     const tourist = await TouristModel.findOne({ username });
     if (!tourist) {
-      return res.status(404).json({ message: "Tourist not found." });
+      return res.status(404).json({ message: "Tourist not found" });
     }
-    for (let i = 0; i < cart.length; i++) {
-      product = cart[i].product;
-      totalPrice = product.Price * cart[i].quantity + totalPrice;
-    }
-    totalPrice += 5;
+
+    // 2. Calculate total correctly including shipping
+    const totalPrice =
+      cart.reduce(
+        (total, item) => total + item.product.Price * item.quantity,
+        0
+      ) + 5; // Add shipping fee
+
+    // 3. Check wallet balance BEFORE processing
     if (tourist.wallet < totalPrice) {
-      return res.status(400).json("Not enough funds in wallet.");
+      return res.status(400).json({ message: "Insufficient wallet balance" });
     }
+
+    // 4. Update wallet only after successful transaction
+    tourist.wallet -= totalPrice;
+    await tourist.save();
+
+    res.status(200).json({ message: "Payment successful" });
+
     for (let i = 0; i < cart.length; i++) {
       product = cart[i].product;
       updatedQuantity = product.Quantity - cart[i].quantity;
@@ -5701,6 +5614,7 @@ app.post("/checkout-cart-with-wallet", async (req, res) => {
       .json({ message: "An error occurred.", error: error.message });
   }
 });
+
 app.delete("/admin/delete-notification", async (req, res) => {
   const { notificationId, username } = req.body;
 
@@ -5729,6 +5643,7 @@ app.delete("/admin/delete-notification", async (req, res) => {
     res.status(500).json({ message: "An error occurred", error: err.message });
   }
 });
+
 app.get("/admin/get-notifications/:username", async (req, res) => {
   try {
     const { username } = req.params;
@@ -5747,6 +5662,7 @@ app.get("/admin/get-notifications/:username", async (req, res) => {
     return res.status(500).json({ message: "Internal server error." });
   }
 });
+
 app.get("/seller/get-notifications/:username", async (req, res) => {
   try {
     const { username } = req.params;
@@ -5765,6 +5681,7 @@ app.get("/seller/get-notifications/:username", async (req, res) => {
     return res.status(500).json({ message: "Internal server error." });
   }
 });
+
 app.delete("/seller/delete-notification", async (req, res) => {
   const { notificationId, username } = req.body;
 
@@ -5823,7 +5740,7 @@ app.post("/create-checkout-session", async (req, res) => {
           price_data: {
             currency: currency, //7ot el currency el s7
             product_data: { name: products.name, images: [products.image] },
-            unit_amount: Math.round(products.price * 100),
+            unit_amount: Math.round(products.convertedPrice * 100),
           },
           quantity: 1,
         },
@@ -5948,7 +5865,7 @@ app.get("/touristCurrentOrders/:username", async (req, res) => {
 
     // Get today's date as a string in the same format as ETA (assuming ISO string)
     const today = new Date().toISOString().split("T")[0];
-    const currentDateTime = new Date().toISOString();
+
     // Find the tourist by username
     const tourist = await Tourist.findOne({ username })
       .populate({
@@ -5963,9 +5880,7 @@ app.get("/touristCurrentOrders/:username", async (req, res) => {
     }
 
     // Filter the orders based on ETA
-    const filteredOrders = tourist.orders.filter(
-      (order) => order.ETA >= currentDateTime
-    );
+    const filteredOrders = tourist.orders.filter((order) => order.ETA >= today);
 
     filteredOrders.forEach((order) => {
       order.status = "On the way";
@@ -5984,7 +5899,7 @@ app.get("/touristPastOrders/:username", async (req, res) => {
 
     // Get today's date as a string in the same format as ETA (assuming ISO string)
     const today = new Date().toISOString().split("T")[0];
-    const currentDateTime = new Date().toISOString();
+
     // Find the tourist by username
     const tourist = await Tourist.findOne({ username })
       .populate({
@@ -5999,9 +5914,7 @@ app.get("/touristPastOrders/:username", async (req, res) => {
     }
 
     // Filter the orders based on ETA
-    const filteredOrders = tourist.orders.filter(
-      (order) => order.ETA < currentDateTime
-    );
+    const filteredOrders = tourist.orders.filter((order) => order.ETA < today);
 
     filteredOrders.forEach((order) => {
       order.status = "Arrived";
@@ -6159,35 +6072,6 @@ app.put("/tourist/add-delivery-address", async (req, res) => {
       .json({ message: "An error occurred while adding the address." });
   }
 });
-app.get("/tourist/get-delivery-addresses", async (req, res) => {
-  try {
-    const { username } = req.body;
-
-    // Validate input
-    if (!username) {
-      return res.status(400).json({ message: "Username is required." });
-    }
-
-    // Find the tourist by username
-    const tourist = await TouristModel.findOne({ username });
-
-    if (!tourist) {
-      return res.status(404).json({ message: "Tourist not found." });
-    }
-
-    // Get delivery addresses (last 3 or empty array)
-    const deliveryAddresses = tourist.deliveryAddresses || [];
-    const lastThreeAddresses = deliveryAddresses.slice(-3);
-
-    // Return the response
-    return res.status(200).json({ deliveryAddresses: lastThreeAddresses });
-  } catch (error) {
-    console.error("Error fetching delivery addresses:", error);
-    return res
-      .status(500)
-      .json({ message: "Internal server error.", error: error.message });
-  }
-});
 // Route to accept terms and conditions
 app.put("/accept-terms", async (req, res) => {
   try {
@@ -6227,6 +6111,106 @@ app.put("/accept-terms", async (req, res) => {
     res
       .status(500)
       .json({ message: "An error occurred while accepting the terms." });
+  }
+});
+
+app.post("/tourist/updatePreferences", async (req, res) => {
+  const { username, preferences, action } = req.body;
+
+  try {
+    // Ensure username is provided
+    if (!username) {
+      return res.status(400).json({ message: "Username is required" });
+    }
+
+    // Ensure preferences is an array
+    if (!Array.isArray(preferences)) {
+      return res.status(400).json({ message: "Preferences must be an array" });
+    }
+
+    // Ensure action is either "add" or "remove"
+    if (action !== "add" && action !== "remove") {
+      return res
+        .status(400)
+        .json({ message: "Invalid action, must be 'add' or 'remove'" });
+    }
+
+    // Find the tourist by username
+    const tourist = await TouristModel.findOne({ username });
+
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found" });
+    }
+
+    // Handle adding or removing preferences
+    for (let pref of preferences) {
+      if (action === "add") {
+        // Only add the preference if it is not already in the array
+        if (!tourist.touristprefrences.includes(pref)) {
+          tourist.touristprefrences.push(pref);
+        }
+      } else if (action === "remove") {
+        // Remove the preference if it exists
+        tourist.touristprefrences = tourist.touristprefrences.filter(
+          (item) => item !== pref
+        );
+      }
+    }
+
+    // Save the updated tourist document
+    await tourist.save();
+
+    return res.status(200).json({
+      message: "Preferences updated successfully",
+      prefrences: tourist.touristprefrences,
+    });
+  } catch (err) {
+    console.error("Error updating preferences:", err);
+    return res
+      .status(500)
+      .json({ message: "Server error while updating preferences" });
+  }
+});
+
+app.get("/AllPreferences", async (req, res) => {
+  try {
+    // Fetch all preferences from the database
+    const preferences = await PreferenceModel.find();
+
+    // Send the preferences as the response
+    res.status(200).json(preferences);
+  } catch (err) {
+    console.error("Error fetching preferences:", err);
+    res
+      .status(500)
+      .json({ message: "Server error while retrieving preferences" });
+  }
+});
+
+app.get("/tourist/getPreference", async (req, res) => {
+  try {
+    const { username } = req.query; // Get username from query parameters
+
+    // Check if username is provided
+    if (!username) {
+      return res.status(400).json({ message: "Username is required" });
+    }
+
+    // Find the tourist by username
+    const tourist = await TouristModel.findOne({ username });
+
+    // Check if the tourist exists
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found" });
+    }
+
+    // Send the preferences
+    return res.status(200).json({ preferences: tourist.touristprefrences });
+  } catch (err) {
+    console.error("Error fetching preferences:", err);
+    return res
+      .status(500)
+      .json({ message: "Server error while fetching preferences" });
   }
 });
 

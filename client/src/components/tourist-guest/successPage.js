@@ -80,12 +80,13 @@ const SuccessPage = () => {
       if (sessionDetails.data.category === "cart") {
         const lineItems = sessionDetails.data.lineItems;
         const totalPrice = sessionDetails.data.totalPrice;
+        const address = sessionDetails.data.address;
         await fetch("http://localhost:3002/checkout-cart-with-card", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ lineItems, totalPrice, username }),
+          body: JSON.stringify({ lineItems, totalPrice, username, address }),
         })
           .then((response) => response.json())
           .then((bookingResponse) => {
@@ -152,12 +153,12 @@ const SuccessPage = () => {
 
     // Redirect to /tourist-profile2 after booking
     //alert("booked succesfully");
-    navigate("/tourist-profile2");
   };
 
   useEffect(() => {
     if (sessionDetails) {
       handleBooking();
+      navigate("/tourist-profile2");
     }
   }, [sessionDetails]);
 

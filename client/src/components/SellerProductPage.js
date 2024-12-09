@@ -136,8 +136,8 @@ function SellerProductPage() {
 
   const handleViewDetails = (product) => {
     // Save the product name to localStorage before navigating
-    localStorage.setItem("productName", product.Name);
-    navigate(`/view-products-details/${product._id}`); // Navigate to ProductDetailsPage with the product ID
+    localStorage.setItem("productId", product._id);
+    navigate(`/admin-seller-product-details/${product._id}`); // Navigate to ProductDetailsPage with the product ID
   };
 
   const handleCloseModal = () => {

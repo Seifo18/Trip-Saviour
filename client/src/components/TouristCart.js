@@ -10,6 +10,8 @@ const Cart = () => {
   const [cart, setCart] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [discount, setDiscount] = useState(0);
+  const [promoCode, setPromoCode] = useState("");
   const user = JSON.parse(localStorage.getItem("user"));
   const username = user ? user.username : null;
   const id = user._id;
@@ -58,8 +60,8 @@ const Cart = () => {
       setCart(response.data.cart); // Update cart with new quantities
       setError("");
     } catch (err) {
+      alert("out of stock");
       console.error("Quantity change error:", err);
-      setError("Failed to update quantity.");
     }
   };
   const handleCheckoutWithWallet = async () => {
@@ -117,7 +119,33 @@ const Cart = () => {
     const session = await response.json();
     const result = stripe.redirectToCheckout({ sessionId: session.id });
   };
-
+  const handlePromoCode = async (promoCode) => {
+    try {
+      const response = await axios.post(
+        "http://localhost:3002/validatePromoCode",
+        {
+          promoCode,
+          username,
+        }
+      );
+      console.log(response);
+      if (response.status !== 200) {
+        alert("invalid Promo Code");
+        return;
+      }
+      setDiscount(response.data.discount);
+      alert("PromoCode Discount Added!");
+    } catch (error) {
+      console.error("Error adding promoCode:", error.message);
+      alert("Invalid Promo Code");
+    }
+  };
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault(); // Prevent the default form submission
+      handlePromoCode(promoCode);
+    }
+  };
   const removeFromCart = async (productId) => {
     const confirmDelete = window.confirm(
       "Are you sure you want to remove this item from your cart?"
@@ -137,7 +165,6 @@ const Cart = () => {
       setError("Failed to remove product from cart.");
     }
   };
-
   if (loading) return <div>Loading...</div>;
   if (error) return <div>{error}</div>;
 
@@ -249,25 +276,34 @@ const Cart = () => {
                   id="promo-code"
                   placeholder="Enter your code"
                   className="text-input"
+                  value={promoCode}
+                  disabled={cart.length === 0}
+                  onChange={(e) => setPromoCode(e.target.value)}
+                  onKeyDown={handleKeyDown}
                 />
               </form>
-              <div
-                className="row"
-                style={{
-                  borderTop: "1px solid rgba(0,0,0,.1)",
-                  padding: "2vh 0",
-                }}
-              >
-                <div className="col">TOTAL PRICE</div>
-                <div className="col text-right">
-                  &euro;
-                  {cart.reduce(
-                    (total, item) => total + item.product.Price * item.quantity,
-                    0
-                  ) + 5}
+              {cart.length !== 0 && (
+                <div
+                  className="row"
+                  style={{
+                    borderTop: "1px solid rgba(0,0,0,.1)",
+                    padding: "2vh 0",
+                  }}
+                >
+                  <div className="col">TOTAL PRICE</div>
+                  <div className="col text-right">
+                    &euro;
+                    {cart.reduce(
+                      (total, item) =>
+                        total + item.product.Price * item.quantity,
+                      0
+                    ) *
+                      (1 - discount / 100) +
+                      5}
+                  </div>
                 </div>
-              </div>
-            {/* 
+              )}
+              {/* 
   <button
     className="checkout-btn"
     onClick={handleCheckoutWithWallet}
@@ -278,11 +314,18 @@ const Cart = () => {
     CHECKOUT WITH CARD
   </button>
 */}
-<button style={{fontSize:"16px"}}
-    className="checkout-btn"
-    onClick={() => navigate("/checkoutcart")}
-  > CHECKOUT </button>
-
+              {cart.length !== 0 && (
+                <button
+                  style={{ fontSize: "16px" }}
+                  className="checkout-btn"
+                  onClick={() =>
+                    navigate("/checkoutcart", { state: { discount } })
+                  }
+                >
+                  {" "}
+                  CHECKOUT{" "}
+                </button>
+              )}
             </div>
           </div>
         </div>

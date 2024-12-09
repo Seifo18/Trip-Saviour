@@ -370,7 +370,7 @@ export default function FlightSearch() {
                       </span>
                       <div>
                         <button
-                          onClick={() => handleBook(flight)}
+                          onClick={() => handleBookWithWallet(flight)}
                           className="book-button"
                         >
                           Book

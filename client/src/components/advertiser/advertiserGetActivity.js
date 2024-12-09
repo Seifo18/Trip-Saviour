@@ -253,7 +253,11 @@ style={{
                           onMouseLeave={(e) =>
                             (e.target.style.textDecoration = "none")
                           }
-                          onClick={() => navigate(`/activity/${activity._id}`)}
+                          onClick={() =>
+                            navigate(
+                              `/advertiser-activity-details/${activity._id}`
+                            )
+                          }
                         >
                           View Details
                           <svg
