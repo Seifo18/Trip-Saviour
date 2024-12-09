@@ -251,7 +251,7 @@ Follow these steps to begin your journey with our app:
 ### Step 4: Booking and Payments  
 1. **Book Activities or Itineraries**  
    - Browse through available options and book directly in the app.  
-   - Pay securely using your wallet, credit/debit card (via Stripe), or cash on delivery for eligible purchases.  
+   - Pay securely using your wallet, credit/debit card (via Stripe) for eligible purchases.  
 
 2. **Flight and Hotel Reservations**  
    - Use integrated third-party services to book flights and hotels effortlessly without redirection.  
