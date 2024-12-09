@@ -5,6 +5,8 @@ import Slider from "rc-slider";
 import "rc-slider/assets/index.css"; // Import default styles for rc-slider
 import { useNavigate } from "react-router-dom";
 import SellerNavigationBar from "./SellerNavBar";
+import backButtonImage from "../images/backbutton.png";
+
 function SellerProductPage() {
   const navigate = useNavigate();
   const [products, setProducts] = useState([]);
@@ -204,6 +206,29 @@ function SellerProductPage() {
   return (
     <>
       <div>
+        <SellerNavigationBar/>
+        <button
+              onClick={() => navigate("/")}
+              className=""
+              style={{
+                background: "none",
+                border: "none",
+                cursor: "pointer",
+                position: "absolute",
+                top: "10%",
+                left: "0",
+                padding: 0,
+              }}
+            >
+              <img
+                src={backButtonImage}
+                alt="Back to previous page"
+                style={{
+                  width: "85px",
+                  height: "85px",
+                }}
+              />
+            </button>
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="24"

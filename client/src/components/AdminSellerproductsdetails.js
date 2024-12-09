@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useParams } from "react-router-dom";
+import backButtonImage from "../images/backbutton.png";
+import { useNavigate } from "react-router-dom";
 
 function ProductDetailsPage() {
+  const navigate = useNavigate();
   const { productId } = useParams();
   const [productDetails, setProductDetails] = useState(null);
   const [error, setError] = useState("");
@@ -110,6 +113,28 @@ function ProductDetailsPage() {
 
   return (
     <div className="container mt-4" style={{ width: "90%" }}>
+       <button
+              onClick={() => navigate("/adminsellerproduct2")}
+              className=""
+              style={{
+                background: "none",
+                border: "none",
+                cursor: "pointer",
+                position: "absolute",
+                top: "10%",
+                left: "0",
+                padding: 0,
+              }}
+            >
+              <img
+                src={backButtonImage}
+                alt="Back to previous page"
+                style={{
+                  width: "85px",
+                  height: "85px",
+                }}
+              />
+            </button>
       <div className="row d-flex flex-row">
         <div className="d-flex align-items-start">
           <img
