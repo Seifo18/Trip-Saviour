@@ -22,7 +22,7 @@ Introducing our comprehensive travel platform, designed to simplify and enhance 
 7. [Tech Stack](#tech-stack)
 8. [Installation](#installation)
 9. [How to Use](#how-to-use)
-10. [ Documentation](#-documentation)
+10. [Documentation](#documentation)
 10. [Testing](#testing)
 11. [Roadmap](#roadmap)
 12. [Contributing](#contributing)
