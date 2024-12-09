@@ -207,29 +207,7 @@ function SellerProductPage() {
     <>
     <SellerNavigationBar />
       <div>
-        <SellerNavigationBar/>
-        <button
-              onClick={() => navigate("/")}
-              className=""
-              style={{
-                background: "none",
-                border: "none",
-                cursor: "pointer",
-                position: "absolute",
-                top: "10%",
-                left: "0",
-                padding: 0,
-              }}
-            >
-              <img
-                src={backButtonImage}
-                alt="Back to previous page"
-                style={{
-                  width: "85px",
-                  height: "85px",
-                }}
-              />
-            </button>
+        
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="24"

@@ -1,7 +1,12 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
+import backButtonImage from "../images/backbutton.png";
+
 
 const ArchivedProducts = () => {
+  const navigate = useNavigate();
+
   const [archivedProducts, setArchivedProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -39,6 +44,28 @@ const ArchivedProducts = () => {
 
   return (
     <div style={{ padding: "20px" }}>
+      <button
+              onClick={() => navigate("/adminsellerproduct2")}
+              className=""
+              style={{
+                background: "none",
+                border: "none",
+                cursor: "pointer",
+                position: "absolute",
+                top: "10%",
+                left: "0",
+                padding: 0,
+              }}
+            >
+              <img
+                src={backButtonImage}
+                alt="Back to previous page"
+                style={{
+                  width: "85px",
+                  height: "85px",
+                }}
+              />
+            </button>
       <h2>Archived Products</h2>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "20px", justifyContent: "center" }}>
         {archivedProducts.map((product) => (

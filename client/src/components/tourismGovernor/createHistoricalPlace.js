@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import backButtonImage from "../../images/backbutton.png"; // Adjust path if necessary
+
 
 export default function CreateHistoricalPlace() {
   const user = JSON.parse(localStorage.getItem("user"));
@@ -48,17 +50,19 @@ export default function CreateHistoricalPlace() {
   }, []);
 
   const handleInputChange = (e) => {
-    const { name, value, type, checked } = e.target;
+    const { name, value, type, options } = e.target;
+
     setHistoricalPlaceDetails((prevDetails) => {
-      if (type === "checkbox" && name.startsWith("tag_")) {
-        const updatedTags = checked
-          ? [...prevDetails.tags, value]
-          : prevDetails.tags.filter((tag) => tag !== value);
-        return { ...prevDetails, tags: updatedTags };
+      if (type === "select-multiple") {
+        const selectedOptions = Array.from(options)
+          .filter((option) => option.selected)
+          .map((option) => option.value);
+        return { ...prevDetails, [name]: selectedOptions };
       }
+
       return {
         ...prevDetails,
-        [name]: type === "checkbox" ? checked : value,
+        [name]: value,
       };
     });
   };
@@ -82,7 +86,13 @@ export default function CreateHistoricalPlace() {
       return;
     }
 
-    if (!name || !description || !historicalSignificance || !openingHours || !category) {
+    if (
+      !name ||
+      !description ||
+      !historicalSignificance ||
+      !openingHours ||
+      !category
+    ) {
       setErrorMessage("Please fill in all required fields.");
       return;
     }
@@ -94,8 +104,8 @@ export default function CreateHistoricalPlace() {
 
     const formData = new FormData();
     // Append all historical place details
-    Object.keys(historicalPlaceDetails).forEach(key => {
-      if (key === 'tags') {
+    Object.keys(historicalPlaceDetails).forEach((key) => {
+      if (key === "tags") {
         // Special handling for tags
         formData.append(key, JSON.stringify(historicalPlaceDetails[key]));
       } else {
@@ -107,8 +117,8 @@ export default function CreateHistoricalPlace() {
 
     try {
       const response = await axios.post(
-        "http://localhost:3002/createHistoricalPlaces", 
-        formData, 
+        "http://localhost:3002/createHistoricalPlaces",
+        formData,
         {
           headers: {
             "Content-Type": "multipart/form-data",
@@ -138,12 +148,38 @@ export default function CreateHistoricalPlace() {
     } catch (error) {
       console.error("Error creating historical place:", error);
       setErrorMessage(
-        error.response?.data?.message || "Error creating historical place. Please try again."
+        error.response?.data?.message ||
+          "Error creating historical place. Please try again."
       );
     }
   };
 
   return (
+    <>
+     <div>
+            <button
+              onClick={() => navigate("/get-createdhistoricalplaces")}
+              className=""
+              style={{
+                background: "none",
+                border: "none",
+                cursor: "pointer",
+                position: "absolute",
+                top: "10%",
+                left: "0",
+                padding: 0,
+              }}
+            >
+              <img
+                src={backButtonImage}
+                alt="Back to previous page"
+                style={{
+                  width: "85px",
+                  height: "85px",
+                }}
+              />
+            </button>
+          </div>
     <div style={styles.container}>
       <h1 className="title text-start mb-4">Add Historical Place</h1>
       {successMessage && (
@@ -155,7 +191,10 @@ export default function CreateHistoricalPlace() {
 
       <form onSubmit={handleSubmit} style={styles.form}>
         {/* ... (previous form fields remain the same) ... */}
-        <div className="d-flex flex-row justify-content-between" style={styles.formGroup}>
+        <div
+          className="d-flex flex-row justify-content-between"
+          style={styles.formGroup}
+        >
           <div className="d-flex flex-column w-50 p-1">
             <label htmlFor="name" style={styles.label}>
               Historical Place Name
@@ -314,6 +353,7 @@ export default function CreateHistoricalPlace() {
         </div>
       </form>
     </div>
+    </>
   );
 }
 

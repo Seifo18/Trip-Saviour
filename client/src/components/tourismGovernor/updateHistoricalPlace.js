@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
+import backButtonImage from "../../images/backbutton.png"; // Adjust path if necessary
+
 
 const UpdateHistoricalPlace = () => {
   const user = JSON.parse(localStorage.getItem("user"));
@@ -114,6 +116,30 @@ const UpdateHistoricalPlace = () => {
 
   return (
     <div style={styles.container}>
+       <div>
+            <button
+              onClick={() => navigate("/get-createdhistoricalplaces")}
+              className=""
+              style={{
+                background: "none",
+                border: "none",
+                cursor: "pointer",
+                position: "absolute",
+                top: "10%",
+                left: "0",
+                padding: 0,
+              }}
+            >
+              <img
+                src={backButtonImage}
+                alt="Back to previous page"
+                style={{
+                  width: "85px",
+                  height: "85px",
+                }}
+              />
+            </button>
+          </div>
       <h1 className="title text-start mb-4">Add Historical Place</h1>
       {successMessage && (
         <p style={{ ...styles.message, ...styles.success }}>{successMessage}</p>

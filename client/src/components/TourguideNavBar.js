@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import logo from "../images/logos.jpg";
+
 const TourGuideNavigationBar = () => {
   const navigate = useNavigate();
   const [messageType, setMessageType] = useState("");
@@ -204,7 +206,20 @@ const TourGuideNavigationBar = () => {
           href="/"
           style={{ color: "#9095A1" }}
         >
-          <img alt="Logo" className="logo" />
+          <img
+            alt="Logo"
+            src={logo}
+            onClick={() => navigate("/")}
+            style={{
+              clipPath: "inset(10% 10% 10% 10%)",
+              padding: "0",
+              margin: "0",
+              width: "60px", // Maintain aspect ratio
+              objectFit: "contain", // Ensure it fills the navbar height
+              overflow: "hidden",
+              cursor: "pointer", // Show hand cursor on hover
+            }}
+          />
         </a>
         <button
           className="navbar-toggler me-3"
@@ -222,7 +237,17 @@ const TourGuideNavigationBar = () => {
           id="navbarNav"
         >
           <ul className="navbar-nav ms-0" style={{ fontSize: "18px" }}>
-            
+            <li className="nav-item">
+              <a
+                className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"
+                onClick={() => {
+                  navigate("/tg-itinerary"); // Set modal type to 'change-password'
+                }}
+              >
+                {" "}
+                Itineraries
+              </a>
+            </li>
             <li className="nav-item">
               <a
                 className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"
@@ -245,17 +270,22 @@ const TourGuideNavigationBar = () => {
               </a>
             </li>
             <li className="nav-item">
-                            <a className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3" onClick={() => navigate("/revf-report")}>
-                              Sales Report
-                            </a>
-                            </li>
-                            <li className="nav-item">
-                            <a className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3" onClick={() => navigate("/total-tourist-booked-itinerary")}>
-                              Total contributers
-                            </a>
-                            </li>
+              <a
+                className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"
+                onClick={() => navigate("/revf-report")}
+              >
+                Sales Report
+              </a>
+            </li>
+            <li className="nav-item">
+              <a
+                className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"
+                onClick={() => navigate("/total-tourist-booked-itinerary")}
+              >
+                Total contributers
+              </a>
+            </li>
           </ul>
-
         </div>
         <div className="d-flex ms-auto">
           <div className="d-flex flex-row align-items-center ms-auto">
@@ -271,6 +301,23 @@ const TourGuideNavigationBar = () => {
               style={{ cursor: "pointer" }}
             >
               <path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2M8 1.918l-.797.161A4 4 0 0 0 4 6c0 .628-.134 2.197-.459 3.742-.16.767-.376 1.566-.663 2.258h10.244c-.287-.692-.502-1.49-.663-2.258C12.134 8.197 12 6.628 12 6a4 4 0 0 0-3.203-3.92zM14.22 12c.223.447.481.801.78 1H1c.299-.199.557-.553.78-1C2.68 10.2 3 6.88 3 6c0-2.42 1.72-4.44 4.005-4.901a1 1 0 1 1 1.99 0A5 5 0 0 1 13 6c0 .88.32 4.2 1.22 6" />
+            </svg>
+            <svg
+              alt="Profile"
+              onClick={() => navigate("/tourguide-finalprofile")}
+              style={{ cursor: "pointer" }}
+              xmlns="http://www.w3.org/2000/svg"
+              width="25"
+              height="25"
+              fill="#5ddec2"
+              className="bi bi-person-circle mx-2"
+              viewBox="0 0 16 16"
+            >
+              <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
+              <path
+                fill-rule="evenodd"
+                d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1"
+              />
             </svg>
           </div>
         </div>
@@ -319,7 +366,6 @@ const TourGuideNavigationBar = () => {
           )}
         </div>
       )}
-      
 
       {showDeleteModal && (
         <div

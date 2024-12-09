@@ -6,65 +6,70 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import backButtonImage from "../images/backbutton.png"; // Adjust path if necessary
 
-
 const ViewHPTourismDetails = () => {
-    const navigate = useNavigate(); // Initialize navigate
+  const navigate = useNavigate(); // Initialize navigate
 
-    const { id } = useParams();
-    const [place, setPlace] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-  
-    useEffect(() => {
-      const fetchPlace = async () => {
-        try {
-          const response = await axios.get(`http://localhost:3002/historical-places/${id}`);
-          setPlace(response.data);
-        } catch (error) {
-          setError("Failed to load historical place data.");
-        } finally {
-          setLoading(false);
-        }
-      };
-      fetchPlace();
-    }, [id]);
-  
-    if (loading) return <div>Loading...</div>;
-    if (error) return <div>{error}</div>;
-  
+  const { id } = useParams();
+  const [place, setPlace] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchPlace = async () => {
+      try {
+        const response = await axios.get(
+          `http://localhost:3002/historical-places/${id}`
+        );
+        setPlace(response.data);
+      } catch (error) {
+        setError("Failed to load historical place data.");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchPlace();
+  }, [id]);
+
+  if (loading) return <div>Loading...</div>;
+  if (error) return <div>{error}</div>;
 
   return (
     <>
-    <div>
-            <button
-              onClick={() => navigate("/get-createdhistoricalplaces")}
-              className=""
-              style={{
-                background: "none",
-                border: "none",
-                cursor: "pointer",
-                position: "absolute",
-                top: "10%",
-                left: "0",
-                padding: 0,
-              }}
-            >
-              <img
-                src={backButtonImage}
-                alt="Back to previous page"
-                style={{
-                  width: "85px",
-                  height: "85px",
-                }}
-              />
-            </button>
-          </div>
-    
+      <div>
+        <button
+          onClick={() => navigate("/get-createdhistoricalplaces")}
+          className=""
+          style={{
+            background: "none",
+            border: "none",
+            cursor: "pointer",
+            position: "absolute",
+            top: "10%",
+            left: "0",
+            padding: 0,
+          }}
+        >
+          <img
+            src={backButtonImage}
+            alt="Back to previous page"
+            style={{
+              width: "85px",
+              height: "85px",
+            }}
+          />
+        </button>
+      </div>
+
       <div className="container-fluid p-0 w-75 mx-auto">
         <div
-          className="activity-details-img mb-2 d-flex align-items-end"
+          className="activity-img mb-2 d-flex align-items-end"
           style={{
-            backgroundImage: `url(${place.pictures[0]})`,
+            backgroundImage: place.pictures[0]
+              ? `url(http://localhost:3002/${place.pictures[0].replace(
+                  /\\/g,
+                  "/"
+                )})`
+              : "none", // Fallback if there's no image path
           }}
         >
           <div className="itinerary-title d-flex justify-content-between align-items-end w-100">
@@ -80,29 +85,26 @@ const ViewHPTourismDetails = () => {
                 {place.name}
               </h1>
             </div>
-           
           </div>
         </div>
 
         <div className="d-flex justify-content-between align-items-start my-3">
           <div>
-            <p className="fw-bold fs-4 mb-0">
-              {place.location}
-            </p>
+            <p className="fw-bold fs-4 mb-0">{place.location}</p>
             <div className="d-flex align-items-center mt-0 fs-5">
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="16"
-                            height="16"
-                            fill="#5ddec2"
-                            class="bi bi-buildings"
-                            viewBox="0 0 16 16"
-                          >
-                            <path d="M14.763.075A.5.5 0 0 1 15 .5v15a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5V14h-1v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V10a.5.5 0 0 1 .342-.474L6 7.64V4.5a.5.5 0 0 1 .276-.447l8-4a.5.5 0 0 1 .487.022M6 8.694 1 10.36V15h5zM7 15h2v-1.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5V15h2V1.309l-7 3.5z" />
-                            <path d="M2 11h1v1H2zm2 0h1v1H4zm-2 2h1v1H2zm2 0h1v1H4zm4-4h1v1H8zm2 0h1v1h-1zm-2 2h1v1H8zm2 0h1v1h-1zm2-2h1v1h-1zm0 2h1v1h-1zM8 7h1v1H8zm2 0h1v1h-1zm2 0h1v1h-1zM8 5h1v1H8zm2 0h1v1h-1zm2 0h1v1h-1zm0-2h1v1h-1z" />
-                          </svg>
-                          <span className="ms-2">{place.category}</span> 
-                        </div>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                fill="#5ddec2"
+                class="bi bi-buildings"
+                viewBox="0 0 16 16"
+              >
+                <path d="M14.763.075A.5.5 0 0 1 15 .5v15a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5V14h-1v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V10a.5.5 0 0 1 .342-.474L6 7.64V4.5a.5.5 0 0 1 .276-.447l8-4a.5.5 0 0 1 .487.022M6 8.694 1 10.36V15h5zM7 15h2v-1.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5V15h2V1.309l-7 3.5z" />
+                <path d="M2 11h1v1H2zm2 0h1v1H4zm-2 2h1v1H2zm2 0h1v1H4zm4-4h1v1H8zm2 0h1v1h-1zm-2 2h1v1H8zm2 0h1v1h-1zm2-2h1v1h-1zm0 2h1v1h-1zM8 7h1v1H8zm2 0h1v1h-1zm2 0h1v1h-1zM8 5h1v1H8zm2 0h1v1h-1zm2 0h1v1h-1zm0-2h1v1h-1z" />
+              </svg>
+              <span className="ms-2">{place.category}</span>
+            </div>
           </div>
 
           <div>
@@ -115,7 +117,6 @@ const ViewHPTourismDetails = () => {
         </div>
 
         <div className="d-flex justify-content-between">
-         
           <div className="d-flex flex-row w-100 justify-content-between w-100">
             <div
               className="d-flex flex-column ps-3 fs-5 me-2"
@@ -187,7 +188,9 @@ const ViewHPTourismDetails = () => {
                 >
                   Established (Year)
                 </span>
-                <p className="mb-0 fs-5">{new Date(place.established).getFullYear()}</p>
+                <p className="mb-0 fs-5">
+                  {new Date(place.established).getFullYear()}
+                </p>
               </div>
               <div
                 className="rounded-3 p-2 mt-2 flex-grow-1"
@@ -203,10 +206,10 @@ const ViewHPTourismDetails = () => {
                   Entry Fee
                 </span>
                 <ul className="mb-0 ">
-                            <li>Foreign: ${place.entryFeeForeign}</li>
-                            <li>Native: ${place.entryFeeNative}</li>
-                            <li>Student: ${place.entryFeeStudent}</li>
-                          </ul>
+                  <li>Foreign: ${place.entryFeeForeign}</li>
+                  <li>Native: ${place.entryFeeNative}</li>
+                  <li>Student: ${place.entryFeeStudent}</li>
+                </ul>
               </div>
             </div>
           </div>

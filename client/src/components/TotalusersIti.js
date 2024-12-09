@@ -3,6 +3,8 @@ import axios from "axios";
 import { Container, Row, Col, Card, Alert, Form, Button, Dropdown } from 'react-bootstrap';
 import "react-datepicker/dist/react-datepicker.css";
 import CustomNavbar from "./CustomNavbar";
+import TourGuideNavigationBar from "./TourguideNavBar";
+
 import { Bar } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -186,7 +188,7 @@ const TourGuideReport = () => {
 
   return (
     <>
-      <CustomNavbar />
+      <TourGuideNavigationBar />
       <div className="container-fluid">
         <div className="container d-flex flex-row w-100 justify-content-end align-items-center mt-3">
           <svg

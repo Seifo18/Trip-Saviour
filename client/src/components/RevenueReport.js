@@ -3,6 +3,8 @@ import { Container, Spinner, Alert, Form, Button, Dropdown } from "react-bootstr
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import CustomNavbar from "./CustomNavbar";
+import TourGuideNavigationBar from "./TourguideNavBar";
+
 import Slider from "rc-slider";
 import "rc-slider/assets/index.css";
 
@@ -185,7 +187,7 @@ const response = await fetch(`http://localhost:3002/sales-report/${username}`);
 
   return (
     <>
-      <CustomNavbar />
+      <TourGuideNavigationBar />
       <div className="container-fluid">
         <div className="container d-flex flex-row w-100 justify-content-end align-items-center mt-3">
           <svg
