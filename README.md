@@ -3,7 +3,7 @@
   <h1>Trip Saviour ⛱️⛵🌊</h1>
 </div>
 
- ![WhatsApp Image 2024-12-09 at 00 22 53_0f113704](https://github.com/user-attachments/assets/7f82cabb-2617-42b9-87ad-c23bf625505f)
+ 
 
 
 Introducing our comprehensive travel platform, designed to simplify and enhance your vacation planning experience. Whether you're envisioning a journey through historic landmarks, a relaxing retreat on serene beaches, or fun-filled family adventures, our app brings all the essential tools together to help you create the perfect trip.
@@ -22,7 +22,7 @@ Introducing our comprehensive travel platform, designed to simplify and enhance 
 7. [Tech Stack](#tech-stack)
 8. [Installation](#installation)
 9. [How to Use](#how-to-use)
-10. [Documentation](#documentation)
+10. [API Refrences](#api-refrences)
 10. [Testing](#testing)
 11. [Roadmap](#roadmap)
 12. [Contributing](#contributing)
@@ -212,36 +212,73 @@ Airbnb code style is what we attempted to stay consistent  with throughout the e
 
 # How To Use
 
-1. Open the app in your browser at `http://localhost:3000`.
-2. As a guest: you can Browse available activities, itineraries, and historical places without signing in.
-3. Sign up or log in using username and password to access features .
-4. Update profile details specific to your role
-5. Upload profile pictures, logos, or documents as needed.
-6. Add, update, delete activities with details like date, time, location, price, and category.
-7. Manage itineraries with activities, locations, schedules, pricing, language, accessibility, and pickup/drop-off points.
-8. Create, Read, Update or Delete museums and historical places along with it's details like description, pictures, location, opening hours, ticket prices
-9. Book flights, hotels and transportation.
-10. Book tickets for activities or itineraries.
-11. Pay using credit or debit cards, wallet balance, or cash on delivery.
-12. Search for activities, itineraries, museums, or products by name, category, or tags.
-13. Filter based on budget, date, preferences, or ratings.
-14. Earn loyalty points on purchases and redeem them for wallet credit.
-15. Rate and comment on activities, itineraries, and products.
-16. File complaints and track their resolution status.
-17. View and purchase products with options to rate and review them.
-18. Manage cart, wishlist, and delivery addresses.
-19. Admins can accept or reject user registrations, manage activities and itineraries, and handle flagged content.
-20. Add new admins or tourism governors.
-21. View the documents uploaded by tour guides, advertisers oe sellers
-22. Request Account deletion
-23. View sales report containing all your revenue.
-24. View the total number of tourists that used my itinerary or came to my activity 
-25. Save and share your trip plan.
+### Step 1:Getting Started  
+Follow these steps to begin your journey with our app:  
+1. **Launch App**  
+   - Open the app in your browser at http://localhost:3000.
+
+2. **Register Your Account**  
+   - **Tourists**: Sign up using your email, username, password, mobile number, nationality, date of birth, and occupation.  
+     > Note: Users under 18 cannot make bookings.  
+   - **Tour Guides, Advertisers, Sellers**: Register using your username, email, and password.  
+     - Upload necessary documents (e.g., ID, certificates, etc) for verification.  
+
+3. **Log In**  
+   - Log in using your registered username and password.  
+   - Forgot your password? Recover it using an OTP sent to your registered email.  
 
 ---
 
+### Step 2: Setting Up Your Profile  
+1. **Tourists**: Update your profile with details like name and contact information. Your wallet and username are not editable.  
+2. **Tour Guides**: Add professional details like experience, previous work, and contact information.  
+3. **Advertisers and Sellers**: Create profiles with company details, including website links and logos.  
 
-#  Documentation
+---
+
+### Step 3: Explore and Plan  
+1. **Search Activities and Places**  
+   - Use the search bar to find museums, historical places, activities, or itineraries by name, category, or tags.  
+
+2. **Filter and Sort Options**  
+   - Narrow your search by budget, preferences (e.g., beaches, historic areas), dates, or ratings.  
+   - Sort results by price, ratings, or relevance.  
+
+3. **View Recommendations**  
+   - Check out curated itineraries, events, and activities tailored to your preferences.  
+
+---
+
+### Step 4: Booking and Payments  
+1. **Book Activities or Itineraries**  
+   - Browse through available options and book directly in the app.  
+   - Pay securely using your wallet, credit/debit card (via Stripe), or cash on delivery for eligible purchases.  
+
+2. **Flight and Hotel Reservations**  
+   - Use integrated third-party services to book flights and hotels effortlessly without redirection.  
+
+3. **Manage Your Bookings**  
+   - View all upcoming and past bookings in the **My Bookings** section.  
+
+---
+
+### Step 5: Notifications and Support  
+1. **Stay Notified**  
+   - Receive alerts for flagged events, upcoming bookings, or saved activities opening for bookings.  
+   - Choose to receive notifications via email or directly in the app.  
+
+2. **File Complaints**  
+   - Navigate to the **Help & Support** section to report issues or seek assistance.  
+
+3. **Track Your Wallet**  
+   - Monitor your wallet for refunds, loyalty points, and redeemed rewards.  
+
+Enjoy a seamless travel planning experience with our app!
+---
+---
+
+
+#  API Refrences
 
 The backend power the Virtual Trip Planner. Here's an example of an endpoint:
 
