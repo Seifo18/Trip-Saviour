@@ -22,7 +22,7 @@ Introducing our comprehensive travel platform, designed to simplify and enhance 
 7. [Tech Stack](#tech-stack)
 8. [Installation](#installation)
 9. [How to Use](#how-to-use)
-10. [Documentation](#documentation)
+10. [API Refrences](#api-refrences)
 10. [Testing](#testing)
 11. [Roadmap](#roadmap)
 12. [Contributing](#contributing)
@@ -233,7 +233,7 @@ Airbnb code style is what we attempted to stay consistent  with throughout the e
 ---
 
 
-#  Documentation
+#  API Refrences
 
 The backend power the Virtual Trip Planner. Here's an example of an endpoint:
 
