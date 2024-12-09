@@ -109,15 +109,16 @@ const SuccessPage = () => {
               transportationDetails: transportation,
             }
           );
-          alert(response.message);
+          alert("Success");
         } catch (err) {
           console.error(err);
-          alert(err.message);
+          alert("Server Error");
         }
       }
       if (sessionDetails.data.category === "flight") {
+        console.log("fl success page llflight");
         const flight = sessionDetails.data.products;
-        console.log(flight);
+        console.log(sessionDetails);
         try {
           const response = await axios.put(
             "http://localhost:3002/addFlightWithCard",
@@ -126,27 +127,28 @@ const SuccessPage = () => {
               flightDetails: flight,
             }
           );
-          alert(response.message);
+          alert("Success");
         } catch (err) {
           console.error(err);
-          alert(err.message);
+          alert("Server Error");
         }
       }
       if (sessionDetails.data.category === "hotel") {
         const hotel = sessionDetails.data.products;
+        console.log("fl hotel");
         console.log(hotel);
         try {
           const response = await axios.put(
             "http://localhost:3002/addHotelWithCard",
             {
               username,
-              flightDetails: hotel,
+              hotelDetails: hotel,
             }
           );
-          alert(response.message);
+          alert("Success");
         } catch (err) {
           console.error(err);
-          alert(err.message);
+          alert("Server Error");
         }
       }
     }

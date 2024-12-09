@@ -267,6 +267,7 @@ const TouristActivites = () => {
     }
 
     try {
+      console.log(bookedActivities);
       const response = await axios.post(
         "http://localhost:3002/activities/book-activity",
         {
@@ -311,6 +312,7 @@ const TouristActivites = () => {
         category: category,
         products: toBePayedFor,
         currency: currency,
+        discount,
       };
       const headers = {
         "content-Type": "application/json",

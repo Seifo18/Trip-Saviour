@@ -4981,10 +4981,12 @@ app.put("/addFlightWithWallet", async (req, res) => {
   }
 });
 app.put("/addFlightWithCard", async (req, res) => {
-  console.log("in");
+  console.log("inFlightWithCard");
   try {
     const username = req.body.username; // Username passed in the request body
     const flightDetails = req.body.flightDetails;
+    console.log(req.body);
+    console.log(flightDetails);
     const tourist = await TouristModel.findOne({ username });
     if (!tourist) {
       return res.status(404).json({ message: "Tourist not found." });
@@ -6128,9 +6130,18 @@ app.get("/tourist/get-notifications/:username", async (req, res) => {
 
 app.post("/create-checkout-session", async (req, res) => {
   console.log("fl checkout");
-  const { products, category, currency, discount, address } = req.body;
+  console.log(req.body.products);
+  const { products, category, currency, address } = req.body;
+  let discount;
+  if (req.body.discount) {
+    discount = req.body.discount;
+  } else {
+    discount = 0;
+  }
   let lineItems;
   let totalPrice = 0;
+  console.log("ya rab");
+  console.log(products);
   if (category === "cart") {
     for (let i = 0; i < products.length; i++) {
       totalPrice =
@@ -6152,6 +6163,8 @@ app.post("/create-checkout-session", async (req, res) => {
     }));
   } else {
     if (category === "activity") {
+      console.log("fl act");
+      console.log(products);
       lineItems = [
         {
           price_data: {
@@ -6175,9 +6188,7 @@ app.post("/create-checkout-session", async (req, res) => {
               name: products.Itinerary_Name,
               images: [products.image],
             },
-            unit_amount: Math.round(
-              products.price * 100 * (1 - discount / 100)
-            ),
+            unit_amount: Math.round(products.price * 100),
           },
           quantity: 1,
         },
@@ -6209,12 +6220,14 @@ app.post("/create-checkout-session", async (req, res) => {
               name: `${products.origin}==>${products.destination} flight ticket`,
               images: [products.image],
             },
-            unit_amount: Math.round(products.totalPrice * 100),
+            unit_amount: Math.round(
+              products.totalPrice * 100 * (1 - discount / 100)
+            ),
           },
           quantity: 1,
         },
       ];
-      console.log(lineItems);
+      console.log("fl checkout flights hsl tho");
     }
     if (category === "hotel") {
       lineItems = [
@@ -6225,7 +6238,9 @@ app.post("/create-checkout-session", async (req, res) => {
               name: `booking in ${products.hotelName} from ${products.checkInDate} to ${products.checkOutDate}`,
               images: [products.image],
             },
-            unit_amount: Math.round(products.totalPrice * 100),
+            unit_amount: Math.round(
+              products.totalPrice * 100 * (1 - discount / 100)
+            ),
           },
           quantity: 1,
         },
@@ -6238,6 +6253,16 @@ app.post("/create-checkout-session", async (req, res) => {
     category === "flight" ||
     category === "hotel"
   ) {
+    console.log("bismallah");
+    console.log(products);
+    console.log(req.body.products);
+    const blabla = JSON.stringify({
+      lineItems,
+      category,
+      totalPrice,
+      products: products,
+    });
+    console.log(blabla);
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],
       line_items: lineItems,
@@ -6249,47 +6274,53 @@ app.post("/create-checkout-session", async (req, res) => {
       },
     });
     res.json({ id: session.id });
-  }
-  if (category === "cart") {
-    const session = await stripe.checkout.sessions.create({
-      payment_method_types: ["card"],
-      line_items: lineItems,
-      mode: "payment",
-      success_url: `http://localhost:3000/successPage?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: "http://localhost:3000/tourist-profile", //nfs lklam bs for cancel
-      metadata: {
-        data: JSON.stringify({
-          lineItems,
-          category,
-          totalPrice,
-          address,
-        }), // Convert to string to store as metadata
-      },
-    });
-    res.json({ id: session.id });
   } else {
-    const session = await stripe.checkout.sessions.create({
-      payment_method_types: ["card"],
-      line_items: lineItems,
-      mode: "payment",
-      success_url: `http://localhost:3000/successPage?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: "http://localhost:3000/tourist-profile", //nfs lklam bs for cancel
-      metadata: {
-        data: JSON.stringify({ lineItems, category, totalPrice }), // Convert to string to store as metadata
-      },
-    });
-    res.json({ id: session.id });
+    if (category === "cart") {
+      const session = await stripe.checkout.sessions.create({
+        payment_method_types: ["card"],
+        line_items: lineItems,
+        mode: "payment",
+        success_url: `http://localhost:3000/successPage?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: "http://localhost:3000/tourist-profile", //nfs lklam bs for cancel
+        metadata: {
+          data: JSON.stringify({
+            lineItems,
+            category,
+            totalPrice,
+            address,
+          }), // Convert to string to store as metadata
+        },
+      });
+      res.json({ id: session.id });
+    } else {
+      console.log("line items");
+      console.log(lineItems);
+      const session = await stripe.checkout.sessions.create({
+        payment_method_types: ["card"],
+        line_items: lineItems,
+        mode: "payment",
+        success_url: `http://localhost:3000/successPage?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: "http://localhost:3000/tourist-profile", //nfs lklam bs for cancel
+        metadata: {
+          data: JSON.stringify({ lineItems, category, totalPrice }), // Convert to string to store as metadata
+        },
+      });
+      res.json({ id: session.id });
+    }
   }
 });
 app.get("/retrieve-line-items", async (req, res) => {
   const { session_id } = req.query;
 
   try {
+    console.log("fl retrieve ya wad");
     const session = await stripe.checkout.sessions.retrieve(session_id);
-
+    console.log(session);
     // Retrieve lineItems from metadata
     const data = JSON.parse(session.metadata.data);
-    console.log(data.lineItems[0]);
+    console.log(`bleez ${data}`);
+    console.log(data);
+    console.log("3ada");
     res.status(200).json({ data });
   } catch (error) {
     res.status(500).json({ message: "Error retrieving session data", error });

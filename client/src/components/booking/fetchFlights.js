@@ -189,6 +189,7 @@ export default function FlightSearch() {
   const handleBookWithCard = async () => {
     //ht call di 3l payment button
     const flight = bookingFlight;
+    console.log(flight);
     const user = JSON.parse(localStorage.getItem("user"));
     const username = user ? user.username : null;
     if (!username) {
