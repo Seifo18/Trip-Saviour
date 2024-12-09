@@ -323,6 +323,141 @@ const TourGuideNavigationBar = () => {
           )}
         </div>
       )}
+      <nav
+        className="navbar navbar-expand-lg"
+        style={{
+          top: 0,
+          left: 0,
+          width: "100%",
+          backgroundColor: "#ffffff",
+          zIndex: 1000,
+          padding: "10px 20px",
+          boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
+        }}
+      >
+        <div className="container-fluid">
+          <button
+            className="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#sellerNavbar"
+            aria-controls="sellerNavbar"
+            aria-expanded="false"
+            aria-label="Toggle navigation"
+          >
+            <span className="navbar-toggler-icon"></span>
+          </button>
+          <div className="collapse navbar-collapse justify-content-end" id="sellerNavbar">
+            <ul className="navbar-nav me-auto" style={{fontSize: '18px'}}>
+              <li className="nav-item">
+                <Link
+                  className="nav-link text-secondary"
+                  to="/adminsellerproduct2"
+                >
+                  TourGuide Dashboard
+                </Link>
+              </li>
+
+              <li className="nav-item me-2">
+                <a
+                  className="nav-link text-secondary"
+                  href="#"
+                  onClick={() => {
+                    navigate("/tg-itinerary"); // Set modal type to 'change-password'
+                  }}
+                >
+                  Itineraries
+                </a>
+              </li>
+              <li className="nav-item me-2">
+                <a
+                  className="nav-link text-secondary"
+                  href="#"
+                  onClick={() => {
+                    setModalShow(true);
+                    setModalType("change-password"); // Set modal type to 'change-password'
+                  }}
+                >
+                  Change Password
+                </a>
+              </li>
+
+              <li className="nav-item">
+                <button
+                  className="nav-link text-secondary"
+                  onClick={() => setShowDeleteModal(true)} // Open the modal on click
+                  style={{
+                    background: "none",
+                    border: "none",
+                    color: "inherit",
+                  }}
+                >
+                  Request Account Deletion
+                </button>
+              </li>
+
+            </ul>
+              <div className="d-flex ms-auto">
+                <li className="nav-item ">
+                  <svg
+                  alt="Profile"
+                  className="rounded-circle  me-lg-3"
+                  style={{ cursor: "pointer" }}
+                  id="profileDropdown"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="20"
+                    height="20"
+                    fill="#5ddec2"
+                    class="bi bi-person-circle"
+                    viewBox="0 0 16 16"
+                    
+                  >
+                    <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
+                    <path
+                      fill-rule="evenodd"
+                      d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1"
+                    />
+                  </svg>
+                  <ul
+                    className="dropdown-menu dropdown-menu-end me-2"
+                    aria-labelledby="navbarDropdownMenuLink"
+                  >
+                    <li>
+                      <a
+                        className="dropdown-item"
+                        href="#"
+                        onClick={() => navigate("/tourguide-finalprofile")}
+                      >
+                        View Profile
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        className="dropdown-item"
+                        href="#"
+                        style={{ color: "red" }}
+                        onClick={() => navigate("/")}
+                      >
+                        Logout
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        className="dropdown-item"
+                        href="#"
+                        style={{ color: "red" }}
+                      >
+                        Delete account
+                      </a>
+                    </li>
+                  </ul>
+                </li>
+              </div>
+          </div>
+        </div>
+      </nav>
 
       {showDeleteModal && (
         <div

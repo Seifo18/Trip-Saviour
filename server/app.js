@@ -688,6 +688,10 @@ app.post("/itinerary", async (req, res) => {
     console.log("Itinerary created successfully:", addItinerary);
     res.status(201).json(addItinerary);
   } catch (err) {
+    if (err.name === "ValidationError") {
+      console.error("Validation error:", err.errors);
+      return res.status(400).json({ message: "Validation error", errors: err.errors });
+    }
     console.error(err);
     res.status(500).json({ message: "Server error while creating itinerary" });
   }
@@ -774,11 +778,10 @@ app.put("/itinerary/:id", async (req, res) => {
     const {
       Itinerary_Name,
       tourGuideName,
-      activities,
+      activity,
+      active,
       preferences,
       locationToBeVisited,
-      timeline,
-      durationOfActivity,
       languageOfTour,
       price,
       date_time,
@@ -797,11 +800,10 @@ app.put("/itinerary/:id", async (req, res) => {
       {
         Itinerary_Name,
         tourGuideName,
-        activities,
+        activity,
+        active,
         preferences,
         locationToBeVisited,
-        timeline,
-        durationOfActivity,
         languageOfTour,
         price,
         date_time,

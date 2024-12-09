@@ -87,7 +87,7 @@ function AdvertiserNavbar() {
     const user = JSON.parse(localStorage.getItem("user")); // Get user info
 
     if (user) {
-      const { username, email } = user;
+      const { username } = user;
       try {
         const response = await fetch(
           "http://localhost:3002/advertisers/change-password",
@@ -98,7 +98,6 @@ function AdvertiserNavbar() {
             },
             body: JSON.stringify({
               username,
-              email,
               currentPassword,
               newPassword,
             }),

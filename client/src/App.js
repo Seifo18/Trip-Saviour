@@ -129,6 +129,17 @@ import ViewHistoricalPlacesGuest from "./components/LandingPage/ViewHistoricalPl
 import ViewHPGuestDetails from "./components/LandingPage/ViewHPGuestDetails.js";
 import TouristHPDetails from "./components/Profile/TouristHPDetails.js";
 import TouristProductDetails from "./components/Profile/TouristProductDetails.js";
+import TouristBookedItineraries from "./components/Profile/TouristBookedItineraries.js";
+import TouristBookedActivities from "./components/Profile/TouristBookedActivities.js";
+import TouristBookedFlights from "./components/Profile/TouristBookedFlights.js";
+import TouristBookedHotels from "./components/Profile/TouristBookedHotels.js";
+import TouristBookedTransport from "./components/Profile/TouristBookedTransport.js";
+
+////////////////tourguide////////////////////////////////////////
+import TourGuideItineraries from "./components/tourGuide/TourGuideItineraries.js";
+import TGItineraryDetails from "./components/tourGuide/TGItineraryDetails.js";
+import TGCreateItinerary from "./components/tourGuide/TGCreateItinerary.js";
+import TGUpdateItinerary from "./components/tourGuide/TGUpdateItinerary.js";
 import ViewHPTourismDetails from "./components/TourismGovernorHistoricalPlacesdetails.js";
 import TourGuideProfile from "./components/tourGuide/TourGuideProfile.js";
 import CreatedHistoricalPlacesView from "./components/TourismGovervorProfile.js";
@@ -417,6 +428,11 @@ const App = () => {
         <Route path="/tourist-purchases" element={<TouristPurchases />} />
         <Route path="/share/activity/:id" element={<ActivityGuestDetails />} />
         <Route path="/activity/:id" element={<ActivityDetails />} />
+        <Route path="/tourist-booked-itineraries" element={<TouristBookedItineraries />} />
+        <Route path="/tourist-booked-activities" element={<TouristBookedActivities />} />
+        <Route path="/tourist-booked-flights" element={<TouristBookedFlights />} />
+        <Route path="/tourist-booked-hotels" element={<TouristBookedHotels />} />
+        <Route path="/tourist-booked-transport" element={<TouristBookedTransport />} />
         <Route
           path="/share/historicalPlace/:id"
           element={<ViewHPGuestDetails />}
@@ -484,7 +500,7 @@ const App = () => {
         <Route
           path="/tour-guide-profile-final"
           element={<TourGuideFinalProfile />}
-        />        <Route path="/tour-guide-profile-final" element={<TourGuideProfileFinal />} />
+        />       
 
         <Route
           path="/activity-flagged/:id"
@@ -516,6 +532,23 @@ const App = () => {
         />
 
 
+
+        <Route
+          path="/tg-itinerary"
+          element={<TourGuideItineraries />}
+        />
+        <Route
+          path="/tg-itinerary/:id"
+          element={<TGItineraryDetails />}
+        />
+        <Route
+          path="/tg-create-itinerary"
+          element={<TGCreateItinerary />}
+        />
+        <Route
+          path="/tg-update-itinerary/:id"
+          element={<TGUpdateItinerary />}
+        />
 
       </Routes>
     </Router>

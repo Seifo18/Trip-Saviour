@@ -277,7 +277,7 @@ const LoginModal = ({ setShowForgotPassword, closeLogin }) => {
                   role="button"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
-                  {showPassword ? "👁️" : "🙈"}
+                  {showPassword ? "👁" : "🙈"}
                 </span>
               </label>
             </div>
@@ -350,7 +350,7 @@ const LoginModal = ({ setShowForgotPassword, closeLogin }) => {
                   role="button"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
-                  {showPassword ? "👁️" : "🙈"}
+                  {showPassword ? "👁" : "🙈"}
                 </span>
               </label>
             </div>

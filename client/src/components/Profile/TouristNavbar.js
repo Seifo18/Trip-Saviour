@@ -625,25 +625,26 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
                 aria-labelledby="navbarDropdownMenuLink"
               >
                 <li>
-                  <a className="dropdown-item">Itineraries</a>
+                  <a className="dropdown-item"
+                onClick={() => navigate("/tourist-booked-itineraries")}>Itineraries</a>
                 </li>
                 <li>
-                  <a className="dropdown-item" href="#">
+                  <a className="dropdown-item" onClick={() => navigate("/tourist-booked-activities")}>
                     Activities
                   </a>
                 </li>
                 <li>
-                  <a className="dropdown-item" href="#">
+                  <a className="dropdown-item" onClick={() => navigate("/tourist-booked-flights")}>
                     Flights
                   </a>
                 </li>
                 <li>
-                  <a className="dropdown-item" href="#">
+                  <a className="dropdown-item" onClick={() => navigate("/tourist-booked-hotels")}>
                     Hotels
                   </a>
                 </li>
                 <li>
-                  <a className="dropdown-item" href="#">
+                  <a className="dropdown-item" onClick={() => navigate("/tourist-booked-transport")}>
                     Transportation
                   </a>
                 </li>
@@ -757,7 +758,7 @@ function TouristCustomNavbar({ handleSignup, handleLogin }) {
               <li className="nav-item">
                 <a
                   className="nav-link navbar-link me-lg-4 ms-lg-0 ms-3"
-                  onClick={() => navigate("/cart")}
+                 
                   style={{ color: "#9095A1" }}
                 >
                   My Cart

@@ -3,7 +3,7 @@ import { GoogleMap, useLoadScript, Marker } from "@react-google-maps/api";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import AdvertiserNavbar from "./AdvertiserNavbar";
-import backButtonImage from '../../images/backbutton.png';
+import backButtonImage from "../../images/backbutton.png";
 
 const libraries = ["places"];
 const mapContainerStyle = {
@@ -18,9 +18,9 @@ export default function CreateActivity() {
     googleMapsApiKey: "AIzaSyAZ_foEGeTZijojjEF1999g6l9GPufNjSM", // Replace with your Google Maps API key
     libraries,
   });
-  
+
   const user = JSON.parse(localStorage.getItem("user"));
-  const {username} = user;
+  const { username } = user;
 
   const [marker, setMarker] = useState(null);
   const [activityDetails, setActivityDetails] = useState({
@@ -103,15 +103,8 @@ export default function CreateActivity() {
       return;
     }
 
-    const {
-      advertiserUsername,
-      name,
-      date,
-      time,
-      price,
-      category,
-    } = activityDetails;
-
+    const { advertiserUsername, name, date, time, price, category } =
+      activityDetails;
 
     if (!advertiserUsername || !name || !date || !time || !price || !category) {
       setErrorMessage("Please fill in all required fields.");
@@ -119,10 +112,13 @@ export default function CreateActivity() {
     }
 
     try {
-      const response = await axios.post("http://localhost:3002/wael/activities", {
-        ...activityDetails,
-        location: `${marker.lat}, ${marker.lng}`,
-      });
+      const response = await axios.post(
+        "http://localhost:3002/wael/activities",
+        {
+          ...activityDetails,
+          location: `${marker.lat}, ${marker.lng}`,
+        }
+      );
 
       if (response.status === 201) {
         setSuccessMessage("Activity created successfully!");
@@ -144,28 +140,34 @@ export default function CreateActivity() {
     } catch (error) {
       console.error("Error creating activity:", error);
       setErrorMessage(
-        error.response?.data?.message || "Error creating activity. Please try again."
+        error.response?.data?.message ||
+          "Error creating activity. Please try again."
       );
     }
   };
 
-  if (loadError) return <div style={styles.error}>Error loading maps. Please try again.</div>;
+  if (loadError)
+    return (
+      <div style={styles.error}>Error loading maps. Please try again.</div>
+    );
   if (!isLoaded) return <div>Loading Maps...</div>;
 
   return (
     <div>
       <AdvertiserNavbar></AdvertiserNavbar>
-    <div style={styles.container}>
-      <h1 className="title text-start mb-4">Create Activity</h1>
-      {successMessage && (
-        <p style={{ ...styles.message, ...styles.success }}>{successMessage}</p>
-      )}
-      {errorMessage && (
-        <p style={{ ...styles.message, ...styles.error }}>{errorMessage}</p>
-      )}
+      <div style={styles.container}>
+        <h1 className="title text-start mb-4">Create Activity</h1>
+        {successMessage && (
+          <p style={{ ...styles.message, ...styles.success }}>
+            {successMessage}
+          </p>
+        )}
+        {errorMessage && (
+          <p style={{ ...styles.message, ...styles.error }}>{errorMessage}</p>
+        )}
 
         <>
-        <label>Choose a Location</label>
+          <label>Choose a Location</label>
           <GoogleMap
             mapContainerStyle={mapContainerStyle}
             zoom={8}
@@ -180,102 +182,109 @@ export default function CreateActivity() {
 
           <form onSubmit={handleSubmit} style={styles.form}>
             {/* Activity Name */}
-            <div className="d-flex flex-row justify-content-between"style={styles.formGroup}>
+            <div
+              className="d-flex flex-row justify-content-between"
+              style={styles.formGroup}
+            >
               <div className="d-flex flex-column w-50 p-1">
-              <label htmlFor="name" style={styles.label}>
-                Activity Name
-              </label>
-              <input
-                type="text"
-                id="name"
-                name="name"
-                value={activityDetails.name}
-                onChange={handleInputChange}
-                placeholder="Enter activity name"
-                style={styles.input}
-                required
-              />
+                <label htmlFor="name" style={styles.label}>
+                  Activity Name
+                </label>
+                <input
+                  type="text"
+                  id="name"
+                  name="name"
+                  value={activityDetails.name}
+                  onChange={handleInputChange}
+                  placeholder="Enter activity name"
+                  style={styles.input}
+                  required
+                />
               </div>
               <div className="d-flex flex-column w-50 p-1">
-              <label htmlFor="price" style={styles.label}>
-                Price
-              </label>
-              <input
-                type="number"
-                id="price"
-                name="price"
-                value={activityDetails.price}
-                onChange={handleInputChange}
-                style={styles.input}
-                required
-              />
+                <label htmlFor="price" style={styles.label}>
+                  Price
+                </label>
+                <input
+                  type="number"
+                  id="price"
+                  name="price"
+                  value={activityDetails.price}
+                  onChange={handleInputChange}
+                  style={styles.input}
+                  required
+                />
               </div>
             </div>
 
             {/* Date */}
-            <div className="d-flex flex-row justify-content-between"style={styles.formGroup}>
+            <div
+              className="d-flex flex-row justify-content-between"
+              style={styles.formGroup}
+            >
               <div className="d-flex flex-column w-50 p-1">
-              <label htmlFor="date" style={styles.label}>
-                Date
-              </label>
-              <input
-                type="date"
-                id="date"
-                name="date"
-                value={activityDetails.date}
-                onChange={handleInputChange}
-                style={styles.input}
-                required
-              />
+                <label htmlFor="date" style={styles.label}>
+                  Date
+                </label>
+                <input
+                  type="date"
+                  id="date"
+                  name="date"
+                  value={activityDetails.date}
+                  onChange={handleInputChange}
+                  style={styles.input}
+                  required
+                />
               </div>
-                          {/* Time */}
+              {/* Time */}
               <div className="d-flex flex-column w-50 p-1">
-              <label htmlFor="time" style={styles.label}>
-                Time
-              </label>
-              <input
-                type="time"
-                id="time"
-                name="time"
-                value={activityDetails.time}
-                onChange={handleInputChange}
-                style={styles.input}
-                required
-              />
+                <label htmlFor="time" style={styles.label}>
+                  Time
+                </label>
+                <input
+                  type="time"
+                  id="time"
+                  name="time"
+                  value={activityDetails.time}
+                  onChange={handleInputChange}
+                  style={styles.input}
+                  required
+                />
               </div>
             </div>
 
-              
-
-            <div className="d-flex flex-row justify-content-between"style={styles.formGroup}>
-            {/* Category */}
+            <div
+              className="d-flex flex-row justify-content-between"
+              style={styles.formGroup}
+            >
+              {/* Category */}
               <div className="d-flex flex-column w-50 p-1">
-              <label htmlFor="category" style={styles.label}>
-                Category
-              </label>
-              <select
-                id="category"
-                name="category"
-                value={activityDetails.category}
-                onChange={handleInputChange}
-                style={styles.select}
-                required
-              >
-                <option value="">Select a category</option>
-                {categories.map((category, index) => (
-                  <option key={index} value={category}>
-                    {category}
-                  </option>
-                ))}
-              </select>
-            </div>
+                <label htmlFor="category" style={styles.label}>
+                  Category
+                </label>
+                <select
+                  id="category"
+                  name="category"
+                  value={activityDetails.category}
+                  onChange={handleInputChange}
+                  style={styles.select}
+                  required
+                >
+                  <option value="">Select a category</option>
+                  {categories.map((category, index) => (
+                    <option key={index} value={category}>
+                      {category}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            {/* Tags */}
-            <div className="d-flex flex-column w-50 p-1">
-              <label htmlFor="tag" style={styles.label}>
-                Tags
-              </label>
-              <select
+              {/* Tags */}
+              <div className="d-flex flex-column w-50 p-1">
+                <label htmlFor="tag" style={styles.label}>
+                  Tags
+                </label>
+                <select
                   id="tags"
                   name="tags"
                   value={activityDetails.tags}
@@ -283,8 +292,8 @@ export default function CreateActivity() {
                   style={styles.select}
                   required
                 >
-              <option value="">Select Tags</option>
-                {tagsList.map((tag, index) => (
+                  <option value="">Select Tags</option>
+                  {tagsList.map((tag, index) => (
                     <option
                       type="checkbox"
                       key={index}
@@ -294,11 +303,11 @@ export default function CreateActivity() {
                       onChange={handleInputChange}
                       style={styles.checkbox}
                     >
-                    {tag} {/* Display tag name */}
-                  </option>
-                ))}
-              </select>
-            </div>
+                      {tag} {/* Display tag name */}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             {/* Special Discounts */}
@@ -333,10 +342,9 @@ export default function CreateActivity() {
                 name="bookingOpen"
                 checked={activityDetails.bookingOpen}
                 onChange={handleInputChange}
-                style={{borderColor:"#000000"}}
+                style={{ borderColor: "#000000" }}
               />
             </div>
-
 
             {/* Submit */}
             <div style={styles.formGroup}>
@@ -346,7 +354,7 @@ export default function CreateActivity() {
             </div>
           </form>
         </>
-    </div>
+      </div>
     </div>
   );
 }
@@ -424,9 +432,6 @@ const styles = {
 //   success: { backgroundColor: "#d4edda", color: "#155724" },
 //   error: { backgroundColor: "#f8d7da", color: "#721c24" },
 // };
-
-
-
 
 // import React, { useState, useEffect, useCallback } from "react";
 // import { GoogleMap, useLoadScript, Marker } from "@react-google-maps/api";
