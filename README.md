@@ -77,11 +77,19 @@ Airbnb code style is what we attempted to stay consistent with throughout the en
 ---
 # Screenshots
 
-1. **Home Page**  
-   ![Home Page](example_home_page.png)
+1. **Home Page**
+   
+   ![WhatsApp Image 2024-12-09 at 05 35 07_ed66b580](https://github.com/user-attachments/assets/9a66fe60-f1d2-4fb9-8bee-94cd5217ff1e)
 
-3. **Itinerary View**  
-   ![Itinerary](example_itinerary_view.png)
+2. **Admin Dashboard**
+   
+   ![WhatsApp Image 2024-12-09 at 05 17 27_094d1deb](https://github.com/user-attachments/assets/7c46c7e7-1459-4e1a-9e5d-e6bc6649cd4f)
+   
+3. **Users awaiting approval**
+   
+   ![WhatsApp Image 2024-12-09 at 05 17 37_92edca34](https://github.com/user-attachments/assets/4a408ce6-4d65-4f8a-bb95-115210577878)
+
+
 
 ---
 ---
