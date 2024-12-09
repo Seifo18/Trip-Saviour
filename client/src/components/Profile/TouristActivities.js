@@ -8,7 +8,7 @@ import "swiper/css"; // Core Swiper CSS
 import "swiper/css/navigation"; // Navigation buttons
 import "swiper/css/pagination"; // Pagination dots
 import { Navigation, Pagination } from "swiper/modules";
-import ShareLinkItinerary from "../ShareLinkItinerary"; // Import the ShareLink component
+import ShareLink from "../ShareLink"; // Import the ShareLink component
 import backButtonImage from "../../images/backbutton.png";
 import TouristNavbar from "./TouristNavbar";
 import departure from "../../images/departures.svg";
@@ -30,7 +30,6 @@ const TouristActivites = () => {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [rating, setRating] = useState("");
-  const [user, setUser] = useState(JSON.parse(localStorage.getItem("user")));
   const [showFilters, setShowFilters] = useState(false);
   const [showSort, setShowSort] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -39,6 +38,72 @@ const TouristActivites = () => {
   const [isPriceChecked, setIsPriceChecked] = useState(false);
   const [isRatingChecked, setIsRatingChecked] = useState(false);
 
+  const [modalShow, setModalShow] = useState(false);
+  const [modalType, setModalType] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("");
+  const [bookingActivity, setBookingActivity] = useState({ price: 1 });
+  const [promoCode, setPromoCode] = useState("");
+  const [discount, setDiscount] = useState(0);
+  const user = JSON.parse(localStorage.getItem("user"));
+  const username = user ? user.username : null;
+  const [totalPrice, setTotalPrice] = useState(
+    bookingActivity.price * (1 - discount / 100) + 5
+  );
+  // const handleBookWithWallet = () => {
+  //   // Add address logic
+  // };
+  const handlePaymentMethodChange = (e) => {
+    setPaymentMethod(e.target.value);
+  };
+
+  const handlePlaceOrder = () => {
+    if (paymentMethod === "card") {
+      handleBookWithCard();
+    } else {
+      handlebookingActivity();
+    }
+  };
+
+  const handleOpenModal = (activity) => {
+    console.log(activity);
+    setBookingActivity(activity);
+    setTotalPrice(activity.price * (1 - discount / 100) + 5);
+    setModalShow(true);
+  };
+  const handlePromoCode = async (promoCode) => {
+    try {
+      const response = await axios.post(
+        "http://localhost:3002/validatePromoCode",
+        {
+          promoCode,
+          username,
+        }
+      );
+      console.log(response);
+      if (response.status !== 200) {
+        alert("invalid Promo Code");
+        return;
+      }
+      setDiscount(response.data.discount);
+      setTotalPrice(
+        bookingActivity.price * (1 - response.data.discount / 100) + 5
+      );
+      alert("PromoCode Discount Added!");
+    } catch (error) {
+      console.error("Error adding promoCode:", error.message);
+      alert("Invalid Promo Code");
+    }
+  };
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault(); // Prevent the default form submission
+      handlePromoCode(promoCode);
+    }
+  };
+  const closeModal = () => {
+    setBookingActivity({});
+    setModalShow(false);
+  };
   const handleSliderChange = (values) => {
     setStartPrice(values[0]);
     setEndPrice(values[1]);
@@ -88,7 +153,7 @@ const TouristActivites = () => {
 
       // Extract unique categories
       const uniqueCategories = [
-        ...new Set(filteredActivities.map((activity) => activity.category)),
+        ...new Set(activities.map((activity) => activity.category)),
       ];
       setCategories(uniqueCategories);
       setError("");
@@ -191,8 +256,8 @@ const TouristActivites = () => {
   //     console.error("Error fetching data:", error);
   //   }
   // };
-  // Function to handle booking
-  const handleBooking = async (activityName) => {
+  // Function to handle bookingActivity
+  const handlebookingActivity = async () => {
     const user = JSON.parse(localStorage.getItem("user"));
     const username = user ? user.username : null;
 
@@ -205,15 +270,16 @@ const TouristActivites = () => {
       const response = await axios.post(
         "http://localhost:3002/activities/book-activity",
         {
-          name: activityName,
+          name: bookingActivity.name,
           username,
+          totalPrice: bookingActivity.price * (1 - discount / 100) + 5,
         }
       );
 
       alert(response.data.message);
       setActivities((prevActivities) =>
         prevActivities.map((activity) =>
-          activity.name === activityName
+          activity.name === bookingActivity.name
             ? {
                 ...activity,
                 bookedBy: [...(activity.bookedBy || []), username],
@@ -222,11 +288,11 @@ const TouristActivites = () => {
         )
       );
     } catch (error) {
-      console.error("Error booking activity:", error.message);
+      console.error("Error bookingActivity activity:", error.message);
       alert("Failed to book activity. Please try again.");
     }
   };
-  const handleBookWithCard = async (activity) => {
+  const handleBookWithCard = async () => {
     const user = JSON.parse(localStorage.getItem("user"));
     const username = user ? user.username : null;
     if (!username) {
@@ -234,7 +300,7 @@ const TouristActivites = () => {
       return;
     }
     try {
-      const toBePayedFor = activity;
+      const toBePayedFor = bookingActivity;
       const category = "activity";
       const currency = "USD";
       const stripe = await loadStripe(
@@ -322,7 +388,7 @@ const TouristActivites = () => {
   };
 
   //const user = JSON.parse(localStorage.getItem("user"));
-  const username = user ? user.username : null;
+  //const username = user ? user.username : null;
   //const isBookedByUser = activity.bookedBy?.includes(username);
 
   return (
@@ -676,7 +742,7 @@ const TouristActivites = () => {
                         backgroundImage: `url(${activity.pictures[0]})`,
                       }}
                     >
-                      <div className="itinerary-title d-flex justify-content-between align-items-end w-100">
+                      <div className="-title d-flex justify-content-between align-items-end w-100">
                         <div className="d-flex flex-column justify-content-start px-2 pb-2">
                           <h4
                             className="mb-1" /* Ensures consistent spacing below the title */
@@ -722,10 +788,7 @@ const TouristActivites = () => {
                           </a>
                         </div>
                         <div className="me-3 mt-2 mb-2">
-                          <ShareLinkItinerary
-                            type="activity"
-                            id={activity._id}
-                          />
+                          <ShareLink type="activity" id={activity._id} />
                         </div>
                       </div>
                     </div>
@@ -743,7 +806,7 @@ const TouristActivites = () => {
                         {/* <ul
                         style={{ padding: "0", margin: "0", listStyle: "none" }}
                       >
-                        {itinerary.activity.map((act, index) => (
+                        {.activity.map((act, index) => (
                           <li key={index}>
                             <span
                               className="rounded-pill text-center px-2 mb-1"
@@ -796,7 +859,7 @@ const TouristActivites = () => {
                         Locations
                       </span>
                       <p className="mb-0 ms-2">
-                        {itinerary.locationToBeVisited.join(", ")}
+                        {.locationToBeVisited.join(", ")}
                       </p>
                     </div> */}
                       <div
@@ -879,11 +942,11 @@ const TouristActivites = () => {
                       <div className="d-flex flex-column text-start w-50">
                         <button
                           className="btn btn-lg btn-more px-4 mt-2 flex-grow-1 me-2 mb-1"
-                          onClick={() => handleBooking(activity)}
+                          onClick={() => handleOpenModal(activity)}
                         >
                           Book
                         </button>
-                        {/* <ShareLink type="itinerary" id={itinerary._id} /> */}
+                        {/* <ShareLink type="" id={._id} /> */}
                       </div>
                       {/* Price */}
                       <div
@@ -900,6 +963,160 @@ const TouristActivites = () => {
               ))}
           </div>
         </div>
+        {modalShow && (
+          <div
+            className="modal fade show d-flex align-items-center justify-content-center"
+            tabIndex="-1"
+            style={{
+              display: "block",
+              backgroundColor: "rgba(0, 0, 0, 0.5)",
+              zIndex: 1050,
+            }}
+          >
+            <div
+              className="modal-dialog modal-dialog-centered"
+              style={{
+                maxWidth: "800px",
+                width: "90%",
+                margin: "0 auto",
+              }}
+            >
+              <div
+                className="modal-content"
+                style={{
+                  maxHeight: "90vh",
+                  overflowY: "auto",
+                  display: "flex",
+                  flexDirection: "column",
+                }}
+              >
+                <div className="modal-header">
+                  <h5 className="modal-title">Checkout My Order</h5>
+                  <button
+                    type="button"
+                    className="btn-close"
+                    onClick={() => closeModal()}
+                    aria-label="Close"
+                  ></button>
+                </div>
+                <div className="modal-body">
+                  {/* Payment Options */}
+                  <div
+                    className="payment-method-section"
+                    style={{ marginTop: "20px", width: "100%" }}
+                  >
+                    <div
+                      className="container"
+                      style={{ width: "100%", padding: "0" }}
+                    >
+                      <div
+                        className="payment-method-options"
+                        style={{ width: "100%" }}
+                      >
+                        <div
+                          className="payment-option-container"
+                          style={{ width: "100%" }}
+                        >
+                          <div
+                            className="payment-method-box"
+                            style={{ width: "100%" }}
+                          >
+                            <label
+                              htmlFor="wallet"
+                              className="payment-method-label"
+                            >
+                              Wallet
+                            </label>
+                            <input
+                              type="radio"
+                              name="payment-method"
+                              value="wallet"
+                              checked={paymentMethod === "wallet"}
+                              onChange={handlePaymentMethodChange}
+                              className="payment-radio-button"
+                              style={{ marginLeft: "auto" }}
+                            />
+                          </div>
+                        </div>
+                        <div
+                          className="payment-option-container"
+                          style={{ width: "100%" }}
+                        >
+                          <div
+                            className="payment-method-box"
+                            style={{ width: "100%" }}
+                          >
+                            <label
+                              htmlFor="card"
+                              className="payment-method-label"
+                            >
+                              Credit Card
+                            </label>
+                            <input
+                              type="radio"
+                              name="payment-method"
+                              value="card"
+                              checked={paymentMethod === "card"}
+                              onChange={handlePaymentMethodChange}
+                              className="payment-radio-button"
+                              style={{ marginLeft: "auto" }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Summary Section */}
+                  <div className="summary-container">
+                    <div>
+                      <h5>Summary</h5>
+                    </div>
+                    <hr />
+                    {/* Display only the first  (or your selected item) */}
+                    {activities.length > 0 && (
+                      <div className="row">
+                        <div className="col">{bookingActivity.name}</div>
+                        <div className="col text-right">
+                          &euro;{bookingActivity.price}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Promo Code Field (Leftmost) */}
+                    <div style={{ marginTop: "10px" }}>
+                      <h5>Promo Code</h5>
+                      <input
+                        type="text"
+                        placeholder="Enter your promo code"
+                        className="form-control"
+                        style={{ width: "100%", marginBottom: "10px" }}
+                        onChange={(e) => setPromoCode(e.target.value)}
+                        onKeyDown={handleKeyDown}
+                      />
+                    </div>
+
+                    <div className="row">
+                      <div className="col">TOTAL PRICE</div>
+                      <div className="col text-right">
+                        &euro;
+                        {totalPrice}
+                      </div>
+                    </div>
+
+                    {/* Full Width Button */}
+                    <button
+                      className="btn btn-lg btn-buy px-4 mt-2 me-2 flex-grow-1 mb-1 w-100"
+                      onClick={handlePlaceOrder}
+                    >
+                      Place Order
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </>
   );

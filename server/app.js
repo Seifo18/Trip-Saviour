@@ -208,6 +208,7 @@ app.get(
 );
 
 // ================== Ahmed Routes =========================//
+const PromoCode = require("./models/PromoCode.js");
 app.get("/filterHistoricalPlaces", async (req, res) => {
   //bta3t reem tourist/guest
   const { sortBy, budget, date, language, tags } = req.query;
@@ -3451,7 +3452,7 @@ app.get("/itineraries/booked", async (req, res) => {
 });
 
 app.post("/activities/book-activity", async (req, res) => {
-  const { name, username } = req.body;
+  const { name, username, totalPrice } = req.body;
 
   try {
     // Find the activity by name and ensure it's open for booking
@@ -3475,12 +3476,12 @@ app.post("/activities/book-activity", async (req, res) => {
     }
 
     // Check if the tourist has enough wallet balance
-    if (tourist.wallet < activity.price) {
+    if (tourist.wallet < totalPrice) {
       return res.status(400).json({ message: "Insufficient wallet balance." });
     }
 
     // Deduct the price from the tourist's wallet
-    tourist.wallet -= activity.price;
+    tourist.wallet -= totalPrice;
 
     // Calculate loyalty points based on the level
     let pointsMultiplier;
@@ -3497,7 +3498,7 @@ app.post("/activities/book-activity", async (req, res) => {
       default:
         pointsMultiplier = 1.0; // Default to level 2 rate if level is out of range
     }
-    const loyaltyPoints = activity.price * pointsMultiplier;
+    const loyaltyPoints = totalPrice * pointsMultiplier;
     tourist.loyaltyPoints += loyaltyPoints;
 
     // Update the level based on the new loyalty points total
@@ -4822,6 +4823,66 @@ app.post("/addTransportWithCard", async (req, res) => {
     return res.status(500).json({ message: "Server error. Please try again." });
   }
 });
+app.post("/validatePromoCode", async (req, res) => {
+  try {
+    console.log(req.body);
+    const { promoCode, username } = req.body;
+
+    // Ensure both promoCode and username are provided
+    if (!promoCode || !username) {
+      return res
+        .status(400)
+        .json({ message: "Promo code and username are required." });
+    }
+
+    // Find the tourist by username
+    const tourist = await TouristModel.findOne({ username });
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found." });
+    }
+
+    // Find the promo code
+    const promo = await PromoCode.findOne({ code: promoCode });
+    if (!promo) {
+      return res.status(404).json({ message: "Promo code not found." });
+    }
+
+    // Check if promo code is active
+    if (!promo.isActive) {
+      return res.status(400).json({ message: "Promo code is inactive." });
+    }
+
+    // Check if promo code has expired
+    if (new Date() > promo.expiryDate) {
+      return res.status(400).json({ message: "Promo code has expired." });
+    }
+
+    // Check if timesUsed exceeds usageLimit
+    if (promo.timesUsed >= promo.usageLimit) {
+      return res
+        .status(400)
+        .json({ message: "Promo code usage limit reached." });
+    }
+
+    // Check if the promo code is tied to the tourist (only if touristId exists)
+    if (
+      promo.touristId &&
+      promo.touristId.toString() !== tourist._id.toString()
+    ) {
+      return res
+        .status(400)
+        .json({ message: "Promo code is not valid for this user." });
+    }
+
+    // All checks passed, return the discount
+    console.log(promo.discount);
+    console.log("mho da5l validate aho");
+    return res.status(200).json({ discount: promo.discount });
+  } catch (error) {
+    console.error("Error validating promo code:", error);
+    return res.status(500).json({ message: "Internal server error." });
+  }
+});
 app.post("/reset-password", async (req, res) => {
   try {
     const { email, newPassword } = req.body;
@@ -5740,7 +5801,7 @@ app.post("/create-checkout-session", async (req, res) => {
           price_data: {
             currency: currency, //7ot el currency el s7
             product_data: { name: products.name, images: [products.image] },
-            unit_amount: Math.round(products.convertedPrice * 100),
+            unit_amount: Math.round(products.price * 100),
           },
           quantity: 1,
         },
