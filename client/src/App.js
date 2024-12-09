@@ -181,6 +181,7 @@ import AdminSellerProductDetails from './components/AdminSellerproductsdetails';
 import StepByStep from './components/tourist-guest/StepByStep.js' ;
 import SelectPreferences from './components/TouristPrefrences' ;
 
+
 const Navigation = () => {
   const location = useLocation();
 
@@ -530,6 +531,8 @@ const App = () => {
           path="/tourist-prefrences"
           element={<SelectPreferences />}
         />
+
+
 
 
 

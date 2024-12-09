@@ -93,6 +93,167 @@ app.put(
 );
 app.use("/products", express.static(path.join(__dirname, "products")));
 
+const HistStorage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    const dir = "historicalPlaces/";
+    fs.mkdir(dir, { recursive: true }, (err) => {
+      if (err) {
+        return cb(err);
+      }
+      cb(null, dir);
+    });
+  },
+  filename: (req, file, cb) => {
+    cb(null, Date.now() + path.extname(file.originalname));
+  },
+});
+
+const uploadHistImage = multer({ storage: HistStorage });
+
+// Route to upload an image for a specific product
+app.put(
+  "/uploadHistImage/:id",
+  uploadHistImage.single("image"),
+  async (req, res) => {
+    try {
+      const HistId = req.params.id;
+      const imagePath = req.file ? req.file.path : null;
+
+      if (imagePath) {
+        await HistoricalPlaceModel.findByIdAndUpdate(HistId, { pictures: imagePath });
+        res.json({ message: "Image uploaded successfully", imagePath });
+      } else {
+        res.status(400).json({ message: "Image upload failed" });
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Error uploading image", error });
+    }
+  }
+);
+
+app.post(
+  "/createHistoricalPlaces", 
+  uploadHistImage.single("image"), // Handle image upload
+  async (req, res) => {
+    try {
+      const imagePath = req.file ? req.file.path : null;
+
+      if (!imagePath) {
+        return res.status(400).json({ message: "Image upload failed" });
+      }
+
+      // Create a new historical place using the request body and add the image path
+      const newHistoricalPlace = new HistoricalPlaceModel({
+        ...req.body, // Spread the other fields from the request body (e.g., name, description, etc.)
+        pictures: imagePath, // Add the image path to the pictures field
+      });
+
+      // Save the new historical place
+      const savedPlace = await newHistoricalPlace.save();
+
+      // Respond with the saved historical place
+      res.status(200).json({ message: "New historical place created with image", savedPlace });
+    } catch (error) {
+      console.error("Error creating historical place:", error);
+      res.status(500).json({ message: "Error creating historical place", error });
+    }
+  }
+);
+
+app.use("/historicalPlaces", express.static(path.join(__dirname, "historicalPlaces")));
+
+
+const ActStorage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    const dir = "activities/";
+    fs.mkdir(dir, { recursive: true }, (err) => {
+      if (err) {
+        return cb(err);
+      }
+      cb(null, dir);
+    });
+  },
+  filename: (req, file, cb) => {
+    cb(null, Date.now() + path.extname(file.originalname));
+  },
+});
+
+const uploadActImage = multer({ storage: ActStorage });
+
+// Route to upload an image for a specific product
+app.put("/wael/activities/:name", uploadHistImage.single("image"), async (req, res) => {
+  try {
+    // Prepare update object
+    const updateData = { ...req.body };
+
+    // Handle image upload if a file is present
+    if (req.file) {
+      updateData.pictures = req.file.path;
+    }
+
+    // Find and update the activity
+    const updatedActivity = await ActivityModel.findOneAndUpdate(
+      { name: req.params.name },
+      updateData,
+      { new: true }
+    );
+
+    // Check if activity was found and updated
+    if (!updatedActivity) {
+      return res.status(404).json({ message: "Activity not found" });
+    }
+
+    // Respond with success message and updated activity
+    res.json({
+      message: "Activity updated successfully",
+      activity: updatedActivity,
+      ...(req.file && { imagePath: req.file.path })
+    });
+
+  } catch (error) {
+    console.error("Error updating activity:", error);
+    res.status(500).json({ 
+      message: "Error updating activity", 
+      error: error.message 
+    });
+  }
+});
+
+app.post("/wael/activities", uploadActImage.single("image"), async (req, res) => {   
+  try {
+    // Check if image upload is required and handled
+    const imagePath = req.file ? req.file.path : null;
+    
+    // If image is required but not uploaded, return an error
+    if (!imagePath) {
+      return res.status(400).json({ message: "Image upload failed" });
+    }
+
+    // Create a new activity with all body fields and the image path
+    const newActivity = new ActivityModel({ 
+      ...req.body,
+      pictures: imagePath 
+    });
+
+    // Save the new activity
+    const savedActivity = await newActivity.save();
+
+    // Respond with success message and saved activity
+    res.status(201).json({
+      message: "Activity created successfully",
+      activity: savedActivity,
+    });
+  } catch (error) {
+    console.error("Error creating activity:", error);
+    res.status(500).json({ 
+      message: "Error creating activity",
+      error: error.message 
+    });
+  }
+});
+
+app.use("/activities", express.static(path.join(__dirname, "activities")));
+
 // MongoDB Connection
 mongoose
   .connect(
@@ -310,7 +471,7 @@ app.get("/wael/activities/:name", async (req, res) => {
 });
 
 // PUT route to update an activity by name
-app.put("/wael/activities/:name", async (req, res) => {
+app.put("/wael/activitiess/:name", async (req, res) => {
   try {
     const updatedActivity = await ActivityModel.findOneAndUpdate(
       { name: req.params.name },
@@ -5292,7 +5453,7 @@ app.get("/tour-guide-report/:username", async (req, res) => {
   }
 });
 
-const promoCodeController = require("./controllers/promoCodeController");
+
 app.use("/api", otpRoutes);
 
 

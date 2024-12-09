@@ -284,7 +284,14 @@ const CreatedHistoricalPlacesView = () => {
             {filteredPlaces.map((place) => (
               <div key={place._id} className="col-lg-4 col-md-6 col-sm-12 mb-4 text-start d-flex">
                 <div className="card rounded-3 p-2 mt-lg-0 mt-4 flex-grow-1">
-                  <div className="activity-img mb-2 d-flex align-items-end" style={{ backgroundImage: `url(${place.pictures[0]})` }}>
+                <div
+                  className="activity-img mb-2 d-flex align-items-end"
+                   style={{
+                  backgroundImage: place.pictures[0]
+                  ? `url(http://localhost:3002/${place.pictures[0].replace(/\\/g, "/")})`
+                    : "none", // Fallback if there's no image path
+                   }}
+                  >
                     <div className="itinerary-title d-flex justify-content-between align-items-end w-100">
                       <div className="d-flex flex-column justify-content-start px-2 pb-2">
                         <h4 className="mb-1" style={{ color: "white", opacity: "0.9", textAlign: "left" }}>

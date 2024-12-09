@@ -14,10 +14,18 @@ const AdvertiserFinalProfile = () => {
   const [loading, setLoading] = useState(true);
   const [profileData, setProfileData] = useState(null);
   const [editMode, setEditMode] = useState(false);
-  const [editedData, setEditedData] = useState({});
+  const [editedData, setEditedData] = useState({
+    username: '',
+    hotline: '',
+    website: '',
+    email: '' ,
+    companyName : ''
+  });
   const [showImageModal, setShowImageModal] = useState(false);
   const [showCreateProfileForm, setShowCreateProfileForm] = useState(false);
   const [error, setError] = useState(""); // For error handling
+  const [editMode2, setEditMode2] = useState(false);
+  const [showTable, setShowTable] = useState(false);
   
 
   useEffect(() => {
@@ -101,7 +109,8 @@ const AdvertiserFinalProfile = () => {
   };
 
   const handleAddInfo = () => {
-    setShowCreateProfileForm(!showCreateProfileForm); // Toggle the profile creation form
+    setEditMode2(true); // Make sure edit mode for profile is off
+    setShowCreateProfileForm(true); // Open the profile creation form
   };
 
 
@@ -130,6 +139,14 @@ const AdvertiserFinalProfile = () => {
       console.error(err);
     }
   };
+
+  const handleInputChange = (event) => {
+    const { name, value } = event.target;
+    setEditedData((prevData) => ({
+      ...prevData,
+      [name]: value, // Dynamically update the field based on the name
+    }));
+  };
   
   const handleCreateProfileSave = async (newProfileData) => {
     try {
@@ -151,182 +168,260 @@ const AdvertiserFinalProfile = () => {
 
   return (
     <div>
-    <AdvertiserNavbar />
-    <div className="container mt-4 mb-4 p-3 d-flex justify-content-center">
-      
-      <div className="card p-4">
-        <div className="image d-flex flex-column justify-content-center align-items-center">
-          <button className="btn btn-secondary">
-          <img
-  src={profileImage}
-  alt="Profile"
-  height="100"
-  width="100"
-  onClick={() => setShowImageModal(true)}
-  style={{ borderRadius: "50%" }} // Make image circular
-/>
+<AdvertiserNavbar />
+      {!showTable && (
+        <div className="container mt-4 mb-4 p-3 d-flex justify-content-center">
 
-          </button>
-             {/* Upload Icon next to profile image */}
-<div className="upload-icon" style={{ position: 'relative', marginTop: '-25px' ,marginLeft:'100px'}}>
-  <label htmlFor="file-upload" style={{ cursor: 'pointer' }}>
-    <BsPersonSquare size={18} color="#5ddec2" /> {/* Updated icon */}
-  </label>
-  <input
-    type="file"
-    id="file-upload"
-    style={{ display: 'none' }}
-    accept="image/*"
-    onChange={handleImageUpload}
-  />
-</div>
+          <div className="card p-4">
+            <div className="image d-flex flex-column justify-content-center align-items-center">
+              <button className="btn btn-secondary">
+                <img
+                  src={profileImage}
+                  alt="Profile"
+                  height="100"
+                  width="100"
+                  onClick={() => setShowImageModal(true)}
+                  style={{ borderRadius: "50%" }} // Make image circular
+                />
+
+              </button>
+              {/* Upload Icon next to profile image */}
+              <div className="upload-icon" style={{ position: 'relative', marginTop: '-25px', marginLeft: '100px' }}>
+                <label htmlFor="file-upload" style={{ cursor: 'pointer' }}>
+                  <BsPersonSquare size={18} color="#5ddec2" /> {/* Updated icon */}
+                </label>
+                <input
+                  type="file"
+                  id="file-upload"
+                  style={{ display: 'none' }}
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                />
+
+              </div>
 
 
 
-          <span className="idd">{profileData?.username}</span>
-          <div className="d-flex flex-row justify-content-center align-items-center gap-2">
-            <span className="idd1">{profileData?.email}</span>
+              <span className="idd">{profileData?.username}</span>
+              <div className="d-flex flex-row justify-content-center align-items-center gap-2">
+                <span className="idd1">{profileData?.email}</span>
+              </div>
+
+              <div className="d-flex mt-1 ">
+                {/* Removed the Edit Profile button */}
+                <button className="btn1 btn-dark" onClick={handleAddInfo}>
+                  Edit Profile
+                </button>
+              </div>
+              <div className="text mt-3">
+                <span>
+                  {editMode ? (
+                    <textarea
+                      style={{
+                        width: "100%",
+                        padding: "10px",
+                        margin: "10px 0",
+                        borderRadius: "5px",
+                        border: "1px solid #ccc",
+                        alignItems: "left",
+                      }}
+                      name="hotline"
+                      value={editedData.hotline || ""} // Default to empty string if no description
+                     
+                      placeholder="hotline"
+                    />
+                  ) : (
+                    <>Hotline : {profileData?.hotline}</> // Display updated name
+                  )}
+                </span>
+              </div>
+
+              <div className="text mt-3">
+                <span>
+                  {editMode ? (
+                    <textarea
+                      style={{
+                        width: "100%",
+                        padding: "10px",
+                        margin: "10px 0",
+                        borderRadius: "5px",
+                        border: "1px solid #ccc",
+                        alignItems: "left",
+                      }}
+                      name="companyProfile"
+                      value={editedData.companyProfile || ""} // Default to empty string if no description
+                      
+                      placeholder="companyProfile"
+                    />
+                  ) : (
+                    <>Company Profile : {profileData?.companyProfile}</> // Display updated description
+                  )}
+                </span>
+                
+              </div>
+
+              {/* Footer with social media icons */}
+              <div className="social-media-icons">
+                <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer">
+                  <FaFacebook size={24} style={{ marginRight: "10px" }} />
+                </a>
+                <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer">
+                  <FaInstagram size={24} />
+                </a>
+              </div>
+            </div>
+
           </div>
 
-          <div className="d-flex mt-1 ">
-            <button className="btn1 btn-dark" onClick={handleEditToggle}>
-              {editMode ? "Save" : "Edit Profile"}
-            </button>
-            <button className="btn1 btn-dark ms-2" onClick={handleAddInfo}>
-              Add Info
-            </button>
-          </div>
-          <div className="text mt-3">
-  <span>
-    {editMode ? (
-      <textarea
-        style={{
-          width: "100%",
-          padding: "10px",
-          margin: "10px 0",
-          borderRadius: "5px",
-          border: "1px solid #ccc",
-          alignItems: "left",
-        }}
-        name="username"
-        value={editedData.username} // Default to empty string if no description
-        onChange={handleEditChange}
-        placeholder="Name"
-      />
-    ) : (
-      <>{profileData?.name}</> // Display updated name
-    )}
-  </span>
-</div>
 
-<div className="text mt-3">
-  <span>
-    {editMode ? (
-      <textarea
-        style={{
-          width: "100%",
-          padding: "10px",
-          margin: "10px 0",
-          borderRadius: "5px",
-          border: "1px solid #ccc",
-          alignItems: "left",
-        }}
-        name="email"
-        value={editedData.email} // Default to empty string if no description
-        onChange={handleEditChange}
-        placeholder="E-Mail"
-      />
-    ) : (
-      <>{profileData?.email}</> // Display updated description
-    )}
-  </span>
-</div>
+          {/* Create Profile Form */}
+          {editMode2 ? (
+            <div className="card p-4 ms-3" style={{ width: "500px" }}>
+              <h2>Create Profile</h2>
+              {error && <div className="alert alert-danger">{error}</div>}
+              <form>
 
-           {/* Footer with social media icons */}
-        <div className="social-media-icons">
-          <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer">
-            <FaFacebook size={24} style={{ marginRight: "10px" }} />
-          </a>
-          <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer">
-            <FaInstagram size={24} />
-          </a>
-        </div>
-        </div>
-        
-      </div>
+                {/* Email Field */}
+                <div className="mb-3">
+                  <label htmlFor="email" className="form-label custom-label" style={{ color: "#5ddec2" }}>Email</label>
+                  <input
+                    type="email"
+                    className="form-control custom-input"
+                    id="email"
+                    name="email"
+                    value={editedData.email || ""}
+                    onChange={handleInputChange}
+                    required
+                    readOnly={!editMode2}  // Set readOnly based on editMode2
+                  />
+                </div>
+                {/* Name Field */}
+                <div className="mb-2">
+                  <label htmlFor="name" className="form-label custom-label" style={{ color: "#5ddec2" }}>Company name</label>
+                  <input
+                    type="text"
+                    className="form-control custom-input"
+                    id="companyName"
+                    name="companyName"
+                    value={editedData.companyName || ""}
+                    onChange={handleInputChange}
+                    required
+                    readOnly={!editMode2}  // Set readOnly based on editMode2
+                  />
+                </div>
 
+                {/* Description Field */}
+                <div className="mb-3">
+                      
+                  <label htmlFor="mobileNumber" className="form-label custom-label" style={{ color: "#5ddec2" }}>Website</label>
+                  <input
+                    type="text"
+                    className="form-control custom-input"
+                    id="website"
+                    name="website"
+                    value={editedData.website || ""}
+                    onChange={handleInputChange}
+                    required
+                    readOnly={!editMode2}  // Set readOnly based on editMode2
+                  />
+                </div>
 
-      {/* Create Profile Form */}
-{showCreateProfileForm && (
-  <div className="card p-4 ms-3" style={{ width: "500px" }}>
-    <h2>Add Info</h2>
-    {error && <div className="alert alert-danger">{error}</div>}
-    <form>
-      <div className="mb-2">
-        <label htmlFor="name" className="form-label custom-label">Company Name</label>
-        <input
-          type="text"
-          className="form-control custom-input"
-          id="companyName"
-          name="companyName"
-          value={editedData.companyName || ""}
-          onChange={handleInfoChange}
-          required
-        />
-      </div>
+                <div className="mb-3">
+                  <label htmlFor="nationality" className="form-label custom-label" style={{ color: "#5ddec2" }}>Hotline</label>
+                  <input
+                    type="text"
+                    className="form-control custom-input"
+                    id="hotline"
+                    name="hotline"
+                    value={editedData.hotline || ""}
+                    onChange={handleInputChange}
+                    required
+                    readOnly={!editMode2}  // Set readOnly based on editMode2
+                  />
+                </div>
 
-      <div className="mb-3">
-        <label htmlFor="hotline" className="form-label custom-label">Hotline</label>
-        <input
-          type="text"
-          className="form-control custom-input"
-          id="hotline"
-          name="hotline"
-          value={editedData.hotline || ""}
-          onChange={handleInfoChange}
-          required
-        />
-      </div>
-
-      <div className="mb-4">
-        <label htmlFor="website" className="form-label custom-label">Website</label>
-        <input
-          type="text"
-          className="form-control custom-input"
-          id="website"
-          name="website"
-          value={editedData.website || ""}
-          onChange={handleInfoChange}
-          required
-        />
-      </div>
-
-      <div className="mb-5">
-        <label htmlFor="Company Profile" className="form-label custom-label">Company Profile</label>
-        <input
-          type="text"
-          className="form-control custom-input"
-          id="companyProfile"
-          name="companyProfile"
-          value={editedData.companyProfile || ""}
-          onChange={handleInfoChange}
-          required
-        />
-      </div>
-      <div className="d-flex justify-content-between">
-      <button type="button" className="btn1" onClick={() => handleSave(editedData)}>
-        Save Profile
-      </button>
-      
-      </div>
-    </form>
-  </div>
-  
-)}
+                <div className="mb-3">
+                  <label htmlFor="companyProfile" className="form-label custom-label" style={{ color: "#5ddec2" }}>Company Profile</label>
+                  <input
+                    type="text"
+                    className="form-control custom-input"
+                    id="companyProfile"
+                    name="companyProfile"
+                    value={editedData.companyProfile || ""}
+                    onChange={handleInputChange}
+                    required
+                    readOnly={!editMode2}  // Set readOnly based on editMode2
+                  />
+                </div>
 
 
-      <style>
-        {`
+
+                {/* Save Profile Button */}
+                <div style={{ display: 'flex', justifyContent: 'center' }}>
+                  <button
+                    type="button"
+                    className="btn1"
+                    onClick={() => handleCreateProfileSave(editedData)}
+                    disabled={!editMode2}
+                  >
+                    Save Profile
+                  </button>
+                </div>
+              </form>
+            </div>
+          ) : (
+            <div className="card p-4 ms-3" style={{ width: "500px" }}>
+              <h2 className="mb-4">Profile</h2>
+
+
+
+              {/* Email Field (Read-Only) */}
+              <div className="mb-3">
+                <label htmlFor="email" className="form-label custom-label " style={{ color: "#5ddec2" }}>Email</label>
+                <p>
+                  {editedData.email || ""}
+                </p>
+
+              </div>
+              {/* Name Field (Read-Only) */}
+              <div className="mb-2">
+                <label htmlFor="companyName" className="form-label custom-label" style={{ color: "#5ddec2" }}>Company Name </label>
+                <p>
+                  {editedData.companyName || ""}
+                </p>
+              </div>
+
+              {/* Description Field (Read-Only) */}
+              <div className="mb-3">
+                <label htmlFor="website" className="form-label custom-label" style={{ color: "#5ddec2" }}>website</label>
+                <p >
+                    {editedData.website || ""}
+                </p>
+              </div>
+
+              <div className="mb-3">
+                <label htmlFor="hotline" className="form-label custom-label" style={{ color: "#5ddec2" }}>hotline</label>
+                <p >
+                    {editedData.hotline || ""}
+                </p>
+              </div>
+
+              <div className="mb-3">
+                <label htmlFor="companyProfile" className="form-label custom-label" style={{ color: "#5ddec2" }}>Company Profile</label>
+                <p >
+                    {editedData.companyProfile|| ""}
+                </p>
+              </div>
+             
+            </div>
+          )}
+
+
+
+
+
+          <style>
+            {`
           * * {
     margin: 0;
     padding: 0
@@ -341,7 +436,7 @@ const AdvertiserFinalProfile = () => {
           }
 
 body {
-    background-color: #f2f2f2
+    background-color: #ffffff
 }
     .social-media-icons {
   display: flex;  /* Align icons in a row */
@@ -358,7 +453,7 @@ body {
     border: none;
     cursor: pointer;
     transition: all 0.5s;
-    margin-top:30px;
+    margin-top: 70px;
 }
 
 .image img {
@@ -403,9 +498,9 @@ body {
 
 .btn1 {
     height: 40px;
-    width: 150px;
+    width: 200px;
     border: none;
-    background-color: #c2fcef;
+    background-color: #5ddec2;
     color: #000;
     font-size: 15px;
     margin-top:5px;
@@ -447,11 +542,15 @@ hr .new1 {
 }
 
           .btn1:hover {
-            background-color: #fff;
+            
+    background-color: #5ddec2;
+    color: white;
+    box-shadow: #5ddec2 0px 0px 10px;
           }
         `}
-      </style>
-    </div>
+          </style>
+        </div>
+      )}
     </div>
   );
 };
