@@ -408,6 +408,26 @@ GET https://test.api.amadeus.com/v1/reference-data/locations/hotels/by-city?city
 For detailed  documentation, visit [Amadeus API Docs](https://developers.amadeus.com/self-service/category/hotels/api-doc/hotel-booking).
 
 
+### Stripe Payment Integration
+Integrate payments using Stripe.
+
+**Endpoint:**
+```http
+POST http://localhost:3002/create-checkout-session
+```
+#### Parameters:
+<li>publickey (string): The public key from your Stripe account.
+<li>category (string): The payment category.
+<li>toBePayedFor (array): List of products to be paid for.
+<li>currency (string): The currency for the transaction.
+
+#### Response:
+```json
+{
+  sessionId (string): The ID of the created checkout session.
+}
+```
+For detailed  documentation, visit [Stripe API Docs](https://docs.stripe.com/api)
 
 ### Exchange Rate 
 Get real-time currency exchange rates from exchangerate-.com.
