@@ -243,7 +243,171 @@ Airbnb code style is what we attempted to stay consistent  with throughout the e
 
 #  Documentation
 
-The backend s power the Virtual Trip Planner. Here's an example of an endpoint:
+The backend power the Virtual Trip Planner. Here's an example of an endpoint:
+
+### Flight Booking
+Get flight offers from Amadeus API.
+
+**Endpoint:**
+```http
+GET https://test.api.amadeus.com/v2/shopping/flight-offers?originLocationCode=${origin}&destinationLocationCode=${destination}&departureDate=${departureDate}&returnDate=${returnDate}&adults=${adults}&max=${maxResults}```
+```
+#### Parameters:
+<li>origin (string): The IATA code of the origin airport (e.g., "JFK").
+<li>destination (string): The IATA code of the destination airport (e.g., "LAX").
+<li>departureDate (string): The departure date in YYYY-MM-DD format (e.g., "2024-12-15").
+<li>returnDate (string): The return date in YYYY-MM-DD format (e.g., "2024-12-25").
+<li>adults (integer): The number of adult passengers (e.g., 1).
+<li>maxResults (integer): The maximum number of flight offers to return (e.g., 10).
+
+#### Response:
+```json
+{
+  "meta": {
+    ...
+  },
+  "data": [
+    {
+      "type": "flight-offer",
+      "id": "1",
+      "source": "GDS",
+      "instantTicketingRequired": false,
+      "nonHomogeneous": false,
+      "oneWay": false,
+      "lastTicketingDate": "2024-12-12",
+      "numberOfBookableSeats": 9,
+      "itineraries": [
+        {
+          "duration": "PT6H10M",
+          "segments": [
+            {
+              "departure": {
+                "iataCode": "JFK",
+                "terminal": "4",
+                "at": "2024-12-15T07:30:00"
+              },
+              "arrival": {
+                "iataCode": "LAX",
+                "terminal": "7",
+                "at": "2024-12-15T10:40:00"
+              },
+              "carrierCode": "AA",
+              "number": "100",
+              "aircraft": {
+                "code": "321"
+              },
+              "operating": {
+                "carrierCode": "AA"
+              },
+              "duration": "PT6H10M",
+              "id": "1",
+              "numberOfStops": 0,
+              "blacklistedInEU": false
+            }
+          ]
+        }
+      ],
+      "price": {
+        "currency": "USD",
+        "total": "500.00",
+        "base": "450.00",
+        "fees": [
+          {
+            "amount": "50.00",
+            "type": "SUPPLIER"
+          }
+        ],
+        "grandTotal": "500.00"
+      },
+      "pricingOptions": {
+        "fareType": [
+          "PUBLISHED"
+        ],
+        "includedCheckedBagsOnly": true
+      },
+      "validatingAirlineCodes": [
+        "AA"
+      ],
+      "travelerPricings": [
+        {
+          "travelerId": "1",
+          "fareOption": "STANDARD",
+          "travelerType": "ADULT",
+          "price": {
+            "currency": "USD",
+            "total": "500.00",
+            "base": "450.00"
+          },
+          "fareDetailsBySegment": [
+            {
+              "segmentId": "1",
+              "cabin": "ECONOMY",
+              "fareBasis": "Y",
+              "brandedFare": "MAIN",
+              "class": "Y",
+              "includedCheckedBags": {
+                "quantity": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dictionaries": {
+    ...
+  }
+}
+```
+
+For detailed  documentation, visit [ Amadeus API Docs](https://developers.amadeus.com/self-service/category/flights/api-doc/flight-offers-search).
+
+### Hotel Booking
+Find hotels by city from Amadeus API.
+
+**Endpoint:**
+```http
+GET https://test.api.amadeus.com/v1/reference-data/locations/hotels/by-city?cityCode=${cityCode}
+```
+#### Parameters:
+<li>cityCode (string): The IATA code of the city (e.g., "NYC").
+
+#### Response:
+```json
+{
+  "meta": {
+    ...
+  },
+  "data": [
+    {
+      "type": "hotel",
+      "hotelId": "XKPARC12",
+      "chainCode": "RT",
+      "name": "Hotel Ritz",
+      "cityCode": "PAR",
+      "latitude": 48.869926,
+      "longitude": 2.320025,
+      "address": {
+        "lines": [
+          "15 Place Vendôme"
+        ],
+        "postalCode": "75001",
+        "cityName": "Paris",
+        "countryCode": "FR"
+      },
+      "contact": {
+        "phone": "+33123456789",
+        "fax": "+33123456780"
+      },
+      "rating": "5"
+    }
+  ]
+}
+```
+
+For detailed  documentation, visit [Amadeus API Docs](https://developers.amadeus.com/self-service/category/hotels/api-doc/hotel-booking).
+
+
 
 ### Exchange Rate 
 Get real-time currency exchange rates from exchangerate-.com.
@@ -253,7 +417,7 @@ Get real-time currency exchange rates from exchangerate-.com.
 GET https://.exchangerate-.com/v4/latest/{base-currency}
 ```
 #### Parameters:
-base-currency (string): The currency code to convert from (e.g. USD)
+<li>base-currency (string): The currency code to convert from (e.g. USD)
 
 #### Response:
 ```json
