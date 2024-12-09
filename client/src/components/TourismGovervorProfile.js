@@ -4,7 +4,11 @@ import "../styles/HistoricalGuest.css";
 import { Link } from "react-router-dom";
 import DeleteHistoricalPlace from "./tourismGovernor/deleteHistoricalPlace";
 import UpdateHistoricalPlace from "./tourismGovernor/updateHistoricalPlace";
+import logo from "../images/logos.jpg";
+
+
 import { useNavigate } from "react-router-dom";
+
 const CreatedHistoricalPlacesView = () => {
   const navigate = useNavigate();
   const [historicalPlaces, setHistoricalPlaces] = useState([]);
@@ -269,7 +273,7 @@ const CreatedHistoricalPlacesView = () => {
 
   return (
     <div>
-      <nav className="navbar navbar-expand-lg navbar-light bg-light">
+      <nav className="navbar navbar-expand-lg shadow-sm">
         <div className="container-fluid">
           <button
             className="navbar-toggler"
@@ -283,10 +287,28 @@ const CreatedHistoricalPlacesView = () => {
             <span className="navbar-toggler-icon"></span>
           </button>
           <div className="collapse navbar-collapse" id="navbarNav">
+          <a className="navbar-brand fs-3" href="/" style={{ color: "#9095A1" }}>
+        <img 
+    alt="Logo" 
+    src={logo}
+    onClick={() => navigate("/")}
+
+    style={{
+        clipPath: 'inset(10% 10% 10% 10%)',
+        padding: '0',
+        margin: '0',
+        marginBottom: '-10px',
+      width: '60px', // Maintain aspect ratio
+      objectFit: 'contain', // Ensure it fills the navbar height
+      overflow: 'hidden',
+      cursor: 'pointer', // Show hand cursor on hover
+    }} 
+  />
+        </a>
             <ul className="navbar-nav">
               <li className="nav-item">
                 <Link
-                  className="nav-link"
+                  className="nav-link me-2"
                   onClick={() => {
                     setModalShow(true);
                     setModalType("change-password");
@@ -299,9 +321,6 @@ const CreatedHistoricalPlacesView = () => {
                 <Link className="nav-link" to="/create-historicalplace">
                   Create New Historical Place
                 </Link>
-              </li>
-              <li className="nav-item">
-                <Link className="nav-link">Create New Historical Place</Link>
               </li>
             </ul>
           </div>
@@ -341,7 +360,14 @@ const CreatedHistoricalPlacesView = () => {
                 <div className="card rounded-3 p-2 mt-lg-0 mt-4 flex-grow-1">
                   <div
                     className="activity-img mb-2 d-flex align-items-end"
-                    style={{ backgroundImage: `url(${place.pictures[0]})` }}
+                    style={{
+                      backgroundImage: place.pictures[0]
+                        ? `url(http://localhost:3002/${place.pictures[0].replace(
+                            /\\/g,
+                            "/"
+                          )})`
+                        : "none", // Fallback if there's no image path
+                    }}
                   >
                     <div className="itinerary-title d-flex justify-content-between align-items-end w-100">
                       <div className="d-flex flex-column justify-content-start px-2 pb-2">

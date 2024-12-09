@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import logo from "../images/logos.jpg";
+
 const SellerNavigationBar = () => {
   const navigate = useNavigate();
   const [messageType, setMessageType] = useState("");
@@ -206,16 +208,40 @@ const SellerNavigationBar = () => {
           >
             <span className="navbar-toggler-icon"></span>
           </button>
-          <div className="collapse navbar-collapse" id="sellerNavbar">
+          <div
+            className="collapse navbar-collapse align-items-center"
+            id="sellerNavbar"
+          >
             <ul className="navbar-nav me-auto">
               <li className="nav-item">
-                <Link
+                <img
+                  className="me-4"
+                  alt="Logo"
+                  src={logo}
+                  onClick={() => navigate("/")}
+                  style={{
+                    clipPath: "inset(10% 10% 10% 10%)",
+                    padding: "0",
+                    marginBottom: "-15px",
+                    width: "60px", // Maintain aspect ratio
+                    objectFit: "contain", // Ensure it fills the navbar height
+                    overflow: "hidden",
+                    cursor: "pointer", // Show hand cursor on hover
+                  }}
+                />
+              </li>
+
+              <li className="nav-item navbar-list me-2">
+                <a
                   className="nav-link text-secondary"
-                  to="/adminsellerproduct2"
+                  href="#"
+                  onClick={() => {
+                    navigate("/adminsellerproduct2");
+                  }}
                   style={{ fontSize: "16px" }}
                 >
-                  Seller Dashboard
-                </Link>
+                  Products
+                </a>
               </li>
 
               {/* Dropdown for Sales Report and Product Quantity */}
@@ -312,7 +338,7 @@ const SellerNavigationBar = () => {
                 width="25"
                 height="25"
                 fill="#5ddec2"
-                class="bi bi-person-circle"
+                class="bi bi-person-circle ms-2"
                 viewBox="0 0 16 16"
               >
                 <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />

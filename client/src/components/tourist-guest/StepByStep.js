@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
 import './StepByStep.css';
+import { useNavigate } from 'react-router-dom'; 
 
 const StepByStep = () => {
   const [activeStep, setActiveStep] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
+  const navigate = useNavigate();
+
 
   const vacationSteps = [
     {
@@ -75,6 +78,10 @@ const StepByStep = () => {
   ];
 
   const handleNextStep = () => {
+    if (activeStep === vacationSteps.length - 1) {
+      // Navigate to home page when "Finish" is clicked
+      window.history.back();
+    } 
     setActiveStep((prev) => Math.min(prev + 1, vacationSteps.length - 1));
   };
 
@@ -137,7 +144,6 @@ const StepByStep = () => {
               
               <button 
                 onClick={handleNextStep} 
-                disabled={activeStep === vacationSteps.length - 1}
                 className="btn btn-next"
               >
                 {activeStep === vacationSteps.length - 1 ? 'Finish' : 'Next'}

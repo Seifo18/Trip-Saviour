@@ -1,6 +1,11 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import { useNavigate } from "react-router-dom";
+import logo from "../images/logos.jpg";
+import backButtonImage from "../images/backbutton.png";
+
 function Products() {
+  const navigate = useNavigate();
   const [products, setProducts] = useState([]);
   const [newProduct, setNewProduct] = useState({
     Name: '',
@@ -76,6 +81,28 @@ function Products() {
 
   return (
     <div className="container">
+      <button
+              onClick={() => navigate("/adminsellerproduct2")}
+              className=""
+              style={{
+                background: "none",
+                border: "none",
+                cursor: "pointer",
+                position: "absolute",
+                top: "10%",
+                left: "0",
+                padding: 0,
+              }}
+            >
+              <img
+                src={backButtonImage}
+                alt="Back to previous page"
+                style={{
+                  width: "85px",
+                  height: "85px",
+                }}
+              />
+            </button>
       <div className="row">
         <div className="col-lg-8 offset-lg-2 col-md-10 offset-md-1">
           <div className="card shadow-sm mt-5 p-4">

@@ -518,13 +518,7 @@ const TourGuideFinalProfile = () => {
       padding: 0
   }
        /* Resize Navbar Font */
-            .navbar-nav .nav-link {
-              font-size: 14px; /* Change this to adjust font size */
-            }
-  
-            .navbar-brand {
-              font-size: 20px; /* Change this to adjust the brand font size */
-            }
+
   
   body {
       background-color: #f2f2f2
