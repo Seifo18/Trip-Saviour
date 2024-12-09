@@ -85,11 +85,19 @@ Airbnb code style is what we attempted to stay consistent with throughout the en
    
    ![WhatsApp Image 2024-12-09 at 05 17 27_094d1deb](https://github.com/user-attachments/assets/7c46c7e7-1459-4e1a-9e5d-e6bc6649cd4f)
    
-3. **Users awaiting approval**
+3. **Products**
    
-   ![WhatsApp Image 2024-12-09 at 05 17 37_92edca34](https://github.com/user-attachments/assets/4a408ce6-4d65-4f8a-bb95-115210577878)
+![WhatsApp Image 2024-12-09 at 06 03 40_768ecebd](https://github.com/user-attachments/assets/dea4df37-2f24-4584-bbd7-8bf79501a2ac)
 
 
+4. **Tourist Profile**
+      
+![WhatsApp Image 2024-12-09 at 06 01 19_1aff585f](https://github.com/user-attachments/assets/63a3840e-cae7-4c87-a1d2-59f5880735f0)
+
+
+5. **Explore Activities**
+
+![WhatsApp Image 2024-12-09 at 06 02 41_4b2dec01](https://github.com/user-attachments/assets/bd1d647f-8edb-44a3-b973-53d8a0a6f552)
 
 ---
 ---
