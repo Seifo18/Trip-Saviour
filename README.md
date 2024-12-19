@@ -80,12 +80,22 @@ Airbnb code style is what we attempted to stay consistent with throughout the en
 1. **Home Page**
    
    ![WhatsApp Image 2024-12-09 at 05 35 07_ed66b580](https://github.com/user-attachments/assets/9a66fe60-f1d2-4fb9-8bee-94cd5217ff1e)
+   ![image](https://github.com/user-attachments/assets/49f66b77-15d0-4858-93f4-199b52fb94b7)
+   ![image](https://github.com/user-attachments/assets/a6585ad3-614b-40f9-8a3a-732f0ff5f58f)
+   ![image](https://github.com/user-attachments/assets/c830694c-e239-424f-b1cc-a0ec335823b2)
+   ![image](https://github.com/user-attachments/assets/ec3ccd12-2a5f-4888-a499-ebe4e0f5c590)
+   ![image](https://github.com/user-attachments/assets/fa3fa0eb-949e-4b8c-88ca-e5b824327b87)
 
-2. **Admin Dashboard**
+
+
+
+
+
+3. **Admin Dashboard**
    
    ![WhatsApp Image 2024-12-09 at 05 17 27_094d1deb](https://github.com/user-attachments/assets/7c46c7e7-1459-4e1a-9e5d-e6bc6649cd4f)
    
-3. **Products**
+4. **Products**
    
 ![WhatsApp Image 2024-12-09 at 06 03 40_768ecebd](https://github.com/user-attachments/assets/dea4df37-2f24-4584-bbd7-8bf79501a2ac)
 
