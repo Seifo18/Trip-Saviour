@@ -2640,7 +2640,6 @@ To test the backend routes for the following, you can use Postman. Below are som
 }
 
 ] 
-```
 - **Response Body:**
  ```json
  [
