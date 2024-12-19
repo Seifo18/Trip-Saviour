@@ -2633,104 +2633,103 @@ To test the backend routes for the following, you can use Postman. Below are som
 - **Headers:** `Content-Type: application/json`
 - **Request Body**
    ```json
- [
-{
-  "username": "tourismgovernortest",
-  "Password": "tourismgovernortest"
-}
-
-] 
+    [
+      {
+        "username": "tourismgovernortest",
+        "Password": "tourismgovernortest"
+      }
+    ] 
 - **Response Body:**
- ```json
- [
-  {
-  "message": "Login successful",
-  "tourismGovernor": {
-    "_id": "674f7b2c0f349fc36ef92975",
-    "username": "tourismgovernortest",
-    "Password": "tourismgovernortest",
-    "createdAt": "2024-12-03T21:42:04.705Z",
-    "updatedAt": "2024-12-03T21:42:04.705Z",
-    "__v": 0
-  }
-}
-
- ]
-```
+  ```json
+      [
+        {
+        "message": "Login successful",
+        "tourismGovernor": {
+          "_id": "674f7b2c0f349fc36ef92975",
+          "username": "tourismgovernortest",
+          "Password": "tourismgovernortest",
+          "createdAt": "2024-12-03T21:42:04.705Z",
+          "updatedAt": "2024-12-03T21:42:04.705Z",
+          "__v": 0
+          }
+        }
+      ]
+  ```
 ### Test Get Profile
 - **Method:** GET
 - **Endpoint:** `/tourist/profile/{username}`
 - **Headers:** `Content-Type: application/json`
 - **Response Body:**
- ```json
- [
-   {
-  "_id": "66ffb0c6d2da3bfec50f585c",
-  "email": "hisham.ahmedy6u718@gmail.com",
-  "username": "Ahmed",
-  "mobileNumber": "1234567892",
-  "nationality": "egyptian",
-  "date_of_birth": "2000-12-16T00:00:00.000Z",
-  "work_status": "teacher",
-  "__v": 231,
-  "attendedActivities": [],
-  "savedItineraries": [],
-  "interestedActivities": []
-}
-
- ]
-```
+  ```json
+  [
+    {
+    "_id": "66ffb0c6d2da3bfec50f585c",
+    "email": "hisham.ahmedy6u718@gmail.com",
+    "username": "Ahmed",
+    "mobileNumber": "1234567892",
+    "nationality": "egyptian",
+    "date_of_birth": "2000-12-16T00:00:00.000Z",
+    "work_status": "teacher",
+    "__v": 231,
+    "attendedActivities": [],
+    "savedItineraries": [],
+    "interestedActivities": []
+    }
+  ]
+  ```
 
 ### Test Create Itinerary
 - **Method:**  POST
 - **Endpoint:** `/itinerary`
 - **Headers:** `Content-Type: application/json`
 - **Request Body:**
+  ```json
   [
-  {
-  "Itinerary_Name": "test",
-  "tourGuideName": "tourAbdo12",
-  "activities": "",
-  "preferences": "budget",
-  "locationToBeVisited": "cairo",
-  "timeline": "",
-  "durationOfActivity": "",
-  "languageOfTour": "english",
-  "price": "500",
-  "date_time": "2024-12-22T21:15:00.000+00:00",
-  "accessibility": "",
-  "pickupLocation": "cairo",
-  "dropoffLocation": "cairo",
-  "booked": true,
-  "rating": "3",
-  "isFlagged": false
-}
+    {
+    "Itinerary_Name": "test",
+    "tourGuideName": "tourAbdo12",
+    "activities": "",
+    "preferences": "budget",
+    "locationToBeVisited": "cairo",
+    "timeline": "",
+    "durationOfActivity": "",
+    "languageOfTour": "english",
+    "price": "500",
+    "date_time": "2024-12-22T21:15:00.000+00:00",
+    "accessibility": "",
+    "pickupLocation": "cairo",
+    "dropoffLocation": "cairo",
+    "booked": true,
+    "rating": "3",
+    "isFlagged": false
+    }
 
   ]
-- **Response Body:**
- ```json
- [
-   {
-  "Itinerary_Name": "test",
-  "tourGuideName": "tourAbdo12",
-  "activities": "",
-  "preferences": "budget",
-  "locationToBeVisited": "cairo",
-  "timeline": "",
-  "durationOfActivity": "",
-  "languageOfTour": "english",
-  "price": "500",
-  "date_time": "2024-12-22T21:15:00.000+00:00",
-  "accessibility": "",
-  "pickupLocation": "cairo",
-  "dropoffLocation": "cairo",
-  "booked": true,
-  "rating": "3",
-  "isFlagged": false
-}
 
- ]
-```
+- **Response Body:**
+  ```json
+  [
+    {
+    "Itinerary_Name": "test",
+    "tourGuideName": "tourAbdo12",
+    "activities": "",
+    "preferences": "budget",
+    "locationToBeVisited": "cairo",
+    "timeline": "",
+    "durationOfActivity": "",
+    "languageOfTour": "english",
+    "price": "500",
+    "date_time": "2024-12-22T21:15:00.000+00:00",
+    "accessibility": "",
+    "pickupLocation": "cairo",
+    "dropoffLocation": "cairo",
+    "booked": true,
+    "rating": "3",
+    "isFlagged": false
+  }
+
+  ]
+  ```
 ### Activate Itinerary
 - **Method:** PUT
 - **Endpoint:** `/itinerary/:id/activate`
