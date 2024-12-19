@@ -212,16 +212,16 @@ Airbnb code style is what we attempted to stay consistent with throughout the en
 ### 1. Send OTP
 
 **Description:** Sends a 4-digit OTP to the user's email.  
-**Endpoint:** `POST /api/send-otp`  
+**Endpoint:** POST /api/send-otp  
 **Request Body:**
-```json
+json
 {
   "email": "user@example.com"
 }
-```
+
 
 **Code Snippet (FrontEnd):**
-``` js
+ js
 const handleVerifyOtp = async () => {
     const enteredOtp = otp.join('');
     try {
@@ -246,9 +246,9 @@ const handleVerifyOtp = async () => {
       setSuccess('');
     }
   };
-```
+
 **BackEnd:**
-``` js
+ js
 / Send OTP endpoint
 router.post('/send-otp', async (req, res) => {
   const { email } = req.body;
@@ -323,24 +323,24 @@ setInterval(() => {
     }
   }
 }, 60 * 1000); // Run every minute
-```
+
 ### 2. File a Complaint
 
 **Description:** Allows tourists to file a complaint by providing a title, body, and date. The complaint is associated with the tourist's username.  
-**Endpoint:** `POST /complaints`  
+**Endpoint:** POST /complaints  
 **Request Body:**
-```json
+json
 {
   "Title": "Complaint Title",
   "Body": "Details about the complaint.",
   "Date": "2024-12-08",
   "TouristUsername": "tourist123"
 }
-```
+
 
 
 **Code Snippet (FrontEnd):**
-``` js
+ js
 const handleSubmit = async (e) => {
   e.preventDefault();
   setIsSubmitting(true);
@@ -364,9 +364,9 @@ const handleSubmit = async (e) => {
   }
 };
 
-```
+
 **BackEnd:**
-``` js
+ js
 app.post('/complaints', async (req, res) => {
   try {
     const { TouristUsername, Title, Body, Date } = req.body; // Destructure from request body
@@ -387,13 +387,13 @@ app.post('/complaints', async (req, res) => {
   }
 });
 
-```
+
 ### 3. Create a Product
 
 **Description:** Allows sellers to create a new product by providing details such as name, description, ratings, reviews, price, and quantity.  
-**Endpoint:** `POST /createProduct`  
+**Endpoint:** POST /createProduct  
 **Request Body:**
-```json
+json
 {
   "Name": "Product Name",
   "Description": "Product Description",
@@ -403,13 +403,13 @@ app.post('/complaints', async (req, res) => {
   "Price": 100,
   "Quantity": 10
 }
-```
+
 
 
 
 
 **Code Snippet (FrontEnd):**
-``` js
+ js
 const handleCreateProduct = async () => {
   try {
     const response = await axios.post(
@@ -438,9 +438,9 @@ const handleCreateProduct = async () => {
 };
 
 
-```
+
 **BackEnd:**
-``` js
+ js
 const createProduct = async (req, res) => {
   try {
     const newProduct = new productModel({ ...req.body });
@@ -451,10 +451,1252 @@ const createProduct = async (req, res) => {
   }
 };
 
-```
 
 
----
+### 4. Add a product to cart 
+
+**Description:** Allows tourists to add a specific product to their cart.  
+**Endpoint:** PUT tourists/addToCart/:id  
+**Request Body:**
+json
+{
+  "productId": "63f9c8a5e4b0c123456789ab",
+  "quantity": 2
+}
+
+
+
+**Code Snippet (FrontEnd):**
+ js
+ const handleAddToCart = async (productId, quantity) => {
+    const userData = localStorage.getItem("user");
+    let touristId;
+    if (userData) {
+      const parsedUserData = JSON.parse(userData);
+      touristId = parsedUserData._id;
+    } else {
+      alert("User not found. Please log in again.");
+      return;
+    }
+
+    try {
+      await axios.put(`http://localhost:3002/tourists/addToCart/${touristId}`, { productId, quantity });
+      alert("Product added to cart successfully!");
+    } catch (err) {
+      console.error("Error adding product to cart:", err);
+      const errorMessage = err.response?.data?.message || 'An unexpected error occurred';
+    alert(errorMessage);
+    }
+  };
+
+
+**BackEnd:**
+ js
+app.put("/tourists/addToCart/:id", async (req, res) => {
+  try {
+    const touristId = req.params.id; // ID of the tourist
+    const productId = req.body.productId; // ID of the product to be added
+    const quantity = req.body.quantity; // Quantity to add
+
+    // Ensure productId is provided
+    if (!productId) {
+      return res.status(400).json({ message: "Product ID is required" });
+    }
+
+    const product = await productModel.findById(productId);
+
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
+    if (quantity > product.Quantity) {
+      return res.status(400).json({ message: "Not enough products in stock" });
+    }
+
+    // Find the tourist by ID
+    const tourist = await TouristModel.findById(touristId);
+
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found" });
+    }
+
+    const cartItemIndex = tourist.cart.findIndex(
+      (item) => item.product._id.toString() === productId // Access the _id field of the product
+    );
+
+    console.log(cartItemIndex);
+
+    if (cartItemIndex > -1) {
+      // If product is already in the cart, update the quantity
+      const currentQuantity = tourist.cart[cartItemIndex].quantity;
+
+      if (currentQuantity + quantity > product.Quantity) {
+        return res
+          .status(400)
+          .json({ message: "Not enough products in stock" });
+      }
+
+      tourist.cart[cartItemIndex].quantity += quantity;
+    } else {
+      // If product is not in the cart, add it
+      tourist.cart.push({ product: productId, quantity });
+    }
+
+    // Save the updated tourist document
+    await tourist.save();
+
+    // Populate cart details for the response
+    const updatedTourist = await TouristModel.findById(touristId).populate(
+      "cart.product"
+    );
+
+    res.status(200).json({
+      message: "Product added to cart successfully",
+      cart: updatedTourist.cart,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+
+
+### 5. Add a product to wishlist
+
+**Description:** Allows tourists to add a product to their wishlist.  
+**Endpoint:** PUT /tourists/addProductToWishlist/:id  
+**Request Body:**
+json
+{
+  "productId": "63f9c8a5e4b0c123456789ab"
+}
+
+
+
+
+
+**Code Snippet (FrontEnd):**
+ js
+const handleAddToWishlist = async (productId) => {
+    const userData = localStorage.getItem("user");
+    let touristId;
+    if (userData) {
+      const parsedUserData = JSON.parse(userData);
+      touristId = parsedUserData._id;
+    } else {
+      alert("User not found. Please log in again.");
+      return;
+    }
+
+    try {
+      await axios.put(`http://localhost:3002/tourists/addProductToWishlist/${touristId}`, { productId });
+      alert("Product added to wishlist successfully!");
+    } catch (err) {
+      console.error("Error adding product to wishlist:", err);
+      const errorMessage = err.response?.data?.message || 'An unexpected error occurred';
+    alert(errorMessage);
+    }
+  };
+
+
+
+**BackEnd:**
+ js
+app.put("/tourists/addProductToWishlist/:id", async (req, res) => {
+  try {
+    const touristId = req.params.id; // ID of the tourist
+    const productId = req.body.productId; // ID of the product to be added
+
+    // Ensure productId is provided
+    if (!productId) {
+      return res.status(400).json({ message: "Product ID is required" });
+    }
+
+    // Find the tourist by ID
+    const tourist = await TouristModel.findById(touristId);
+
+    const wishlistIds = tourist.wishlist.map((item) => String(item));
+
+    console.log(wishlistIds.includes(String(productId)));
+    // Check if product is already in wishlist
+    if (wishlistIds.includes(String(productId))) {
+      return res
+        .status(400)
+        .json({ message: "Product is already in the wishlist" });
+    }
+
+    // Add the product to the wishlist
+    tourist.wishlist.push(productId);
+
+    // Save the updated tourist document
+    await tourist.save();
+
+    // Populate the wishlist to return detailed product information
+    const updatedTourist = await TouristModel.findById(touristId).populate(
+      "wishlist"
+    );
+
+    res.status(200).json({
+      message: "Product added to wishlist successfully",
+      wishlist: updatedTourist.wishlist, // Populated wishlist
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+});
+
+
+
+### 6. Create a Historical place 
+
+**Description:** Allows tourism governers to add a new historical place to the website for tourists to learn more about.  
+**Endpoint:** POST /createHistoricalPlaces  
+**Request Body:**
+json
+{
+  "governorUsername": "johnDoe",
+  "governorId": "64a7c8e1d4e1234567890def",
+  "name": "Great Pyramid of Giza",
+  "description": "The oldest and largest of the three pyramids in Giza.",
+  "location": "Giza, Egypt",
+  "historicalSignificance": "One of the Seven Wonders of the Ancient World.",
+  "entryFeeForeign": 500,
+  "entryFeeNative": 300,
+  "entryFeeStudent": 200,
+  "openingHours": "8:00 AM - 5:00 PM",
+  "category": "Monument",
+  "tags": ["Ancient", "World Heritage"],
+  "type": "Monument"
+}
+
+
+
+
+**Code Snippet (FrontEnd):**
+ js
+ const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSuccessMessage("");
+    setErrorMessage("");
+
+    const {
+      name,
+      description,
+      historicalSignificance,
+      openingHours,
+      category,
+      location,
+    } = historicalPlaceDetails;
+
+    if (!location) {
+      setErrorMessage("Please enter a location.");
+      return;
+    }
+
+    if (
+      !name ||
+      !description ||
+      !historicalSignificance ||
+      !openingHours ||
+      !category
+    ) {
+      setErrorMessage("Please fill in all required fields.");
+      return;
+    }
+
+    if (!selectedImage) {
+      setErrorMessage("Please select an image.");
+      return;
+    }
+
+    const formData = new FormData();
+    // Append all historical place details
+    Object.keys(historicalPlaceDetails).forEach((key) => {
+      if (key === "tags") {
+        // Special handling for tags
+        formData.append(key, JSON.stringify(historicalPlaceDetails[key]));
+      } else {
+        formData.append(key, historicalPlaceDetails[key]);
+      }
+    });
+    // Append the image
+    formData.append("image", selectedImage);
+
+    try {
+      const response = await axios.post(
+        "http://localhost:3002/createHistoricalPlaces",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+
+      if (response.status === 200) {
+        setSuccessMessage("Historical place created successfully!");
+        // Reset form
+        setHistoricalPlaceDetails({
+          governorUsername: username,
+          name: "",
+          description: "",
+          historicalSignificance: "",
+          entryFeeForeign: 250,
+          entryFeeNative: 200,
+          entryFeeStudent: 150,
+          openingHours: "",
+          pictures: "",
+          category: "Museum",
+          tags: [],
+          location: "",
+        });
+        setSelectedImage(null);
+      }
+    } catch (error) {
+      console.error("Error creating historical place:", error);
+      setErrorMessage(
+        error.response?.data?.message ||
+          "Error creating historical place. Please try again."
+      );
+    }
+  };
+
+
+**BackEnd:**
+ js
+app.post(
+  "/createHistoricalPlaces",
+  uploadHistImage.single("image"), // Handle image upload
+  async (req, res) => {
+    try {
+      const imagePath = req.file ? req.file.path : null;
+
+      if (!imagePath) {
+        return res.status(400).json({ message: "Image upload failed" });
+      }
+
+      // Create a new historical place using the request body and add the image path
+      const newHistoricalPlace = new HistoricalPlaceModel({
+        ...req.body, // Spread the other fields from the request body (e.g., name, description, etc.)
+        pictures: imagePath, // Add the image path to the pictures field
+      });
+
+      // Save the new historical place
+      const savedPlace = await newHistoricalPlace.save();
+
+      // Respond with the saved historical place
+      res.status(200).json({
+        message: "New historical place created with image",
+        savedPlace,
+      });
+    } catch (error) {
+      console.error("Error creating historical place:", error);
+      res
+        .status(500)
+        .json({ message: "Error creating historical place", error });
+    }
+  }
+);
+
+
+
+### 7. Rate products
+
+**Description:** Allows tourists rate the product they purchased.  
+**Endpoint:** POST /tourists/rateProduct/:touristId  
+**Request Body:**
+json
+{
+  "productId": "64a7c8e1d4e1234567890abc",
+  "rating": 4
+}
+
+
+
+
+**Code Snippet (FrontEnd):**
+ js
+ const handleRatingSubmit = async (itemId) => {
+        const rating = selectedRatings[itemId];
+        try {
+            await axios.post(`http://localhost:3002/tourists/rateProduct/${id}`, {
+                productId: itemId,
+                rating,
+            });
+            setSubmittedRatings({ ...submittedRatings, [itemId]: true }); // Mark this rating as submitted
+            alert('Rating submitted successfully!');
+        } catch (error) {
+            console.error('Error submitting rating:', error);
+        }
+    };
+
+
+**BackEnd:**
+ js
+app.post("/tourists/rateProduct/:touristId", async (req, res) => {
+  const { productId, rating } = req.body; // Get product ID and rating from the request body
+
+  // Validate input
+  if (typeof rating !== "number" || rating < 1 || rating > 5) {
+    return res.status(400).json({
+      message: "Invalid rating value. Rating must be a number between 1 and 5.",
+    });
+  }
+
+  try {
+    // Find the product and update its ratings
+    const product = await productModel.findById(productId);
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
+    // Push the new rating to the AllRating array
+    product.AllRatings.push(rating);
+
+    // Update the average rating
+    const totalRatings = product.AllRatings.reduce(
+      (acc, curr) => acc + curr,
+      0
+    );
+    product.Ratings = totalRatings / product.AllRatings.length; // Calculate new average
+
+    // Save the updated product
+    await product.save();
+
+    return res.status(200).json(product); // Respond with the updated product
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Server error" });
+  }
+});
+
+ 
+
+### 8. View upcoming activities
+
+**Description:** Allows tourists to view the available upcoming activities so they can book it.  
+**Endpoint:** GET getUpcomingActivities  
+**Request Body:**
+
+NONE
+
+
+
+
+**Code Snippet (FrontEnd):**
+ js
+const fetchActivities = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get(
+        "http://localhost:3002/getUpcomingActivities"
+      );
+      setActivities(response.data);
+      const uniqueCategories = [
+        ...new Set(activities.map((activity) => activity.category)),
+      ];
+      setCategories(uniqueCategories);
+      setError("");
+    } catch (err) {
+      setError(
+        err.response
+          ? err.response.data.message
+          : "Failed to load activities. Please try again."
+      );
+      setActivities([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+
+
+**BackEnd:**
+ js
+app.get("/getUpcomingActivities", async (req, res) => {
+  try {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const activities = await ActivityModel.find({
+      date: { $gt: today },
+    });
+
+    if (activities.length > 0) {
+      res.status(200).json(activities);
+    } else {
+      res.status(404).json({ message: "No upcoming activities found" });
+    }
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching activities", error });
+  }
+});
+
+
+
+### 9. Book activity
+
+**Description:** Allows tourists book a specific activity to attend.  
+**Endpoint:** POST /activities/book-activity  
+**Request Body:**
+json
+{
+  "name": "Snorkeling Adventure", 
+  "username": "john_doe",
+  "totalPrice": 150
+}
+
+
+
+
+
+**Code Snippet (FrontEnd):**
+ js
+ const handlebookingActivity = async () => {
+    const user = JSON.parse(localStorage.getItem("user"));
+    const username = user ? user.username : null;
+
+    if (!username) {
+      alert("You must be logged in to book an activity.");
+      return;
+    }
+
+    try {
+      console.log(bookedActivities);
+      const response = await axios.post(
+        "http://localhost:3002/activities/book-activity",
+        {
+          name: bookingActivity.name,
+          username,
+          totalPrice: bookingActivity.price * (1 - discount / 100) + 5,
+        }
+      );
+
+      alert(response.data.message);
+      setActivities((prevActivities) =>
+        prevActivities.map((activity) =>
+          activity.name === bookingActivity.name
+            ? {
+                ...activity,
+                bookedBy: [...(activity.bookedBy || []), username],
+              }
+            : activity
+        )
+      );
+    } catch (error) {
+      console.error("Error bookingActivity activity:", error.message);
+      alert("Failed to book activity. Please try again.");
+    }
+  };
+  const handleBookWithCard = async () => {
+    const user = JSON.parse(localStorage.getItem("user"));
+    const username = user ? user.username : null;
+    if (!username) {
+      alert("You Must Be Signed In To Book Transportation");
+      return;
+    }
+    try {
+      const toBePayedFor = bookingActivity;
+      const category = "activity";
+      const currency = "USD";
+      const stripe = await loadStripe(
+        "pk_test_51QP32KJw0GnOmOhiEcjFRPOQuAaeMvLFua47d32A2oZRpH6RjplhiKrp98clFipprosXFawCqzGEGAYK2OpulYI400jvrMVbHU"
+      );
+      const body = {
+        //need to get as input to the CardPayment component
+        category: category,
+        products: toBePayedFor,
+        currency: currency,
+        discount,
+      };
+      const headers = {
+        "content-Type": "application/json",
+      };
+      const response = await fetch(
+        "http://localhost:3002/create-checkout-session",
+        {
+          method: "post",
+          headers: headers,
+          body: JSON.stringify(body),
+        }
+      );
+      const session = await response.json();
+      const result = stripe.redirectToCheckout({ sessionId: session.id });
+    } catch (error) {
+      console.error("Error:", error);
+    }
+  };
+
+
+**BackEnd:**
+ js
+app.post("/activities/book-activity", async (req, res) => {
+  const { name, username, totalPrice } = req.body;
+
+  try {
+    // Find the activity by name and ensure it's open for booking
+    const activity = await Activity.findOne({ name, bookingOpen: true });
+    if (!activity) {
+      return res
+        .status(404)
+        .json({ message: "Activity not found or already booked." });
+    }
+
+    // Find the tourist by username
+    const tourist = await Tourist.findOne({ username });
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found." });
+    }
+    const isEligible = tourist.canBook();
+    if (!isEligible) {
+      return res
+        .status(404)
+        .json({ message: "Tourist is less than 18 years old" });
+    }
+
+    // Check if the tourist has enough wallet balance
+    if (tourist.wallet < totalPrice) {
+      return res.status(400).json({ message: "Insufficient wallet balance." });
+    }
+
+    // Deduct the price from the tourist's wallet
+    tourist.wallet -= totalPrice;
+
+    // Calculate loyalty points based on the level
+    let pointsMultiplier;
+    switch (tourist.level) {
+      case 1:
+        pointsMultiplier = 0.5;
+        break;
+      case 2:
+        pointsMultiplier = 1.0;
+        break;
+      case 3:
+        pointsMultiplier = 1.5;
+        break;
+      default:
+        pointsMultiplier = 1.0; // Default to level 2 rate if level is out of range
+    }
+    const loyaltyPoints = totalPrice * pointsMultiplier;
+    tourist.loyaltyPoints += loyaltyPoints;
+
+    // Update the level based on the new loyalty points total
+    if (tourist.loyaltyPoints <= 100000) {
+      tourist.level = 1;
+    } else if (tourist.loyaltyPoints <= 500000) {
+      tourist.level = 2;
+    } else {
+      tourist.level = 3;
+    }
+
+    // Update the activity as booked and associate it with the user
+    tourist.bookedActivities.push(activity);
+    activity.bookedBy.push(username);
+
+    // Save changes to both activity and tourist
+    await Promise.all([activity.save(), tourist.save()]);
+
+    res.status(200).json({
+      message: "Activity booked successfully and loyalty points awarded!",
+      updatedActivity: activity,
+      newWalletBalance: tourist.wallet,
+      newLoyaltyPoints: tourist.loyaltyPoints,
+      newLevel: tourist.level,
+    });
+  } catch (error) {
+    console.error("Error booking activity:", error);
+    res.status(500).json({ message: "Failed to book activity." });
+  }
+});
+
+ 
+### 10. Redeem Points
+
+**Description:** Allows tourists to redeem points to be added to there wallet as a gift for there many purchases.  
+**Endpoint:** POST /tourist/redeem-points  
+**Request Body:**
+json
+{
+  "username": "Jhon Doe"
+}
+
+
+
+
+**Code Snippet (FrontEnd):**
+ js
+ const handleRedeemPoints = async () => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user"));
+      const username = user?.username;
+
+      if (!username) {
+        return alert("User not found.");
+      }
+
+      const response = await axios.post(
+        "http://localhost:3002/tourist/redeem-points",
+        { username }
+      );
+
+      // Set success message for the alert
+      setAlertMessage(response.data.message);
+      setShowAlert(true);
+
+      // Hide the alert after 3 seconds
+      setTimeout(() => {
+        setShowAlert(false);
+      }, 1000);
+
+      // Update other data if necessary
+      setWallet(response.data.newWalletBalance);
+      setLoyaltyPoints(response.data.remainingPoints);
+      setLevel(response.data.newlevel); // Set new level
+
+      fetchData();
+    } catch (error) {
+      console.error("Error redeeming points:", error);
+      setAlertMessage("Failed to redeem points. Please try again.");
+      setShowAlert(true);
+
+      setTimeout(() => {
+        setShowAlert(false);
+      }, 3000);
+    }
+  };
+
+
+**BackEnd:**
+ js
+app.post("/tourist/redeem-points", async (req, res) => {
+  const { username } = req.body;
+
+  try {
+    // Find the tourist by username
+    const tourist = await TouristModel.findOne({ username });
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found." });
+    }
+
+    // Calculate redeemable cash and points to redeem
+    const pointsToEGPConversion = 10000;
+    const redeemableCash =
+      Math.floor(tourist.loyaltyPoints / pointsToEGPConversion) * 100;
+    const redeemedPoints = (redeemableCash * pointsToEGPConversion) / 100;
+
+    if (redeemableCash === 0) {
+      return res
+        .status(400)
+        .json({ message: "Insufficient points to redeem." });
+    }
+
+    // Update wallet and loyalty points
+    tourist.wallet += redeemableCash;
+    tourist.loyaltyPoints -= redeemedPoints;
+
+    // Determine new level based on remaining points
+    if (tourist.loyaltyPoints <= 100000) {
+      tourist.level = 1;
+    } else if (tourist.loyaltyPoints <= 500000) {
+      tourist.level = 2;
+    } else {
+      tourist.level = 3;
+    }
+
+    await tourist.save();
+
+    res.status(200).json({
+      message: "Points redeemed successfully!",
+      newWalletBalance: tourist.wallet,
+      remainingPoints: tourist.loyaltyPoints,
+      newlevel: tourist.level,
+    });
+  } catch (error) {
+    console.error("Error redeeming points:", error);
+    res.status(500).json({ message: "Failed to redeem points." });
+  }
+});
+
+
+
+### 11. Cancel an order
+
+**Description:** Allows tourists to cancel an order before it arrives.  
+**Endpoint:** PUT /tourist/cancel-order  
+**Request Body:**
+json
+{
+  "orderId": "64f5b2d2a4b1c9e9f8aefb23",
+  "username": "john_doe"
+}
+
+
+
+
+
+**Code Snippet (FrontEnd):**
+ js
+ const handleCancelOrder = async (orderId) => {
+    try {
+      const response = await axios.put(
+        `http://localhost:3002/tourist/cancel-order`,
+        { orderId, username }
+      );
+      if (response.status === 200) {
+        const updatedOrders = currentOrders.filter(
+          (order) => order._id !== orderId
+        );
+        setCurrentOrders(updatedOrders);
+        alert("Order canceled successfully.");
+      } else {
+        alert("Failed to cancel the order.");
+      }
+    } catch (error) {
+      console.error("Error canceling order:", error);
+    }
+  };
+
+
+**BackEnd:**
+ js
+app.put("/tourist/cancel-order", async (req, res) => {
+  try {
+    const { orderId, username } = req.body;
+
+    // Find the tourist by username
+    const tourist = await Tourist.findOne({ username });
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found." });
+    }
+
+    // Find the order with the specified ID in the orders array
+    const orderIndex = tourist.orders.findIndex(
+      (o) => o._id.toString() === orderId
+    );
+
+    if (orderIndex === -1) {
+      return res.status(404).json({ message: "Order not found." });
+    }
+
+    const order = tourist.orders[orderIndex];
+
+    // Check if ETA is in the past
+    const currentDateTime = new Date();
+    const orderETA = new Date(order.ETA);
+
+    if (orderETA <= currentDateTime) {
+      return res.status(400).json({
+        message: "Order cannot be cancelled as the ETA is in the past.",
+      });
+    }
+
+    // Refund the total price to the tourist's wallet balance
+    tourist.wallet += order.totalPrice;
+
+    // Remove the order from the orders array
+    tourist.orders.splice(orderIndex, 1);
+
+    // Save the updated tourist document
+    await tourist.save();
+
+    res.status(200).json({
+      message: "Order cancelled and refunded successfully.",
+      walletBalance: tourist.wallet,
+    });
+  } catch (error) {
+    console.error("Error cancelling order:", error);
+    res
+      .status(500)
+      .json({ message: "An error occurred while cancelling the order." });
+  }
+});
+
+ 
+
+### 12. Edit product Details
+
+**Description:** Allows admins and sellers to edit their product details.  
+**Endpoint:** PUT /editProductDetails/:productId  
+**Request Body:**
+json
+{
+  "Description": "Updated description of the product",
+  "Name": "Updated Product Name",
+  "Quantity": 50,
+  "Price": 99.99
+}
+
+
+
+
+
+
+**Code Snippet (FrontEnd):**
+ js
+ const handleSaveProduct = async () => {
+    const confirmSave = window.confirm("Are you sure you want to save the changes?");
+    if (!confirmSave) return;
+
+    try {
+      const response = await axios.put(
+        `http://localhost:3002/editProductDetails/${productDetails._id}`,
+        editedDetails
+      );
+      setProductDetails(editedDetails);
+      localStorage.setItem("productName", editedDetails.Name);
+      setEditMode(false);
+      setError("");
+      alert("Product details have been successfully updated!");
+    } catch (err) {
+      console.error("Error saving product:", err);
+      setError("Error saving product. Please try again.");
+    }
+  };
+
+
+**BackEnd:**
+ js
+const editProductDetailsPrice = async (req, res) => {
+  try {
+    const { productId } = req.params;
+    const { Description, Name, Quantity, Price } = req.body;
+    const product = await productModel.findByIdAndUpdate(
+      productId,
+      { Description, Name, Quantity, Price },
+      { new: true, runValidators: true }
+    );
+    res.status(200).json(product);
+  } catch (err) {
+    res.status(500).json({ message: "Server error", err });
+  }
+};
+
+app.put("/editProductDetails/:productId", editProductDetailsPrice);
+
+ 
+### 13. Select prefrence
+
+**Description:** Allows Tourists to select their prefrence.  
+**Endpoint:** POST /tourist/updatePreferences  
+**Request Body:**
+json
+{
+  "username": "john_doe123",
+  "preferences": ["beaches", "museums", "adventure"],
+  "action": "add"
+}
+
+
+
+
+**Code Snippet (FrontEnd):**
+ js
+ const handlePreferencesSubmit = async () => {
+    try {
+      let username = localStorage.getItem("username");
+      console.log(username); // This logs the raw value, which may have extra quotes
+
+      // Remove the extra quotes (escaped characters)
+      username = username.replace(/^"|"$/g, ""); // Removes leading and trailing quotes if present
+
+      console.log(username); // Should log "seiff" without extra quotes
+
+      if (
+        !username ||
+        !selectedPreferences ||
+        selectedPreferences.length === 0
+      ) {
+        alert("User is not logged in or preferences are missing.");
+        return;
+      }
+
+      // Trim each preference in the selectedPreferences array
+      const trimmedPreferences = selectedPreferences.map((preference) =>
+        preference.trim()
+      );
+
+      // Ensure preferences is an array
+      if (!Array.isArray(trimmedPreferences)) {
+        alert("Preferences must be an array.");
+        return;
+      }
+
+      // Prepare the data to send
+      const data = {
+        username: username, // Cleaned username
+        preferences: trimmedPreferences, // Trimmed preferences
+        action: "add", // Assuming "add" action; this can change based on your use case
+      };
+
+      console.log(data); // Check what you're sending
+
+      // Make POST request with axios
+      const response = await axios.post(
+        "http://localhost:3002/tourist/updatePreferences",
+        data,
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      console.log(response.data);
+      alert(response.data.message || "Preferences updated successfully!");
+    } catch (err) {
+      console.error("Error submitting preferences:", err);
+      alert(`Failed to update preferences: ${err.message}`);
+    }
+  };
+
+
+**BackEnd:**
+ js
+app.post("/tourist/updatePreferences", async (req, res) => {
+  const { username, preferences, action } = req.body;
+
+  try {
+    // Ensure username is provided
+    if (!username) {
+      return res.status(400).json({ message: "Username is required" });
+    }
+
+    // Ensure preferences is an array
+    if (!Array.isArray(preferences)) {
+      return res.status(400).json({ message: "Preferences must be an array" });
+    }
+
+    // Ensure action is either "add" or "remove"
+    if (action !== "add" && action !== "remove") {
+      return res
+        .status(400)
+        .json({ message: "Invalid action, must be 'add' or 'remove'" });
+    }
+
+    // Find the tourist by username
+    const tourist = await TouristModel.findOne({ username });
+
+    if (!tourist) {
+      return res.status(404).json({ message: "Tourist not found" });
+    }
+
+    // Handle adding or removing preferences
+    for (let pref of preferences) {
+      if (action === "add") {
+        // Only add the preference if it is not already in the array
+        if (!tourist.touristprefrences.includes(pref)) {
+          tourist.touristprefrences.push(pref);
+        }
+      } else if (action === "remove") {
+        // Remove the preference if it exists
+        tourist.touristprefrences = tourist.touristprefrences.filter(
+          (item) => item !== pref
+        );
+      }
+    }
+
+    // Save the updated tourist document
+    await tourist.save();
+
+    return res.status(200).json({
+      message: "Preferences updated successfully",
+      prefrences: tourist.touristprefrences,
+    });
+  } catch (err) {
+    console.error("Error updating preferences:", err);
+    return res
+      .status(500)
+      .json({ message: "Server error while updating preferences" });
+  }
+});
+
+
+
+### 14. Delete an account
+
+**Description:** Allows admins to delete any account they wish.  
+**Endpoint:** DELETE /deleteAccount  
+**Request Body:**
+json
+{
+  "category": "tourist",
+  "username": "john_doe123"
+}
+
+
+
+**Code Snippet (FrontEnd):**
+ js
+ const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    setMessage("");
+    setError("");
+
+    if (!username) {
+      setError("Username is required.");
+      return;
+    }
+
+    if (!category) {
+      setError("Category is required.");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const response = await axios.delete(
+        "http://localhost:3002/deleteAccount",
+        {
+          data: { category, username },
+        }
+      );
+
+      if (response.status === 200) {
+        setMessage(response.data.message);
+        setUsername("");
+        setCategory("seller");
+      } else {
+        setError("Failed to delete the account.");
+      }
+    } catch (err) {
+      console.error("Error deleting account:", err);
+      setError("An error occurred while deleting the account.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+**BackEnd:**
+ js
+const deleteAccount = async (req, res) => {
+  const { category, username } = req.body;
+
+  // Validate input
+  if (!category || !username) {
+    return res
+      .status(400)
+      .json({ message: "Category and username are required." });
+  }
+
+  try {
+    switch (category.toLowerCase()) {
+      case "seller":
+        // Delete Seller Account
+        const seller = await SellerModel.findOneAndDelete({ username });
+        if (!seller) {
+          return res.status(404).json({ message: "Seller not found." });
+        }
+        // Delete all products created by the seller
+        await productModel.deleteMany({ sellerUsername: username });
+        break;
+
+      case "tour guide":
+        // Delete Tour Guide Account
+        const tourGuide = await TourGuideModel.findOneAndDelete({ username });
+        if (!tourGuide) {
+          return res.status(404).json({ message: "Tour Guide not found." });
+        }
+        // Delete all itineraries created by the tour guide
+        await ItineraryModel.deleteMany({ tourGuideName: username });
+        break;
+
+      case "tourism governor":
+        // Delete Tourism Governor Account
+        const tourismGovernor = await tourismGovernerModel.findOneAndDelete({
+          username: username,
+        });
+        if (!tourismGovernor) {
+          return res
+            .status(404)
+            .json({ message: "Tourism Governer not found." });
+        }
+        // Delete all historical places created by the governor
+        await placeModel.deleteMany({ governorUsername: username });
+        break;
+
+      case "advertiser":
+        // Delete Advertiser Account
+        const advertiser = await AdvertiserModel.findOneAndDelete({ username });
+        if (!advertiser) {
+          return res.status(404).json({ message: "Advertiser not found." });
+        }
+        // Delete all activities created by the advertiser
+        await ActivityModel.deleteMany({ advertiserUsername: username });
+        break;
+
+      case "guest":
+        // Delete Guest Account
+        const guest = await TouristModel.findOneAndDelete({ username });
+        if (!guest) {
+          return res.status(404).json({ message: "Guest not found." });
+        }
+        break;
+
+      default:
+        return res.status(400).json({ message: "Invalid category provided." });
+    }
+
+    res.status(200).json({
+      message: `${category} account and associated data deleted successfully.`,
+    });
+  } catch (error) {
+    console.error("Error deleting account:", error);
+    res
+      .status(500)
+      .json({ message: "An error occurred while deleting the account." });
+  }
+};
+
+app.delete("/deleteAccount", deleteAccount);
+
+
+
+### 15. Archive a product
+
+**Description:** Allows admins and sellers to archive a product makeing it unvisible for the tourists but not deleted of system.  
+**Endpoint:** PUT /unarchive/:id  
+**Request Body:**
+json
+NONE
+
+
+
+**Code Snippet (FrontEnd):**
+ js
+const handleArchive = async (productId) => {
+    try {
+      await axios.put(`http://localhost:3002/archive/${productId}`);
+      const updatedProducts = products.filter(
+        (product) => product._id !== productId
+      );
+      setProducts(updatedProducts);
+      setFilteredProducts(updatedProducts);
+    } catch (error) {
+      console.error("Error archiving product:", error);
+    }
+  };
+
+
+**BackEnd:**
+ js
+app.put("/archive/:id", async (req, res) => {
+  try {
+    const product = await productModel.findByIdAndUpdate(
+      req.params.id,
+      { isArchived: true },
+      { new: true }
+    );
+    res.json(product);
+  } catch (error) {
+    res.status(500).json({ error: "Failed to archive product" });
+  }
+}); 
+
+
 
 # Installation
 
