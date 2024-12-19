@@ -2458,17 +2458,180 @@ To test the backend routes for the following, you can use Postman. Below are som
       "revenue": 0
     }
   }
-
-**Our app has many other routes that can be tested with Postman, so we decided to summarize and use different methods with different objects and user types!**
   
 
+### Create a New Promo Code
+- **Method:** POST
+- **Endpoint:** `/api/promo-code`
+- **Headers:** `Content-Type: application/json`
+- **Body:** 
+  ```json
+  {
+    "code": "TESTCODEeeee",
+    "discount": 10,
+    "expiryDate": "2023-12-31"
+  }
+  ```
 
+### Response Body
+   - **Status Code:** `201 Created`
+   - **Response Body:**
+     ```json
+     {
+      "message": "Promo code created successfully",
+      "promoCode": {
+        "code": "TESTCODEeeee",
+        "discount": 10,
+        "expiryDate": "2023-12-31T00:00:00.000Z",
+        "usageLimit": 1,
+        "timesUsed": 0,
+        "isActive": true,
+        "_id": "unique-promo-code-id"
+      }
+    }
+     ```
+
+### File a Complaint
+- **Method:** POST
+- **Endpoint:** `/api/file-complaint`
+- **Headers:** `Content-Type: application/json`
+- **Body:** 
+  ```json
+  {
+    "complaint": "Test complaint"
+  }
+
+### Response Body
+   - **Status Code:** `201 Created`
+   - **Response Body:**
+     ```json
+     {
+      "message": "Complaint filled successfully",
+      "complaint": {
+        "Status": "Pending",
+        "Reply": "",
+        "_id": "676341258a7df9660aaeec5",
+        "createdAt": "2024-12-18T21:39:49.166Z",
+        "updatedAt": "2024-12-18T21:39:49.166Z",
+        "_v": 0
+      }
+    }
+     ```
+
+### Get All Complaints
+- **Method:** GET
+- **Endpoint:** `/complaints`
+- **Headers:** `Content-Type: application/json`
+- **Response Body:**
+ ```json
+ [
+   {
+     "_id": "6727f2c5f65cd8bb82624287",
+     "TouristID": "6727638ed5006ac104996038",
+     "Title": "complaint",
+     "Body": "this is a complain",
+     "Status": "Pending",
+     "createdAt": "2024-11-03T22:01:41.310Z",
+     "updatedAt": "2024-12-04T15:25:09.011Z",
+     "_v": 0,
+     "Reply": "hi"
+   }
+ ]
+```
+### Generate Share Link
+- **Method:** POST
+- **Endpoint:** `/api/share/email`
+- **Headers:** `Content-Type: application/json`
+- **Body:** 
+ ```json
+ {
+   "link": "http://localhost:3000/share/test/123"
+ }
+ ```
+
+### Response Body
+   - **Status Code:** `500 Internal Server Error`
+   - **Response Body:**
+     ```json
+     {
+      "message": "Failed to send email",
+      "error": "Invalid login: 535-5.7.8 Username and Password not accepted."
+    }
+     ```
+
+### Get Account Deletion Requests
+- **Method:** GET
+- **Endpoint:** `/requests`
+- **Headers:** `Content-Type: application/json`
+- **Response Body:**
+ ```json
+ [
+   {
+     "_id": "672da76cf5e70c6771a04b40",
+     "Username": "mo",
+     "status": "accepted",
+     "requestDate": "2024-11-08T05:53:48.879Z",
+     "__v": 0,
+     "responseDate": "2024-12-0410:36:00.227Z",
+   }
+ ]
+```
+### Get All Activities
+- **Method:** GET
+- **Endpoint:** `/activities`
+- **Headers:** `Content-Type: application/json`
+- **Response Body:**
+ ```json
+ [
+   {
+        "pictures": [],
+        "_id": "670196ad92a61f69e94f1821",
+        "name": "Mountain Hiking Tour 32",
+        "date": "2024-05-10T08:00:00.000Z",
+        "time": "08:00 AM",
+        "location": "Rocky Mountains",
+        "price": 100,
+        "category": "Tour",
+        "tags": [
+            "hiking",
+            "adventure",
+            "nature"
+        ],
+        "specialDiscounts": "10% for students",
+        "bookingOpen": true,
+        "rating": 4,
+        "__v": 9,
+        "bookedBy": [
+            "reem20"
+        ],
+        "AllRatings": [
+            5,
+            3,
+            4,
+            4
+        ],
+        "isFlagged": true,
+        "comments": [
+            "Activity fager",
+            "Activity fager 2",
+            "Activity fager 3",
+            "Activity fager 4",
+            "Activity fager 5"
+        ],
+        "interestedUsers": [
+            "g3"
+        ]
+    }
+ ]
+```
+
+**Our app has many other routes that can be tested with Postman, so we decided to summarize and use different methods with different objects and user types!**
 ---
 
 # Roadmap
 
 - [x] Basic itinerary generation
-- [x] Integration with travel s
+- [x] Integration with travel APIs
 - [ ] Social media sharing
 - [ ] Enhanced multi-language support
 
