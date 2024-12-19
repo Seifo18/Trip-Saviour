@@ -90,6 +90,115 @@ Airbnb code style is what we attempted to stay consistent with throughout the en
 
 ![tourist profile](https://github.com/user-attachments/assets/a1bd4c68-f18f-4462-9ede-8a10922d182a)
 
+4. **Tourist Profile Edit**
+
+![tourist profile edit](https://github.com/user-attachments/assets/3fdaa6f7-200e-4028-9f95-ee31c0802891)
+
+5. **Tourist profile dropdown**
+
+![tourist profile dropdown](https://github.com/user-attachments/assets/2d72d338-fa3b-448a-b5c9-87baf116c7e4)
+
+6. **Tourist Activities**
+
+![tourist activities](https://github.com/user-attachments/assets/2063c8ea-2ad2-4e14-b1c2-d22d767b794c)
+
+7. **Tourist Complaints**
+
+![tourist complaints](https://github.com/user-attachments/assets/b78e911c-fbc0-486d-b366-198f76d77154)
+
+8. **Tourist Rate Itineraries & Tour Guide**
+
+![tourist rate itineraries](https://github.com/user-attachments/assets/c27bfe96-c948-4677-86d6-6f72b6a0c2c8)
+
+9. **Tourist Rate Activities**
+
+![tourist rate activities](https://github.com/user-attachments/assets/08097cd0-1a79-4680-b787-b80dcf4c5ec5)
+
+10. **View Products**
+
+![products](https://github.com/user-attachments/assets/4411dc92-2cf3-4ccc-8018-c6ea663fde4d)
+
+11. **Product Details**
+
+![products details](https://github.com/user-attachments/assets/a9c3f7be-85c6-4d3b-854f-92df97595da7)
+
+12. **Itinerary Details**
+
+![itineraries details](https://github.com/user-attachments/assets/9c468692-e0ec-487e-88e6-f882fa88b65b)
+
+13. **Historical Places Details**
+
+![HP details](https://github.com/user-attachments/assets/68c6f173-0b0f-4722-bde2-9e8e7f10de2b)
+
+14. **Tourist Flight Booking**
+
+![flight booking](https://github.com/user-attachments/assets/b21b1fac-83f6-4dce-ab4f-7c78b4696e3a)
+
+15. **Step-by-Step Guide**
+
+![how to use steps](https://github.com/user-attachments/assets/761226e5-82cb-431f-b4b6-17307f831466)
+
+16. **Tour Guide Itineraries**
+
+![tour guide itineraries](https://github.com/user-attachments/assets/73321e47-9dbd-4480-8e23-87fd3952c5ca)
+
+17. **Tour Guide Create Itinerary**
+
+![tour guide create itinerary](https://github.com/user-attachments/assets/bf3baa63-a147-4793-8a68-51497e588dc2)
+
+18. **Tour Guide Sales Report**
+
+![tg sales report](https://github.com/user-attachments/assets/a47bb417-fedd-4436-b70e-86063e147805)
+
+19. **Tour Guide Contributors**
+
+![tg contributors](https://github.com/user-attachments/assets/0bd65c53-b883-47ab-8203-43552f20561e)
+
+20. **Delete Account**
+
+![delete account](https://github.com/user-attachments/assets/d3cf8ddd-ec75-4a78-ac66-59c18c822623)
+
+21. **Advertiser Create Activity**
+
+![advertiser create activity](https://github.com/user-attachments/assets/0881a1cb-e914-4ad4-bc65-77356e9d05f8)
+
+22. **Tourism Governer Create Historical Place**
+
+![tourism governor add HP](https://github.com/user-attachments/assets/0b46a912-27d8-4a75-928d-07bc4f34d3df)
+
+
+23. **Seller/Admin Create Product**
+
+![seller create product](https://github.com/user-attachments/assets/98b5a8f5-57a4-4620-bbe7-e1af4542f6bd)
+
+24. **Admin Statistics**
+
+![admin stats](https://github.com/user-attachments/assets/bfe3245c-8fc4-4622-8e89-04f64426136e)
+
+25. **Admin Add Admin**
+
+![add admin](https://github.com/user-attachments/assets/d241fd56-ec47-4f19-8432-5278c4897988)
+
+26. **Notifications**
+
+![notifications](https://github.com/user-attachments/assets/5ab0842d-c8dd-461a-9470-819ff847c89c)
+
+27. **Admin Manage Categories**
+
+![add category admin](https://github.com/user-attachments/assets/f619e3c7-f7a6-4968-b09b-e6ceec294838)
+
+28. **Admin Review Documents**
+
+![documents admin](https://github.com/user-attachments/assets/3e16983d-f847-4800-afd6-5ac48eb4ffb6)
+
+29. **Admin Flag Events**
+
+![flag admin](https://github.com/user-attachments/assets/d7972ef5-b27a-4d6b-90e2-2c5f7d60cffc)
+
+30. **Admin Delete User**
+
+![delete account](https://github.com/user-attachments/assets/16623c8b-d3f2-4652-96cc-bdd71941acfb)
+
 
 ---
 ---
