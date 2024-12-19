@@ -2293,7 +2293,6 @@ To test the backend routes for the following, you can use Postman. Below are som
     "price": 50
   }
 
-  ### Expected Response
 
 ### Response Body
 
