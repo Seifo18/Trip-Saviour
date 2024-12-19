@@ -2471,6 +2471,7 @@ To test the backend routes for the following, you can use Postman. Below are som
     "discount": 10,
     "expiryDate": "2023-12-31"
   }
+  
   ```
 
 ### Response Body
@@ -2514,6 +2515,7 @@ To test the backend routes for the following, you can use Postman. Below are som
         "_v": 0
       }
     }
+
      ```
 
 ### Get All Complaints
@@ -2535,6 +2537,7 @@ To test the backend routes for the following, you can use Postman. Below are som
      "Reply": "hi"
    }
  ]
+
 ```
 ### Generate Share Link
 - **Method:** POST
@@ -2545,6 +2548,7 @@ To test the backend routes for the following, you can use Postman. Below are som
  {
    "link": "http://localhost:3000/share/test/123"
  }
+
  ```
 
 ### Response Body
@@ -2555,6 +2559,7 @@ To test the backend routes for the following, you can use Postman. Below are som
       "message": "Failed to send email",
       "error": "Invalid login: 535-5.7.8 Username and Password not accepted."
     }
+
      ```
 
 ### Get Account Deletion Requests
