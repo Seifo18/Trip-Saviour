@@ -212,16 +212,16 @@ Airbnb code style is what we attempted to stay consistent with throughout the en
 ### 1. Send OTP
 
 **Description:** Sends a 4-digit OTP to the user's email.  
-**Endpoint:** POST /api/send-otp  
+**Endpoint:** `POST /api/send-otp`  
 **Request Body:**
-json
+```json
 {
   "email": "user@example.com"
 }
-
+```
 
 **Code Snippet (FrontEnd):**
- js
+``` js
 const handleVerifyOtp = async () => {
     const enteredOtp = otp.join('');
     try {
@@ -246,9 +246,9 @@ const handleVerifyOtp = async () => {
       setSuccess('');
     }
   };
-
+```
 **BackEnd:**
- js
+``` js
 / Send OTP endpoint
 router.post('/send-otp', async (req, res) => {
   const { email } = req.body;
@@ -323,24 +323,24 @@ setInterval(() => {
     }
   }
 }, 60 * 1000); // Run every minute
-
+```
 ### 2. File a Complaint
 
 **Description:** Allows tourists to file a complaint by providing a title, body, and date. The complaint is associated with the tourist's username.  
-**Endpoint:** POST /complaints  
+**Endpoint:** `POST /complaints`  
 **Request Body:**
-json
+```json
 {
   "Title": "Complaint Title",
   "Body": "Details about the complaint.",
   "Date": "2024-12-08",
   "TouristUsername": "tourist123"
 }
-
+```
 
 
 **Code Snippet (FrontEnd):**
- js
+``` js
 const handleSubmit = async (e) => {
   e.preventDefault();
   setIsSubmitting(true);
@@ -364,9 +364,9 @@ const handleSubmit = async (e) => {
   }
 };
 
-
+```
 **BackEnd:**
- js
+``` js
 app.post('/complaints', async (req, res) => {
   try {
     const { TouristUsername, Title, Body, Date } = req.body; // Destructure from request body
@@ -387,13 +387,13 @@ app.post('/complaints', async (req, res) => {
   }
 });
 
-
+```
 ### 3. Create a Product
 
 **Description:** Allows sellers to create a new product by providing details such as name, description, ratings, reviews, price, and quantity.  
-**Endpoint:** POST /createProduct  
+**Endpoint:** `POST /createProduct`  
 **Request Body:**
-json
+```json
 {
   "Name": "Product Name",
   "Description": "Product Description",
@@ -403,13 +403,13 @@ json
   "Price": 100,
   "Quantity": 10
 }
-
+```
 
 
 
 
 **Code Snippet (FrontEnd):**
- js
+``` js
 const handleCreateProduct = async () => {
   try {
     const response = await axios.post(
@@ -438,9 +438,9 @@ const handleCreateProduct = async () => {
 };
 
 
-
+```
 **BackEnd:**
- js
+``` js
 const createProduct = async (req, res) => {
   try {
     const newProduct = new productModel({ ...req.body });
@@ -451,23 +451,23 @@ const createProduct = async (req, res) => {
   }
 };
 
-
+```
 
 ### 4. Add a product to cart 
 
 **Description:** Allows tourists to add a specific product to their cart.  
-**Endpoint:** PUT tourists/addToCart/:id  
+**Endpoint:** `PUT tourists/addToCart/:id`  
 **Request Body:**
-json
+```json
 {
   "productId": "63f9c8a5e4b0c123456789ab",
   "quantity": 2
 }
-
+```
 
 
 **Code Snippet (FrontEnd):**
- js
+``` js
  const handleAddToCart = async (productId, quantity) => {
     const userData = localStorage.getItem("user");
     let touristId;
@@ -489,9 +489,9 @@ json
     }
   };
 
-
+```
 **BackEnd:**
- js
+``` js
 app.put("/tourists/addToCart/:id", async (req, res) => {
   try {
     const touristId = req.params.id; // ID of the tourist
@@ -560,24 +560,24 @@ app.put("/tourists/addToCart/:id", async (req, res) => {
   }
 });
 
-
+```
 
 ### 5. Add a product to wishlist
 
 **Description:** Allows tourists to add a product to their wishlist.  
-**Endpoint:** PUT /tourists/addProductToWishlist/:id  
+**Endpoint:** `PUT /tourists/addProductToWishlist/:id`  
 **Request Body:**
-json
+```json
 {
   "productId": "63f9c8a5e4b0c123456789ab"
 }
-
+```
 
 
 
 
 **Code Snippet (FrontEnd):**
- js
+``` js
 const handleAddToWishlist = async (productId) => {
     const userData = localStorage.getItem("user");
     let touristId;
@@ -600,9 +600,9 @@ const handleAddToWishlist = async (productId) => {
   };
 
 
-
+```
 **BackEnd:**
- js
+``` js
 app.put("/tourists/addProductToWishlist/:id", async (req, res) => {
   try {
     const touristId = req.params.id; // ID of the tourist
@@ -647,14 +647,14 @@ app.put("/tourists/addProductToWishlist/:id", async (req, res) => {
   }
 });
 
-
+```
 
 ### 6. Create a Historical place 
 
 **Description:** Allows tourism governers to add a new historical place to the website for tourists to learn more about.  
-**Endpoint:** POST /createHistoricalPlaces  
+**Endpoint:** `POST /createHistoricalPlaces`  
 **Request Body:**
-json
+```json
 {
   "governorUsername": "johnDoe",
   "governorId": "64a7c8e1d4e1234567890def",
@@ -671,11 +671,11 @@ json
   "type": "Monument"
 }
 
-
+```
 
 
 **Code Snippet (FrontEnd):**
- js
+``` js
  const handleSubmit = async (e) => {
     e.preventDefault();
     setSuccessMessage("");
@@ -763,9 +763,9 @@ json
     }
   };
 
-
+```
 **BackEnd:**
- js
+``` js
 app.post(
   "/createHistoricalPlaces",
   uploadHistImage.single("image"), // Handle image upload
@@ -800,24 +800,24 @@ app.post(
   }
 );
 
-
+```
 
 ### 7. Rate products
 
 **Description:** Allows tourists rate the product they purchased.  
-**Endpoint:** POST /tourists/rateProduct/:touristId  
+**Endpoint:** `POST /tourists/rateProduct/:touristId`  
 **Request Body:**
-json
+```json
 {
   "productId": "64a7c8e1d4e1234567890abc",
   "rating": 4
 }
 
-
+```
 
 
 **Code Snippet (FrontEnd):**
- js
+``` js
  const handleRatingSubmit = async (itemId) => {
         const rating = selectedRatings[itemId];
         try {
@@ -832,9 +832,9 @@ json
         }
     };
 
-
+```
 **BackEnd:**
- js
+``` js
 app.post("/tourists/rateProduct/:touristId", async (req, res) => {
   const { productId, rating } = req.body; // Get product ID and rating from the request body
 
@@ -872,12 +872,12 @@ app.post("/tourists/rateProduct/:touristId", async (req, res) => {
   }
 });
 
- 
+``` 
 
 ### 8. View upcoming activities
 
 **Description:** Allows tourists to view the available upcoming activities so they can book it.  
-**Endpoint:** GET getUpcomingActivities  
+**Endpoint:** `GET getUpcomingActivities`  
 **Request Body:**
 
 NONE
@@ -886,7 +886,7 @@ NONE
 
 
 **Code Snippet (FrontEnd):**
- js
+``` js
 const fetchActivities = async () => {
     setLoading(true);
     try {
@@ -912,9 +912,9 @@ const fetchActivities = async () => {
   };
 
 
-
+```
 **BackEnd:**
- js
+``` js
 app.get("/getUpcomingActivities", async (req, res) => {
   try {
     const today = new Date();
@@ -934,14 +934,14 @@ app.get("/getUpcomingActivities", async (req, res) => {
   }
 });
 
-
+```
 
 ### 9. Book activity
 
 **Description:** Allows tourists book a specific activity to attend.  
-**Endpoint:** POST /activities/book-activity  
+**Endpoint:** `POST /activities/book-activity`  
 **Request Body:**
-json
+```json
 {
   "name": "Snorkeling Adventure", 
   "username": "john_doe",
@@ -949,11 +949,11 @@ json
 }
 
 
-
+```
 
 
 **Code Snippet (FrontEnd):**
- js
+``` js
  const handlebookingActivity = async () => {
     const user = JSON.parse(localStorage.getItem("user"));
     const username = user ? user.username : null;
@@ -1029,9 +1029,9 @@ json
     }
   };
 
-
+```
 **BackEnd:**
- js
+``` js
 app.post("/activities/book-activity", async (req, res) => {
   const { name, username, totalPrice } = req.body;
 
@@ -1111,22 +1111,22 @@ app.post("/activities/book-activity", async (req, res) => {
   }
 });
 
- 
+``` 
 ### 10. Redeem Points
 
 **Description:** Allows tourists to redeem points to be added to there wallet as a gift for there many purchases.  
-**Endpoint:** POST /tourist/redeem-points  
+**Endpoint:** `POST /tourist/redeem-points`  
 **Request Body:**
-json
+```json
 {
   "username": "Jhon Doe"
 }
 
-
+```
 
 
 **Code Snippet (FrontEnd):**
- js
+``` js
  const handleRedeemPoints = async () => {
     try {
       const user = JSON.parse(localStorage.getItem("user"));
@@ -1167,9 +1167,9 @@ json
     }
   };
 
-
+```
 **BackEnd:**
- js
+``` js
 app.post("/tourist/redeem-points", async (req, res) => {
   const { username } = req.body;
 
@@ -1219,25 +1219,25 @@ app.post("/tourist/redeem-points", async (req, res) => {
   }
 });
 
-
+```
 
 ### 11. Cancel an order
 
 **Description:** Allows tourists to cancel an order before it arrives.  
-**Endpoint:** PUT /tourist/cancel-order  
+**Endpoint:** `PUT /tourist/cancel-order`  
 **Request Body:**
-json
+```json
 {
   "orderId": "64f5b2d2a4b1c9e9f8aefb23",
   "username": "john_doe"
 }
 
 
-
+```
 
 
 **Code Snippet (FrontEnd):**
- js
+``` js
  const handleCancelOrder = async (orderId) => {
     try {
       const response = await axios.put(
@@ -1258,9 +1258,9 @@ json
     }
   };
 
-
+```
 **BackEnd:**
- js
+``` js
 app.put("/tourist/cancel-order", async (req, res) => {
   try {
     const { orderId, username } = req.body;
@@ -1313,14 +1313,14 @@ app.put("/tourist/cancel-order", async (req, res) => {
   }
 });
 
- 
+``` 
 
 ### 12. Edit product Details
 
 **Description:** Allows admins and sellers to edit their product details.  
-**Endpoint:** PUT /editProductDetails/:productId  
+**Endpoint:** `PUT /editProductDetails/:productId`  
 **Request Body:**
-json
+```json
 {
   "Description": "Updated description of the product",
   "Name": "Updated Product Name",
@@ -1330,11 +1330,11 @@ json
 
 
 
-
+```
 
 
 **Code Snippet (FrontEnd):**
- js
+``` js
  const handleSaveProduct = async () => {
     const confirmSave = window.confirm("Are you sure you want to save the changes?");
     if (!confirmSave) return;
@@ -1355,9 +1355,9 @@ json
     }
   };
 
-
+```
 **BackEnd:**
- js
+``` js
 const editProductDetailsPrice = async (req, res) => {
   try {
     const { productId } = req.params;
@@ -1375,24 +1375,24 @@ const editProductDetailsPrice = async (req, res) => {
 
 app.put("/editProductDetails/:productId", editProductDetailsPrice);
 
- 
+``` 
 ### 13. Select prefrence
 
 **Description:** Allows Tourists to select their prefrence.  
-**Endpoint:** POST /tourist/updatePreferences  
+**Endpoint:** `POST /tourist/updatePreferences`  
 **Request Body:**
-json
+```json
 {
   "username": "john_doe123",
   "preferences": ["beaches", "museums", "adventure"],
   "action": "add"
 }
 
-
+```
 
 
 **Code Snippet (FrontEnd):**
- js
+``` js
  const handlePreferencesSubmit = async () => {
     try {
       let username = localStorage.getItem("username");
@@ -1451,9 +1451,9 @@ json
     }
   };
 
-
+```
 **BackEnd:**
- js
+``` js
 app.post("/tourist/updatePreferences", async (req, res) => {
   const { username, preferences, action } = req.body;
 
@@ -1512,23 +1512,23 @@ app.post("/tourist/updatePreferences", async (req, res) => {
   }
 });
 
-
+```
 
 ### 14. Delete an account
 
 **Description:** Allows admins to delete any account they wish.  
-**Endpoint:** DELETE /deleteAccount  
+**Endpoint:** `DELETE /deleteAccount`  
 **Request Body:**
-json
+```json
 {
   "category": "tourist",
   "username": "john_doe123"
 }
 
-
+```
 
 **Code Snippet (FrontEnd):**
- js
+``` js
  const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -1569,9 +1569,9 @@ json
       setLoading(false);
     }
   };
-
+```
 **BackEnd:**
- js
+``` js
 const deleteAccount = async (req, res) => {
   const { category, username } = req.body;
 
@@ -1653,20 +1653,20 @@ const deleteAccount = async (req, res) => {
 
 app.delete("/deleteAccount", deleteAccount);
 
-
+```
 
 ### 15. Archive a product
 
 **Description:** Allows admins and sellers to archive a product makeing it unvisible for the tourists but not deleted of system.  
-**Endpoint:** PUT /unarchive/:id  
+**Endpoint:** `PUT /unarchive/:id`  
 **Request Body:**
-json
+```json
 NONE
-
+```
 
 
 **Code Snippet (FrontEnd):**
- js
+``` js
 const handleArchive = async (productId) => {
     try {
       await axios.put(`http://localhost:3002/archive/${productId}`);
@@ -1680,9 +1680,9 @@ const handleArchive = async (productId) => {
     }
   };
 
-
+```
 **BackEnd:**
- js
+``` js
 app.put("/archive/:id", async (req, res) => {
   try {
     const product = await productModel.findByIdAndUpdate(
@@ -1694,8 +1694,9 @@ app.put("/archive/:id", async (req, res) => {
   } catch (error) {
     res.status(500).json({ error: "Failed to archive product" });
   }
-}); 
+});
 
+```
 
 
 # Installation
