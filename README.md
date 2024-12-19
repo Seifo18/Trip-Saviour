@@ -2478,18 +2478,16 @@ To test the backend routes for the following, you can use Postman. Below are som
    - **Response Body:**
      ```json
      {
-      "message": "Promo code created successfully",
-      "promoCode": {
-        "code": "TESTCODEeeee",
-        "discount": 10,
-        "expiryDate": "2023-12-31T00:00:00.000Z",
-        "usageLimit": 1,
-        "timesUsed": 0,
-        "isActive": true,
-        "_id": "unique-promo-code-id"
+        "message": "Promo code created successfully",
+        "promoCode": {
+          "code": "TESTCODEeeee",
+          "discount": 10,
+          "expiryDate": "2023-12-31T00:00:00.000Z",
+          "usageLimit": 1,
+          "timesUsed": 0,
+          "isActive": true,
+          "_id": "unique-promo-code-id"
       }
-    }
-     ```
 
 ### File a Complaint
 - **Method:** POST
