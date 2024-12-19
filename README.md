@@ -2471,7 +2471,7 @@ To test the backend routes for the following, you can use Postman. Below are som
     "discount": 10,
     "expiryDate": "2023-12-31"
   }
-  
+
   ```
 
 ### Response Body
@@ -2500,23 +2500,24 @@ To test the backend routes for the following, you can use Postman. Below are som
     "complaint": "Test complaint"
   }
 
+
 ### Response Body
    - **Status Code:** `201 Created`
    - **Response Body:**
      ```json
-     {
-      "message": "Complaint filled successfully",
-      "complaint": {
-        "Status": "Pending",
-        "Reply": "",
-        "_id": "676341258a7df9660aaeec5",
-        "createdAt": "2024-12-18T21:39:49.166Z",
-        "updatedAt": "2024-12-18T21:39:49.166Z",
-        "_v": 0
+      {
+        "message": "Complaint filled successfully",
+        "complaint": {
+          "Status": "Pending",
+          "Reply": "",
+          "_id": "676341258a7df9660aaeec5",
+          "createdAt": "2024-12-18T21:39:49.166Z",
+          "updatedAt": "2024-12-18T21:39:49.166Z",
+          "_v": 0
+        }
       }
-    }
+    
 
-     ```
 
 ### Get All Complaints
 - **Method:** GET
@@ -2558,7 +2559,7 @@ To test the backend routes for the following, you can use Postman. Below are som
      {
       "message": "Failed to send email",
       "error": "Invalid login: 535-5.7.8 Username and Password not accepted."
-    }
+     }
 
      ```
 
