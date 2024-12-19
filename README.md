@@ -1752,16 +1752,16 @@ app.put("/archive/:id", async (req, res) => {
 
 # How To Use
 
-### Step 1:Getting Started  
+## 1. Tourist
+
+### Step 1: Getting Started  
 Follow these steps to begin your journey with our app:  
 1. **Launch App**  
    - Open the app in your browser at http://localhost:3000.
 
 2. **Register Your Account**  
-   - **Tourists**: Sign up using your email, username, password, mobile number, nationality, date of birth, and occupation.  
+   - Sign up using your email, username, password, mobile number, nationality, date of birth, and occupation.  
      > Note: Users under 18 cannot make bookings.  
-   - **Tour Guides, Advertisers, Sellers**: Register using your username, email, and password.  
-     - Upload necessary documents (e.g., ID, certificates, etc) for verification.  
 
 3. **Log In**  
    - Log in using your registered username and password.  
@@ -1770,9 +1770,7 @@ Follow these steps to begin your journey with our app:
 ---
 
 ### Step 2: Setting Up Your Profile  
-1. **Tourists**: Update your profile with details like name and contact information. Your wallet and username are not editable.  
-2. **Tour Guides**: Add professional details like experience, previous work, and contact information.  
-3. **Advertisers and Sellers**: Create profiles with company details, including website links and logos.  
+1. Update your profile with details like name and contact information. Your wallet and username are not editable.    
 
 ---
 
@@ -1811,10 +1809,243 @@ Follow these steps to begin your journey with our app:
    - Navigate to the **Help & Support** section to report issues or seek assistance.  
 
 3. **Track Your Wallet**  
-   - Monitor your wallet for refunds, loyalty points, and redeemed rewards.  
+   - Monitor your wallet for refunds, loyalty points, and redeemed rewards.
 
-Enjoy a seamless travel planning experience with our app!
 ---
+  
+## 2. Tour Guide
+
+### Step 1: Getting Started  
+Follow these steps to begin your journey with our app:  
+1. **Launch App**  
+   - Open the app in your browser at http://localhost:3000.
+
+2. **Register Your Account** 
+   - Register using your username, email, and password.  
+     - Upload necessary documents (e.g., ID, certificates, etc) for verification.  
+
+3. **Log In**  
+   - Log in using your registered username and password.  
+   - Forgot your password? Recover it using an OTP sent to your registered email.  
+
+---
+
+### Step 2: Profile  
+1. Update your profile with details like name, e-mail, age, mobile number, years of experience and previous work. Your username is not editable.
+2. Change your password by inputting the old one then the new one.
+3. Request account deletion if desired.
+
+---
+
+### Step 3: View and Create Itineraries
+1. View your created itineraries
+2. Create a new itinerary by adding all the needed information.
+3. Edit any of your created itineraries.
+4. Activate or deactivate any of your created itineraries.
+5. Delete one of your itineraries if desired.
+
+---
+
+### Step 4: Sales and Contributors
+1. View a sales report of all your itineraries and how much revenue they made.
+2. Filter by name, date and month.
+3. View a report of how many tourists have booked your itineraries, can be filtered by month.
+
+---
+
+## 3. Advertiser
+
+### Step 1: Getting Started  
+Follow these steps to begin your journey with our app:  
+1. **Launch App**  
+   - Open the app in your browser at http://localhost:3000.
+
+2. **Register Your Account** 
+   - Register using your username, email, and password.  
+     - Upload necessary documents (e.g., ID, certificates, etc) for verification.  
+
+3. **Log In**  
+   - Log in using your registered username and password.  
+   - Forgot your password? Recover it using an OTP sent to your registered email.
+
+---
+
+### Step 2: Profile  
+1. Update your profile with details like e-mail, company name, website, hotline and company profile . Your username is not editable.
+2. Change your password by inputting the old one then the new one.
+3. Request account deletion if desired.
+
+---
+
+### Step 3: View and Create Activities
+1. View your created activities
+2. Create a new activity by adding all the needed information.
+3. Edit one of your activities if desired.
+4. Delete one of your activity if desired.
+
+---
+
+### Step 4: Sales and Contributors
+1. View a sales report of all your activities and how much revenue they made.
+2. Filter by name, date and month.
+3. View a report of how many tourists have booked your activities, can be filtered by month.
+
+---
+
+### Step 5: Notifications  
+1. **Stay Notified**  
+   - Receive alerts for any of your activities if they have been flagged as inappropriate by an admin.
+  
+---
+  
+## 4. Seller
+
+### Step 1: Getting Started  
+Follow these steps to begin your journey with our app:  
+1. **Launch App**  
+   - Open the app in your browser at http://localhost:3000.
+
+2. **Register Your Account** 
+   - Register using your username, email, and password.  
+     - Upload necessary documents (e.g., ID, certificates, etc) for verification.  
+
+3. **Log In**  
+   - Log in using your registered username and password.  
+   - Forgot your password? Recover it using an OTP sent to your registered email.
+
+---
+
+### Step 2: Profile  
+1. Update your profile with details like e-mail, name and description. Your username is not editable.
+2. Change your password by inputting the old one then the new one.
+3. Request account deletion if desired.
+
+---
+
+### Step 3: View and Create Products
+1. View all products on the system.
+2. Create a new product by adding all the needed information.
+3. Edit one of your products if desired.
+4. Archive one of your products if desired.
+5. Filter your products based on price.
+6. Search your products by name.
+7. Sort your products by rating descendingly.
+
+---
+
+### Step 4: Sales
+1. View a sales report of all your products and how much revenue they made.
+2. Filter by name, date and month.
+3. View a table of all products and the quantity sold from each one.
+
+---
+
+### Step 5: Notifications  
+1. **Stay Notified**  
+   - Receive alerts for any of your products if they are out of stock.
+  
+---
+
+## 5. Tourism Governor
+
+### Step 1: Getting Started  
+Follow these steps to begin your journey with our app:  
+1. **Launch App**  
+   - Open the app in your browser at http://localhost:3000. 
+
+2. **Log In**
+   - Log in using an account created by an admin.
+   - Log in using your registered username and password.  
+   - Forgot your password? Recover it using an OTP sent to your registered email.
+  
+---
+
+### Step 2: Profile
+1. Request account deletion if desired.
+
+---
+
+### Step 3: View and Create Historical Places
+1. View your created historical places.
+2. Create a new historical place by adding all the needed information.
+3. Edit any of your created historical places.
+4. Delete one of your itineraries if desired.
+
+---
+
+## 6. Admin
+
+### Step 1: Getting Started  
+Follow these steps to begin your journey with our app:  
+1. **Launch App**  
+   - Open the app in your browser at http://localhost:3000. 
+
+2. **Log In**
+   - Log in using an account created by an admin.
+   - Log in using your registered username and password.  
+   - Forgot your password? Recover it using an OTP sent to your registered email.
+  
+---
+
+### Step 2: View Users and Sales
+1. The admin dashboard shows an overview of users that have joined the website, how many have joined in the past month and how many of each role.
+2. View a sales report of itineraries, activities, products and their total revenue.
+3. filter the sales report by name, date and month.
+
+---
+
+### Step 3: Create Users and Options
+1. **Users**
+   - Add a new admin or tourism governor to the website by inputting their username, email and password.
+2. **Options**
+   - Add, edit and delete categories and preferences.
+   - Add a new promocode by entering the promocode, discount, expiry date and usage limit.
+
+---
+
+### Step 4: View Documents
+1. View the uploaded documents of Tour Guides, Sellers and Advertisers.
+
+---
+
+### Step 5: View Complaints
+1. View complains made by tourists.
+2. Sort by date or status (pending or resolved)
+3. View details of a complaint and reply to it if desired.
+4. Set complaint as resolved or pending.
+
+---
+
+### Step 6: Products
+1. **View and Create**
+   - View all products on the system.
+   - Create a new product by adding all the needed information.
+   - Archive one of your products if desired.
+   - Search your products by name.
+2. **View and Create**
+   - View each product, the quantity that has been sold and the sales of that product.
+
+---
+
+### Step 7: Delete Users
+1. Search for a specific user and their role and delete them.
+2. View a table of deletion requests and accept or reject them.
+
+---
+
+### Step 8: Flag Events
+1. View all Itineraries and activities and choose to flag or unflag them.
+
+---
+
+### Step 9: Profile
+1. Change your password by inputting the old one then the new one.
+
+---
+
+### Step 10: Notifications  
+1. **Stay Notified**  
+   - Receive alerts for any products if they are out of stock.
 ---
 
 
