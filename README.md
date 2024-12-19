@@ -152,10 +152,14 @@ Airbnb code style is what we attempted to stay consistent with throughout the en
 - **Notifications**: Get notified about his flagged activities on system and email.
 
 ### **Seller Features**
-- **Product Management**: Manage an in-app gift shop with product listings, images, pricing, and inventory tracking.
+- **Profile Pages**: Any seller can create and view his account and upload profile picture after being accepted on the system .
+- **Change password**: Enter current password , new password and confirmation of new password to change your password successfully.
+- **Request account deletion**: Any advertiser can request his account to be delete his account.
+- **Product Management**: Manage an in-app gift shop with product listings, images, pricing, and inventory tracking and can archive any product.
 - **Wishlist and Cart Integration**: Engage tourists with product wishlists and seamless checkout.
 - **Sales Reporting**: Analyze sales and inventory to optimize offerings.
-
+- **Notifications**: Get notified when my products are out of stock on system and email.
+  
 ### **Admin Features**
 - **Platform Oversight**: Approve or reject registrations for tour guides, advertisers, and sellers based on uploaded documents.
 - **Content Management**: Add, update, or delete categories, preferences, and activities.
