@@ -60,7 +60,7 @@ This project was developed as part of the Advanced Computer Lab course (CSEN 704
 - Exchange currency API has only 3 currencies so far.
 - Promo codes are sent every second, instead of once at 12AM.
 - Notifications that remind the tourists of upcoming events they paid for are still under development.
-
+-Missing of some back buttons , users rely on the back button of the browser.
 - **Test Coverage:** Key functionalities have been tested manually to ensure reliability.
 
 - **Release Version:** v1.0 (Final Submission)
