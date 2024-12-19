@@ -132,10 +132,14 @@ Airbnb code style is what we attempted to stay consistent with throughout the en
 - **Social Interaction**: Share activities and itineraries, rate and review tour guides, itineraries,events and products.
 - **Wishlist and Cart**: Bookmark activities,add product to wishlist, add products to cart , view them and manage purchases through a cart system.
 - **File a complaint**: Any tourist can file a complaint and view them in his complaints.
+  
 ### **Tour Guide Features**
+- **Profile Pages**: Any tourguide can create and view his account and upload profile picture after being accepted on the system .
+- **Request account deletion**: Any tourguide can request his account to be delete his account.
 - **Itinerary Management**: Create, read, update, and delete customizable itineraries with detailed activity breakdowns.
+- **Itinerary Acctivation**:Tourguides can manage the activation and deactivation of their itineraries.
 - **Reporting and Analytics**: View and filter reports on revenue, bookings, and tourist participation.
-- **Notifications**: Get notified about flagged activities and system updates.
+- **Notifications**: Get notified about my flagged itineraries on system and email.
 
 ### **Advertiser Features**
 - **Activity Management**: Create and manage activities with categories, tags, discounts, and booking details.
