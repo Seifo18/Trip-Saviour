@@ -2627,7 +2627,37 @@ To test the backend routes for the following, you can use Postman. Below are som
     }
  ]
 ```
+### Test Login
+- **Method:** POST
+- **Endpoint:** `/tourism-governor/login`
+- **Headers:** `Content-Type: application/json`
+- **Request Body:**
+-  ```json
+ [
+  {
+  "username": "tourismgovernortest",
+  "Password": "tourismgovernortest"
+}
 
+ ]
+```
+- **Response Body:**
+ ```json
+ [
+   {
+  "message": "Login successful",
+  "tourismGovernor": {
+    "_id": "674f7b2c0f349fc36ef92975",
+    "username": "tourismgovernortest",
+    "Password": "tourismgovernortest",
+    "createdAt": "2024-12-03T21:42:04.705Z",
+    "updatedAt": "2024-12-03T21:42:04.705Z",
+    "__v": 0
+  }
+}
+
+ ]
+```
 **Our app has many other routes that can be tested with Postman, so we decided to summarize and use different methods with different objects and user types!**
 ---
 
