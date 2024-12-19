@@ -161,11 +161,18 @@ Airbnb code style is what we attempted to stay consistent with throughout the en
 - **Notifications**: Get notified when my products are out of stock on system and email.
   
 ### **Admin Features**
+- **Change password**: Enter current password , new password and confirmation of new password to change your password successfully.
 - **Platform Oversight**: Approve or reject registrations for tour guides, advertisers, and sellers based on uploaded documents.
-- **Content Management**: Add, update, or delete categories, preferences, and activities.
-- **Complaint Resolution**: Manage and respond to user complaints with filtering and sorting capabilities.
-- **Reporting**: Generate comprehensive sales reports and track user metrics.
+- **Accounts deletion**: Delete any account off system or accept/reject requested accounts to be deleted.
+- **Invite Users**: Add another admin or tourism governor to the system.
+- **Content Management**: Add, update, or delete categories and preferences .
+- **Complaint Resolution**: Manage and respond to user complaints with filtering and sorting capabilities and mark complaint as pending/resolved.
+- **Reporting**: Generate comprehensive sales reports and track user metrics.View a sales report containing all my revenue from different events/ itineraries/ sales from the gift shop.
+- **Flag Events/Itinerary**:Flag an event/ itinerary deem inappropriate .
+- **View Contribution**: View the number of users in total and the number of new users per month.
 - **Promo Codes**: Create promotional codes and birthday discounts to drive user engagement.
+- **Product Management**: Manage an in-app gift shop with product listings, images, pricing, and inventory tracking and can archive any product.
+- **Notifications**: Get notified when my products are out of stock on system and email.
 
 ### **Tourism Governor Features**
 - **Cultural Content Management**: Add and manage museums and historical sites. Assign tags like "monument" or "religious site."
