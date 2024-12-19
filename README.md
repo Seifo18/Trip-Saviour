@@ -87,11 +87,11 @@ Airbnb code style is what we attempted to stay consistent with throughout the en
 
 
 
-3. **Admin Dashboard**
+2. **Admin Dashboard**
    
    ![WhatsApp Image 2024-12-09 at 05 17 27_094d1deb](https://github.com/user-attachments/assets/7c46c7e7-1459-4e1a-9e5d-e6bc6649cd4f)
    
-4. **Products**
+3. **Products**
    
 ![WhatsApp Image 2024-12-09 at 06 03 40_768ecebd](https://github.com/user-attachments/assets/dea4df37-2f24-4584-bbd7-8bf79501a2ac)
 
@@ -110,21 +110,28 @@ Airbnb code style is what we attempted to stay consistent with throughout the en
 # Features
 
 ### **User Management**
-- **Account Management**: Secure login, password reset via OTP, and password change.
-- **User Registration**: Flexible sign-up options for tourists, tour guides, advertisers, sellers, and admins.
-- **Profile Management**: Create, read, update, and profiles for all user roles, with specialized fields tailored to each type.
+- **Account Management**: Secure login for all users (tourists, tour guides , advertisers , sellers , tourism governors and admins), password reset via OTP, and password change.
+- **User Registration**: Flexible sign-up options for tourists, tour guides, advertisers and sellers.
+- **Profile Management**: Create, read, update, and profiles for all user roles, with specialized fields tailored to each user.
 - **Document Verification**: Upload and validate ID documents for roles requiring verification, such as tour guides, sellers and advertisers.
-- **Terms and Conditions**: Enforce acceptance of terms before using the platform.
-
+- **Terms and Conditions**: Enforce acceptance of terms and conditions before using the platform for tour guides , sellers and advertisers only once.
+- **Explore Hub**:Guests can easily view all the upcoming activities, itineraries, and historical places/museums and can filter and sort them to find options that best suit their preferences.
 ### **Tourist Features**
-- **Vacation Planning**: Customize itineraries based on preferences like budget, historic areas, beaches, and shopping.
-- **Activity and Event Booking**: Book flights, hotels, transportation, events, and itineraries within the platform.
-- **Notifications**: Receive timely alerts for upcoming events, flagged activities, and promotional offers.
+- **Profile Page**: Any tourist can view his profile and update his info except username and wallet they are not editable.
+- **Change password**: Enter current password , new password and confirmation of new password to change your password successfully.
+- **Step by step**: View a step-by-step guide on the steps you must take in order to begin my vacation
+- **Request account deletion**: Any tourist can request his account to be delete his account.
+- **Explore Hub**:Tourists can easily view all the upcoming activities, itineraries, and historical places/museums and can filter and sort them to find options that best suit their preferences.
+- **Vacation Planning**: Customize itineraries based on selected preferences like budget, historic areas, beaches, and shopping.
+- **Activity and Event Booking**: Book flights, hotels, transportation, events, and itineraries within the platform and booking can be only cancelled 48 hours before the start of the event/ activity or itinerary.
+- **Products GiftShop**:Tourists can view a comprehensive list of all available products, including details such as product pictures, price, description, seller information, ratings, and reviews. Additionally, touirsts can filter products based on price and sort them by ratings to make informed purchasing decisions.
+- **Notifications**: Receive timely alerts for upcoming events and promotional offers on system and via email.
 - **Payment and Wallet**: Flexible payment options, including wallet, credit card, cash on delivery and Stripe integration. Wallet updates after cancellations or point redemption.
+- **Promocodes**: Tourist can use his Promo code on anything in the website.
 - **Loyalty Rewards**: Earn points, levels, and badges for bookings and redeem them for wallet credits.
-- **Social Interaction**: Share activities and itineraries, rate and review tour guides, itineraries, and events.
-- **Wishlist and Cart**: Bookmark activities,add product to wishlist, add products to cart  and manage purchases through a cart system.
-
+- **Social Interaction**: Share activities and itineraries, rate and review tour guides, itineraries,events and products.
+- **Wishlist and Cart**: Bookmark activities,add product to wishlist, add products to cart , view them and manage purchases through a cart system.
+- **File a complaint**: Any tourist can file a complaint and view them in his complaints.
 ### **Tour Guide Features**
 - **Itinerary Management**: Create, read, update, and delete customizable itineraries with detailed activity breakdowns.
 - **Reporting and Analytics**: View and filter reports on revenue, bookings, and tourist participation.
