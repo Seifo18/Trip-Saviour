@@ -135,16 +135,21 @@ Airbnb code style is what we attempted to stay consistent with throughout the en
   
 ### **Tour Guide Features**
 - **Profile Pages**: Any tourguide can create and view his account and upload profile picture after being accepted on the system .
+- **Change password**: Enter current password , new password and confirmation of new password to change your password successfully.
 - **Request account deletion**: Any tourguide can request his account to be delete his account.
 - **Itinerary Management**: Create, read, update, and delete customizable itineraries with detailed activity breakdowns.
 - **Itinerary Acctivation**:Tourguides can manage the activation and deactivation of their itineraries.
 - **Reporting and Analytics**: View and filter reports on revenue, bookings, and tourist participation.
-- **Notifications**: Get notified about my flagged itineraries on system and email.
+- **Notifications**: Get notified about his flagged itineraries on system and email.
 
 ### **Advertiser Features**
+- **Profile Pages**: Any advertiser can create and view his account and upload profile picture after being accepted on the system .
+- **Change password**: Enter current password , new password and confirmation of new password to change your password successfully.
+- **Request account deletion**: Any advertiser can request his account to be delete his account.
 - **Activity Management**: Create and manage activities with categories, tags, discounts, and booking details.
 - **Reporting**: Analyze sales and attendance data, with filtering options for deeper insights.
 - **Promotional Tools**: Use curated tags and categories to improve activity visibility.
+- **Notifications**: Get notified about his flagged activities on system and email.
 
 ### **Seller Features**
 - **Product Management**: Manage an in-app gift shop with product listings, images, pricing, and inventory tracking.
