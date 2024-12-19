@@ -2631,6 +2631,16 @@ To test the backend routes for the following, you can use Postman. Below are som
 - **Method:** POST
 - **Endpoint:** `/tourism-governor/login`
 - **Headers:** `Content-Type: application/json`
+- **Request Body**
+   ```json
+ [
+{
+  "username": "tourismgovernortest",
+  "Password": "tourismgovernortest"
+}
+
+] 
+```
 - **Response Body:**
  ```json
  [
