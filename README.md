@@ -2680,6 +2680,57 @@ To test the backend routes for the following, you can use Postman. Below are som
 
  ]
 ```
+
+### Test Create Itinerary
+- **Method:**  POST
+- **Endpoint:** `/itinerary`
+- **Headers:** `Content-Type: application/json`
+- **Request Body:**
+  [
+  {
+  "Itinerary_Name": "test",
+  "tourGuideName": "tourAbdo12",
+  "activities": "",
+  "preferences": "budget",
+  "locationToBeVisited": "cairo",
+  "timeline": "",
+  "durationOfActivity": "",
+  "languageOfTour": "english",
+  "price": "500",
+  "date_time": "2024-12-22T21:15:00.000+00:00",
+  "accessibility": "",
+  "pickupLocation": "cairo",
+  "dropoffLocation": "cairo",
+  "booked": true,
+  "rating": "3",
+  "isFlagged": false
+}
+
+  ]
+- **Response Body:**
+ ```json
+ [
+   {
+  "Itinerary_Name": "test",
+  "tourGuideName": "tourAbdo12",
+  "activities": "",
+  "preferences": "budget",
+  "locationToBeVisited": "cairo",
+  "timeline": "",
+  "durationOfActivity": "",
+  "languageOfTour": "english",
+  "price": "500",
+  "date_time": "2024-12-22T21:15:00.000+00:00",
+  "accessibility": "",
+  "pickupLocation": "cairo",
+  "dropoffLocation": "cairo",
+  "booked": true,
+  "rating": "3",
+  "isFlagged": false
+}
+
+ ]
+```
 **Our app has many other routes that can be tested with Postman, so we decided to summarize and use different methods with different objects and user types!**
 ---
 
