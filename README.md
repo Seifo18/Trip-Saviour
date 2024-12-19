@@ -37,7 +37,7 @@ Introducing our comprehensive travel platform, designed to simplify and enhance 
 The **Virtual Trip Planner** simplifies travel planning by offering:
 - Personalized recommendations based on user preferences (budget, interests, travel dates).
 - Interactive maps for visualizing destinations and routes.
-- Seamless integration with travel s for real-time data on flights, hotels, and activities.
+- Seamless integration with travel for real-time data on flights, hotels, and activities.
 
 This project aims to make travel planning hassle-free and enjoyable.
 
