@@ -2731,6 +2731,51 @@ To test the backend routes for the following, you can use Postman. Below are som
 
  ]
 ```
+### Activate Itinerary
+- **Method:** PUT
+- **Endpoint:** `/itinerary/:id/activate`
+- **Headers:** `Content-Type: application/json`
+- **Request Body:**
+id (string): The unique identifier of the itinerary to be activated.
+  
+- **Response Body:**
+ ```json
+ [
+  {
+  "message": "Itinerary activated successfully",
+  "itinerary": {
+    "_id": "670196ad92a61f69e94f1821",
+    "name": "Mountain Hiking Tour",
+    "active": true,
+    "booked": false,
+  
+  }
+}
+
+
+ ]
+```
+### Remove From Wishlist
+- **Method:** DELETE
+- **Endpoint:** `/tourists/removeFromWishlist/:id`
+- **Headers:** `Content-Type: application/json`
+- **Request Body:**
+ {
+  "productId": "product123"
+}
+
+
+- **Response Body:**
+ ```json
+ [
+   {
+  "message": "Product removed from wishlist successfully",
+  "wishList": []
+}
+
+
+ ]
+```
 **Our app has many other routes that can be tested with Postman, so we decided to summarize and use different methods with different objects and user types!**
 ---
 
