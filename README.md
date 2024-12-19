@@ -202,7 +202,7 @@ Airbnb code style is what we attempted to stay consistent with throughout the en
 - **Frontend**: React.js, Bootstrap
 - **Backend**: Node.js, Express.js
 - **Database**: MongoDB
-- **s**: Google Maps , ExchangeRate , NodeMailer , Amadeus , Stripe 
+- **api**: Google Maps , ExchangeRate , NodeMailer , Amadeus , Stripe 
 
 ---
 
