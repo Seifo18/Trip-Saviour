@@ -2035,221 +2035,136 @@ Follow these steps to begin your journey with our app:
 ---
 
 
+
 #  API Refrences
 
 The backend power the Virtual Trip Planner. Here's an example of an endpoint:
 
-### Flight Booking
+### 1) Flight Booking
 Get flight offers from Amadeus API.
 
 **Endpoint:**
 ```http
 GET https://test.api.amadeus.com/v2/shopping/flight-offers?originLocationCode=${origin}&destinationLocationCode=${destination}&departureDate=${departureDate}&returnDate=${returnDate}&adults=${adults}&max=${maxResults}```
 ```
-#### Parameters:
-<li>origin (string): The IATA code of the origin airport (e.g., "JFK").
-<li>destination (string): The IATA code of the destination airport (e.g., "LAX").
-<li>departureDate (string): The departure date in YYYY-MM-DD format (e.g., "2024-12-15").
-<li>returnDate (string): The return date in YYYY-MM-DD format (e.g., "2024-12-25").
-<li>adults (integer): The number of adult passengers (e.g., 1).
-<li>maxResults (integer): The maximum number of flight offers to return (e.g., 10).
-
-#### Response:
-```json
-{
-  "meta": {
-    ...
-  },
-  "data": [
-    {
-      "type": "flight-offer",
-      "id": "1",
-      "source": "GDS",
-      "instantTicketingRequired": false,
-      "nonHomogeneous": false,
-      "oneWay": false,
-      "lastTicketingDate": "2024-12-12",
-      "numberOfBookableSeats": 9,
-      "itineraries": [
-        {
-          "duration": "PT6H10M",
-          "segments": [
-            {
-              "departure": {
-                "iataCode": "JFK",
-                "terminal": "4",
-                "at": "2024-12-15T07:30:00"
-              },
-              "arrival": {
-                "iataCode": "LAX",
-                "terminal": "7",
-                "at": "2024-12-15T10:40:00"
-              },
-              "carrierCode": "AA",
-              "number": "100",
-              "aircraft": {
-                "code": "321"
-              },
-              "operating": {
-                "carrierCode": "AA"
-              },
-              "duration": "PT6H10M",
-              "id": "1",
-              "numberOfStops": 0,
-              "blacklistedInEU": false
-            }
-          ]
-        }
-      ],
-      "price": {
-        "currency": "USD",
-        "total": "500.00",
-        "base": "450.00",
-        "fees": [
-          {
-            "amount": "50.00",
-            "type": "SUPPLIER"
-          }
-        ],
-        "grandTotal": "500.00"
-      },
-      "pricingOptions": {
-        "fareType": [
-          "PUBLISHED"
-        ],
-        "includedCheckedBagsOnly": true
-      },
-      "validatingAirlineCodes": [
-        "AA"
-      ],
-      "travelerPricings": [
-        {
-          "travelerId": "1",
-          "fareOption": "STANDARD",
-          "travelerType": "ADULT",
-          "price": {
-            "currency": "USD",
-            "total": "500.00",
-            "base": "450.00"
-          },
-          "fareDetailsBySegment": [
-            {
-              "segmentId": "1",
-              "cabin": "ECONOMY",
-              "fareBasis": "Y",
-              "brandedFare": "MAIN",
-              "class": "Y",
-              "includedCheckedBags": {
-                "quantity": 1
-              }
-            }
-          ]
-        }
-      ]
-    }
-  ],
-  "dictionaries": {
-    ...
-  }
-}
-```
-
-For detailed  documentation, visit [ Amadeus API Docs](https://developers.amadeus.com/self-service/category/flights/api-doc/flight-offers-search).
-
-### Hotel Booking
+### 2) Hotel Booking
 Find hotels by city from Amadeus API.
 
 **Endpoint:**
 ```http
 GET https://test.api.amadeus.com/v1/reference-data/locations/hotels/by-city?cityCode=${cityCode}
 ```
-#### Parameters:
-<li>cityCode (string): The IATA code of the city (e.g., "NYC").
 
-#### Response:
-```json
-{
-  "meta": {
-    ...
-  },
-  "data": [
-    {
-      "type": "hotel",
-      "hotelId": "XKPARC12",
-      "chainCode": "RT",
-      "name": "Hotel Ritz",
-      "cityCode": "PAR",
-      "latitude": 48.869926,
-      "longitude": 2.320025,
-      "address": {
-        "lines": [
-          "15 Place Vendôme"
-        ],
-        "postalCode": "75001",
-        "cityName": "Paris",
-        "countryCode": "FR"
-      },
-      "contact": {
-        "phone": "+33123456789",
-        "fax": "+33123456780"
-      },
-      "rating": "5"
-    }
-  ]
-}
-```
-
-For detailed  documentation, visit [Amadeus API Docs](https://developers.amadeus.com/self-service/category/hotels/api-doc/hotel-booking).
-
-
-### Stripe Payment Integration
+### 3) Stripe Payment Integration
 Integrate payments using Stripe.
 
 **Endpoint:**
 ```http
 POST http://localhost:3002/create-checkout-session
 ```
-#### Parameters:
-<li>publickey (string): The public key from your Stripe account.
-<li>category (string): The payment category.
-<li>toBePayedFor (array): List of products to be paid for.
-<li>currency (string): The currency for the transaction.
-
-#### Response:
-```json
-{
-  sessionId (string): The ID of the created checkout session.
-}
-```
-For detailed  documentation, visit [Stripe API Docs](https://docs.stripe.com/api)
-
-### Exchange Rate 
+### 4) Exchange Rate 
 Get real-time currency exchange rates from exchangerate-.com.
 
 **Endpoint:**
 ```http
 GET https://.exchangerate-.com/v4/latest/{base-currency}
 ```
-#### Parameters:
-<li>base-currency (string): The currency code to convert from (e.g. USD)
+### 5) Update Activity 
+Find and update the activity
+- **Method:** PUT
+- **Endpoint:**
+`/wael/activities/:name`
 
-#### Response:
-```json
-{
-  "base": "USD",
-  "date": "2024-03-20", 
-  "rates": {
-    "EUR": 0.9185,
-    "GBP": 0.7860,
-    "EGP": 30.90,
-    "JPY": 148.45
-  }
-}
-```
+ ### 6) File Complaint
+Tourist file a complaint with title, body (problem) and date
+- **Method:** POST
+- **Endpoint:**
+`/api/file-complaint`
 
-For detailed  documentation, visit [Exchange Rate  Docs](https://api.exchangerate-api.com).
+ ### 7) Retrieve Itineraries
+Retrieve all itineraries for tourist and guests
+- **Method:** GET
+- **Endpoint:**
+`/itinerary`
 
----
+  ### 8) Tourism Governor Login
+Allow tourism governor to login 
+- **Method:** POST
+- **Endpoint:**
+`/tourism-governor/login`
+
+  ### 9) TourGuide Profile Creation
+Create profile with my information as a tour guide including mobile number, years of experience, previous work(if exists), etc.. if accepted as a tour guide on the system
+- **Method:** POST
+- **Endpoint:**
+`/tour_guide`
+
+  ### 10) Fetch TourGuide Profile
+Fetch all info about tourguide 
+- **Method:** GET
+- **Endpoint:**
+`/tour_guide`
+
+ ### 11) Create Prefences
+Create preference tags (historic areas, beaches, family-friendly, shopping, budget-friendly)
+- **Method:** POST
+- **Endpoint:**
+`/preferences`
+
+ ### 12) Filter Historical Places by Tags
+Filter Historical places by selected tags 
+- **Method:** GET
+- **Endpoint:**
+`GET /filterHistoricalPlaces`
+
+ ### 13) Search for product by name 
+Retrieve product with specific name 
+- **Method:** GET
+- **Endpoint:**
+`/ProductByName`
+
+ ### 14) Filter Product by price 
+Retrieve product with specific price 
+- **Method:** GET
+- **Endpoint:**
+`/FilterProductByPrice`
+
+
+ ### 15) Retrieve upcoming activities
+Get all upcoming activities for tourists nand guests
+- **Method:** GET
+- **Endpoint:**
+`/getUpcomingActivities`
+
+ ### 16) Retrieve upcoming itineraries
+Get all upcoming itineraries for tourists nand guests
+- **Method:** GET
+- **Endpoint:**
+`/getUpcomingItenraries`
+
+ ### 17) Delete accounts
+Admin delete accounts off system
+- **Method:** Delete
+- **Endpoint:**
+`/deleteAccount`
+
+ ### 18) Seller Change Password 
+Seller Update his password
+- **Method:** PUT
+- **Endpoint:**
+`/sellers/change-password`
+
+ ### 19) Archived Products 
+View all archieved products 
+- **Method:** GET
+- **Endpoint:**
+`/archived-products`
+
+ ### 20) Activate Itinerary
+
+- **Method:** PUT
+- **Endpoint:**
+`/itinerary/:id/activate`
 
 # Tests
 
