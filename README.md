@@ -2657,6 +2657,29 @@ To test the backend routes for the following, you can use Postman. Below are som
 
  ]
 ```
+### Test Get Profile
+- **Method:** GET
+- **Endpoint:** `/tourist/profile/{username}`
+- **Headers:** `Content-Type: application/json`
+- **Response Body:**
+ ```json
+ [
+   {
+  "_id": "66ffb0c6d2da3bfec50f585c",
+  "email": "hisham.ahmedy6u718@gmail.com",
+  "username": "Ahmed",
+  "mobileNumber": "1234567892",
+  "nationality": "egyptian",
+  "date_of_birth": "2000-12-16T00:00:00.000Z",
+  "work_status": "teacher",
+  "__v": 231,
+  "attendedActivities": [],
+  "savedItineraries": [],
+  "interestedActivities": []
+}
+
+ ]
+```
 **Our app has many other routes that can be tested with Postman, so we decided to summarize and use different methods with different objects and user types!**
 ---
 
